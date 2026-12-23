@@ -136,13 +136,15 @@ export interface MarketCount {
   added: number;
 }
 
-/** One category's search within a sweep; skipped = not valid, a duplicate, or another category. */
+/** One category's search within a sweep; skipped = not valid, a duplicate, or another category;
+ *  merged = the same story from another publisher, added to an earlier finding's extra sources. */
 export interface CategoryRun {
   status: "ok" | "failed";
   attempts: number;
   found: number;
   added: number;
   skipped: number;
+  merged: number;
   error: string | null;
   /** Keyed by market; "Unknown" when the AI gave none. */
   by_market: Record<string, MarketCount>;
