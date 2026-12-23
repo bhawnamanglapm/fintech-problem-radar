@@ -15,4 +15,4 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | [F4.2a](F4.2a-run-a-second-ai-check-that-compares-title-summary.md) | Run a second AI check that compares title, summary, companies and dates with the page text (Claude Haiku 5.5 by default; CHECK_MODEL) | AI | Done |
 | [F4.2b](F4.2b-save-the-check-result-and-the-reason.md) | Save the check result and the reason | Backend | Done |
 | [F4.2c](F4.2c-send-any-unsupported-claim-to-review.md) | Send any unsupported claim to review | Backend | Done |
-| [F4.2d](F4.2d-run-the-live-claim-test-once-anthropic-api-key.md) | Run the live claim test once ANTHROPIC_API_KEY and a spending limit are set: RUN_PAID_TESTS=1 pytest tests/test_claims_live.py (3 Haiku calls) must catch the made-up number and company | QA | To do |
+| [F4.2d](F4.2d-run-the-live-claim-test-once-anthropic-api-key.md) | Run the live claim test once ANTHROPIC_API_KEY and a spending limit are set: RUN_PAID_TESTS=1 pytest tests/test_claims_live.py (4 Haiku calls) must catch the made-up number and company, and flag a misconduct claim as sensitive | QA | To do |

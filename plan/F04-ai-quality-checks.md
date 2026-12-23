@@ -25,17 +25,17 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - [x] **[F4.2a](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2a-run-a-second-ai-check-that-compares-title-summary.md)** Run a second AI check that compares title, summary, companies and dates with the page text (Claude Haiku 5.5 by default; CHECK_MODEL) (AI)
 - [x] **[F4.2b](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2b-save-the-check-result-and-the-reason.md)** Save the check result and the reason (Backend)
 - [x] **[F4.2c](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2c-send-any-unsupported-claim-to-review.md)** Send any unsupported claim to review (Backend)
-- [ ] **[F4.2d](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2d-run-the-live-claim-test-once-anthropic-api-key.md)** Run the live claim test once ANTHROPIC_API_KEY and a spending limit are set: RUN_PAID_TESTS=1 pytest tests/test_claims_live.py (3 Haiku calls) must catch the made-up number and company (QA)
+- [ ] **[F4.2d](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2d-run-the-live-claim-test-once-anthropic-api-key.md)** Run the live claim test once ANTHROPIC_API_KEY and a spending limit are set: RUN_PAID_TESTS=1 pytest tests/test_claims_live.py (4 Haiku calls) must catch the made-up number and company, and flag a misconduct claim as sensitive (QA)
 
 ## [F4.3 Flag sensitive items](F04-ai-quality-checks/F4.3-flag-sensitive-items/README.md)
 
 - **Done when:** Fraud, breach, insolvency and misconduct claims about a named company never publish automatically
 - **Depends on:** F4.2
-- **Code:** New. Main files: backend/lib/checks.py
+- **Code:** New. Main files: backend/lib/checks.py, sweep.py, models/schemas.py, frontend/src/lib/types.ts, tests/test_publish.py
 
-- [ ] **[F4.3a](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3a-detect-the-four-sensitive-claim-types.md)** Detect the four sensitive claim types (AI)
-- [ ] **[F4.3b](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3b-set-flagged-items-to-pending-publish-only-items.md)** Set flagged items to pending; publish only items that pass every check, including that required fields such as market, confidence and buyer are filled (Backend)
-- [ ] **[F4.3c](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3c-if-a-check-fails-to-run-keep-the-item-pending.md)** If a check fails to run, keep the item pending (Backend)
+- [x] **[F4.3a](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3a-detect-the-four-sensitive-claim-types-the-claim.md)** Detect the four sensitive claim types (the claim-check AI plus a word list in code) (AI)
+- [x] **[F4.3b](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3b-set-flagged-items-to-pending-publish-only-items.md)** Set flagged items to pending; publish only items that pass every check, including that required fields such as market, confidence and buyer are filled (Backend)
+- [x] **[F4.3c](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3c-if-a-check-fails-to-run-keep-the-item-pending.md)** If a check fails to run, keep the item pending (Backend)
 
 ## [F4.4 Build a quality test set](F04-ai-quality-checks/F4.4-build-a-quality-test-set/README.md)
 
