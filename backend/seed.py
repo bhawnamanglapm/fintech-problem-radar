@@ -1,109 +1,142 @@
 """Seeds the public sample demo board (is_demo=True). Idempotent: replaces only demo findings.
-Run: cd /app/backend && python seed.py"""
+Run: cd backend && python seed.py
+
+The stories are made-up examples of common fintech problems. Every company and regulator is a
+placeholder ("Sample ..."), so no real organisation is tied to an event that did not happen.
+existing_solutions and extra_sources stay empty: filling them would mean naming real products."""
 
 import asyncio
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from lib.db import db, ensure_indexes
 from models.schemas import Finding, utcnow
 
+# key_in_days: a regulation's key date, counted from the day the seed runs, so it never goes stale.
 DEMO = [
-    dict(title="Passengers stuck for hours as airline app crashes during Diwali check-in rush", category="outage", severity=4,
-         region="India", companies=["Sample Air", "Sample Airport"],
-         summary="A major carrier's mobile app and web check-in returned errors for several hours during the festive peak, pushing thousands of travelers into airport counter queues.",
-         impact="Missed flights, crowded terminals and social-media backlash; counter staff were overwhelmed and rebooking fees piled up for travelers.",
-         who_affected="Domestic flyers checking in online during peak festival travel.",
-         product_idea="Offline-ready boarding pass wallet with automatic fallback when airline systems fail",
-         product_idea_detail="A wallet app that caches boarding passes and PNR status, detects airline outages from crowd signals and tells travelers exactly which counter to go to. Airports pay for queue analytics; travelers get it free. First feature: outage alert + cached boarding pass."),
-    dict(title="New e-visa fee hike and photo rule confuse first-time applicants", category="regulation", severity=3,
-         region="Southeast Asia", companies=["Sample Immigration Dept"],
-         summary="A popular holiday destination raised its e-visa fee and introduced strict photo-background rules without a grace period; many applications were rejected in the first week.",
-         impact="Rejected applications delay trips and trigger last-minute ticket changes; agents absorb support load.",
-         who_affected="Leisure travelers and small travel agents filing e-visas.",
-         product_idea="Visa photo and form pre-checker that flags rejections before submitting",
-         product_idea_detail="A web tool that validates photos, passport scans and form answers against each country's latest rules. Travel agents pay per check or monthly. First feature: photo compliance checker for 10 top destinations."),
-    dict(title="Refund delays: travelers wait months for cancelled-flight refunds via online agencies", category="customer_pain", severity=4,
-         region="India", companies=["Sample OTA", "Sample Air"],
-         summary="Consumer forums show a spike in complaints about refunds for cancelled flights stuck between airlines and online travel agencies, each blaming the other.",
-         impact="Cash stuck for months erodes trust in OTAs; regulators are taking note of rising complaint volumes.",
-         who_affected="Travelers who booked through OTAs for flights later cancelled.",
-         product_idea="Refund tracker that escalates automatically to the right party and regulator",
-         product_idea_detail="Users forward booking emails; the tracker knows refund rules, timelines and escalation paths, and files complaints automatically. Monetize via success fee. First feature: refund timeline tracker with reminders."),
-    dict(title="Ground-handling strike threatens weekend flights across European hubs", category="industry", severity=5,
-         region="Europe", companies=["Sample Handling Co", "Sample Hub Airport"],
-         summary="Unions announced a 48-hour ground-handling strike at several hubs, with airlines warning of mass cancellations and baggage delays.",
-         impact="Hundreds of cancellations, stranded connecting passengers and compensation liabilities for carriers.",
-         who_affected="Connecting passengers through European hubs and the airlines serving them.",
-         product_idea="Disruption-aware rebooking assistant for connecting passengers",
-         product_idea_detail="Monitors strike notices and flight status, and pre-books protected alternatives before the queue forms. Sold to corporate travel managers. First feature: strike calendar with per-itinerary risk score."),
-    dict(title="Hotel booking site exposes guest data through misconfigured cloud bucket", category="outage", severity=5,
-         region="Global", companies=["Sample Hotel Booking"],
-         summary="Security researchers found an open storage bucket containing booking records, names and phone numbers of hotel guests.",
-         impact="Privacy exposure for guests, regulatory penalties and phishing risk using real booking details.",
-         who_affected="Guests who booked through the platform over the past year.",
-         product_idea="Continuous data-exposure scanner built for travel SMEs",
-         product_idea_detail="Scans cloud storage, APIs and booking engines for exposed PII and alerts in plain language. Priced per property. First feature: weekly public-bucket scan with a fix checklist."),
-    dict(title="Overtourism: hill station caps daily vehicle entries, homestays report cancellations", category="regulation", severity=3,
-         region="India", companies=["Sample District Administration"],
-         summary="Local authorities introduced a daily cap on tourist vehicles and an online permit, announced days before a long weekend.",
-         impact="Unprepared tourists turned back at checkpoints; homestays lose bookings and face refund disputes.",
-         who_affected="Road-trippers and small homestay owners.",
-         product_idea="Destination permit and capacity alerts integrated into booking flows",
-         product_idea_detail="An API and app that tracks entry permits, caps and closures by destination and plugs into homestay booking engines. First feature: permit reminder for upcoming bookings."),
-    dict(title="Railway ticketing site slows to a crawl during Tatkal booking window", category="outage", severity=4,
-         region="India", companies=["Sample Rail Ticketing"],
-         summary="Users reported timeouts and payment failures during the daily quick-booking window, with money deducted but tickets not issued.",
-         impact="Failed payments and lost confirmed seats push travelers to touts and costlier options.",
-         who_affected="Daily rail travelers booking last-minute tickets.",
-         product_idea="Payment-failure reconciliation assistant for ticketing platforms",
-         product_idea_detail="Detects deducted-but-not-booked transactions and auto-files reversal requests with the bank and the platform. First feature: failed-payment tracker with expected refund date."),
-    dict(title="Low-cost carrier cuts routes after aircraft groundings over engine issues", category="industry", severity=4,
-         region="South Asia", companies=["Sample Air"],
-         summary="A low-cost airline grounded part of its fleet for engine inspections and trimmed several regional routes for the season.",
-         impact="Fewer seats push fares up on affected routes; travel agents must rebook group tours.",
-         who_affected="Regional flyers and tour operators with group bookings.",
-         product_idea="Fare and capacity shock monitor for tour operators",
-         product_idea_detail="Alerts operators when capacity on their routes drops and suggests alternatives before fares spike. Monthly subscription per operator. First feature: route capacity watchlist."),
-    dict(title="Loyalty programme devaluation angers frequent flyers overnight", category="customer_pain", severity=2,
-         region="Middle East", companies=["Sample Airways"],
-         summary="An airline raised award prices by up to 40% with no notice, triggering backlash across frequent-flyer communities.",
-         impact="Points lose value instantly; loyal customers reconsider their carrier.",
-         who_affected="Frequent flyers holding large point balances.",
-         product_idea="Points value tracker that warns before devaluations and suggests burns",
-         product_idea_detail="Tracks award charts and community signals to warn members and recommend the best redemptions. Freemium consumer app. First feature: points value dashboard."),
-    dict(title="Tourist tax introduced for short stays in a historic city centre", category="regulation", severity=2,
-         region="Europe", companies=["Sample City Council"],
-         summary="A city introduced a per-night tourist levy collected by hosts, effective next month, with new reporting duties for rentals.",
-         impact="Short-let hosts need new tax collection and reporting; prices rise modestly.",
-         who_affected="Short-stay hosts and budget travelers.",
-         product_idea="Automated tourist-tax collection and filing for short-let hosts",
-         product_idea_detail="Calculates, collects and files local tourist taxes from booking data. Priced per listing. First feature: tax calculator synced to calendars."),
-    dict(title="Bus aggregator app shows phantom seats, travelers stranded at boarding points", category="customer_pain", severity=3,
-         region="India", companies=["Sample Bus App"],
-         summary="Travelers report confirmed tickets on seats that did not exist on the bus, with operators denying boarding.",
-         impact="Stranded travelers at night, refund disputes and safety concerns.",
-         who_affected="Intercity bus travelers booking via aggregators.",
-         product_idea="Operator inventory verification layer for bus aggregators",
-         product_idea_detail="Real-time seat inventory sync and conductor-side verification app. Aggregators pay per booking verified. First feature: seat confirmation ping to operator."),
-    dict(title="Cruise line cancels sailings after port congestion and fuel price jump", category="industry", severity=3,
-         region="Global", companies=["Sample Cruises"],
-         summary="A cruise operator cancelled several itineraries citing port congestion and rising fuel costs, offering credits instead of refunds.",
-         impact="Travelers lose non-refundable add-ons; agents handle complex rebookings.",
-         who_affected="Cruise passengers and specialist agents.",
-         product_idea="Travel credit wallet that tracks expiries and converts credits to cash where allowed",
-         product_idea_detail="Aggregates vouchers and credits from airlines, cruises and hotels with expiry alerts and cash-out rules. First feature: credit inbox scanner."),
+    # --- Outages & app failures ---
+    dict(title="UPI payments fail for hours at a large wallet during a festive sale; money debited but orders not placed",
+         category="outage", severity=5, market="India", confidence="user_complaint", companies=["Sample Wallet", "Sample Shop"],
+         summary="Shoppers reported UPI payments timing out at a popular wallet during the evening peak of a festive sale. Money left their bank accounts, but the orders were never confirmed.",
+         impact="Thousands of customers wait for automatic reversals, support queues explode, and merchants lose sales at their busiest hour.",
+         who_affected="Wallet users paying by UPI during peak hours, and the merchants selling through the sale.",
+         buyer="Payment apps and online merchants (head of payments or customer support)",
+         product_idea="Debited-but-not-confirmed tracker that tells customers exactly when their money comes back",
+         product_idea_detail="Matches bank debits with failed orders, shows each customer the expected reversal date and files the dispute automatically when that date passes. Payment apps pay per resolved case. First feature: a status page per stuck payment, sent by SMS."),
+    dict(title="Neobank app login loop locks customers out on payday",
+         category="outage", severity=4, market="UK", confidence="reported", companies=["Sample Neobank"],
+         summary="After an app update, customers of a digital bank were sent back to the login screen again and again, on the morning their salaries arrived.",
+         impact="Customers could not pay rent or move money for most of the day; complaints and account closures followed.",
+         who_affected="App-only bank customers with no branch or web banking to fall back on.",
+         buyer="Digital banks (head of engineering or operations)",
+         product_idea="Release safety net that rolls back a bad mobile update before most customers see it",
+         product_idea_detail="Watches login success and payment errors per app version and stops a rollout or switches on a safe fallback flow when they drop. Priced per monthly active user. First feature: a login-failure alarm per app version."),
+    dict(title="Card processor outage declines online payments for merchants on three continents",
+         category="outage", severity=5, market="Global", confidence="official", companies=["Sample Card Processor"],
+         summary="A card processing provider confirmed a two-hour outage in which most online card payments were declined, across merchants in several regions.",
+         impact="Merchants lost sales and saw customers try again with other cards; some were charged twice when the service came back.",
+         who_affected="Online merchants with a single card processor, and their customers.",
+         buyer="Online merchants and payment platforms (head of payments)",
+         product_idea="Automatic failover between card processors for mid-sized merchants",
+         product_idea_detail="Routes each payment to a second processor when the first one's decline rate jumps, and stops duplicate charges on retries. Charged per payment routed. First feature: a decline-rate alert per processor."),
+    # --- Regulation ---
+    dict(title="Central bank tightens rules for digital lending apps: loans must be paid straight from the lender's account",
+         category="regulation", severity=4, market="India", confidence="official", companies=["Sample Central Bank", "Sample Lending App"],
+         key_in_days=45, key_date_label="takes_effect",
+         summary="New rules say loan money must go straight from the regulated lender to the borrower, and repayments straight back, with no app's own account in between. Fees must be shown up front.",
+         impact="Lending apps must rebuild their money flows and fee screens before the deadline or stop lending.",
+         who_affected="Lending apps, their partner lenders, and borrowers who take small loans through apps.",
+         buyer="Lending apps and their partner lenders (compliance and product teams)",
+         product_idea="Compliance kit that checks a lending app's money flow and fee screens against the new rules",
+         product_idea_detail="Maps how money moves between lender, app and borrower, flags any step that breaks the rules, and produces the fee statement borrowers must see. Priced per app. First feature: a money-flow checklist with pass or fail per step."),
+    dict(title="New instant-payment rule makes banks check the payee's name before every transfer",
+         category="regulation", severity=3, market="EU", confidence="official", companies=["Sample Payments Authority"],
+         key_in_days=90, key_date_label="takes_effect",
+         summary="Banks and payment firms must check that the name a customer types matches the account holder before sending a transfer, and show the result to the customer.",
+         impact="Smaller payment firms need a name-checking service and new screens; transfers may be held when names do not match.",
+         who_affected="Banks, payment firms and businesses that send many transfers.",
+         buyer="Smaller banks and payment firms (head of payments)",
+         product_idea="Payee name checking as a ready-made service for small payment firms",
+         product_idea_detail="One connection that checks payee names across banks and returns match, close match or no match, with suggested wording for the customer. Priced per check. First feature: a bulk name check for business payment files."),
+    dict(title="Consumer regulator proposes letting people move their bank data to any app",
+         category="regulation", severity=3, market="US", confidence="official", companies=["Sample Consumer Regulator"],
+         key_in_days=30, key_date_label="comments_close",
+         summary="A proposed rule would require banks to share a customer's account data with any app the customer chooses, through a secure connection and free of charge.",
+         impact="Banks would need data-sharing connections; apps that copy data by logging in as the customer would have to switch.",
+         who_affected="Banks, budgeting and lending apps, and customers who connect their accounts to apps.",
+         buyer="Mid-sized banks and credit unions (technology and compliance teams)",
+         product_idea="Data-sharing connection that a small bank can switch on without building it",
+         product_idea_detail="A hosted connection that meets the proposed standard, with customer consent screens and an audit log. Priced per account connected. First feature: a consent dashboard showing which apps each customer has allowed."),
+    # --- Customer pain ---
+    dict(title="Customers wait weeks for refunds on failed card payments while bank and merchant blame each other",
+         category="customer_pain", severity=3, market="India", confidence="user_complaint", companies=["Sample Bank", "Sample Shop"],
+         summary="Complaint forums show many customers whose card was charged for a failed order. The bank tells them to ask the merchant, and the merchant tells them to ask the bank.",
+         impact="Money stays stuck for weeks, trust in online card payments drops, and complaints reach the banking ombudsman.",
+         who_affected="Card users shopping online, especially for large purchases.",
+         buyer="Banks (customer experience team) and online merchants",
+         product_idea="Refund tracker that shows both bank and merchant the same payment record",
+         product_idea_detail="Customers forward the charge; the tracker gets the payment's status from both sides, says who must act, and escalates to the ombudsman after the allowed time. Banks pay per case. First feature: a shared timeline for one disputed payment."),
+    dict(title="Buy-now-pay-later late fees pile up because customers miss the reminders",
+         category="customer_pain", severity=2, market="US", confidence="reported", companies=["Sample Pay Later"],
+         summary="Users of a pay-later service say instalments were taken on dates they did not expect and reminders went to old email addresses, leading to repeated late fees.",
+         impact="Small fees add up for customers on tight budgets, and complaints damage the provider's standing with regulators.",
+         who_affected="Shoppers spreading payments across several pay-later plans.",
+         buyer="Pay-later providers (head of collections or customer experience)",
+         product_idea="One calendar of every pay-later instalment across providers",
+         product_idea_detail="Collects instalment dates from all of a customer's plans, warns before each one and offers to move a date when the balance is low. Free for customers; providers pay to reduce late payments. First feature: a combined instalment calendar."),
+    dict(title="Authorised push-payment scam victims struggle to get reimbursed by small payment firms",
+         category="customer_pain", severity=4, market="UK", confidence="reported", companies=["Sample Payment Firm"],
+         summary="Victims who were tricked into sending money say small payment firms take weeks to decide on reimbursement and ask for the same evidence again and again.",
+         impact="Victims wait for large sums, and firms face complaints and growing reimbursement costs they did not plan for.",
+         who_affected="Scam victims and the smaller firms that sent or received the money.",
+         buyer="Small payment firms (fraud and complaints teams)",
+         product_idea="Scam reimbursement case manager for small payment firms",
+         product_idea_detail="Collects the victim's evidence once, splits the cost between sending and receiving firm by the rules, and tracks every deadline. Priced per case. First feature: a single evidence form shared by both firms."),
+    # --- Industry ---
+    dict(title="Digital bank pulls back from small-business lending as defaults rise",
+         category="industry", severity=3, market="Singapore", confidence="reported", companies=["Sample Digital Bank"],
+         summary="A digital bank is reported to have cut new loans to small businesses after more borrowers fell behind on repayments.",
+         impact="Small businesses lose a fast source of credit and turn to costlier lenders.",
+         who_affected="Small businesses that relied on quick online loans.",
+         buyer="Digital banks and small-business lenders (credit risk team)",
+         product_idea="Early-warning risk signals for small-business loans from live sales data",
+         product_idea_detail="Reads a borrower's sales and payment data (with consent) and flags falling revenue months before a missed repayment. Priced per loan monitored. First feature: a weekly revenue-drop alert."),
+    dict(title="Banking-as-a-service provider drops fintech clients after a compliance review; startups must move accounts within 60 days",
+         category="industry", severity=4, market="EU", confidence="reported", companies=["Sample BaaS Provider"],
+         summary="A provider that offers bank accounts to fintech startups told several clients it will close their programmes after a compliance review, giving them 60 days to move.",
+         impact="Startups must find a new provider, move customer accounts and cards, and keep customers informed, all at short notice.",
+         who_affected="Fintech startups built on a single banking provider, and their customers.",
+         buyer="Fintech startups (founders and head of operations)",
+         product_idea="Migration kit for moving customer accounts between banking providers",
+         product_idea_detail="Maps customers, balances and cards from one provider to another, plans the switch date and drafts customer messages. Priced per migration. First feature: a checklist and timeline for a 60-day move."),
+    dict(title="Payment aggregators face a squeeze as merchant fees on small UPI payments stay at zero",
+         category="industry", severity=3, market="India", confidence="reported", companies=["Sample Aggregator"],
+         summary="Payment aggregators say they earn nothing on most small UPI payments, while their costs for servers, fraud checks and support keep rising.",
+         impact="Aggregators cut support and push merchants towards paid add-ons; small merchants get slower help when payments fail.",
+         who_affected="Payment aggregators and the small merchants who use them.",
+         buyer="Payment aggregators (strategy and product teams)",
+         product_idea="Paid add-ons that small merchants actually want on top of free UPI",
+         product_idea_detail="Bundles instant settlement, payment reconciliation and failed-payment alerts into a low monthly plan. Aggregators white-label it. First feature: a daily reconciliation report sent on WhatsApp."),
 ]
+
+
+def build_samples(now: datetime) -> list[Finding]:
+    """The demo findings as they will be stored; no database needed."""
+    out = []
+    for i, raw in enumerate(DEMO):
+        d = dict(raw)
+        days = d.pop("key_in_days", None)
+        if days is not None:
+            d["key_date"] = (now + timedelta(days=days)).date().isoformat()
+        out.append(Finding(**d, region=d["market"],  # region mirrors market until F7.1 removes it
+                           source_url="https://example.com/demo/", source_name="Sample sweep (demo data)",
+                           published_date=None, found_at=now - timedelta(hours=3 * i), is_demo=True))
+    return out
 
 
 async def main() -> None:
     await ensure_indexes()
     await db.findings.delete_many({"is_demo": True})  # demo replay only; live findings untouched
-    base = utcnow()
-    docs = []
-    for i, d in enumerate(DEMO):
-        f = Finding(**d, source_url="https://example.com/demo/", source_name="Sample sweep (demo data)",
-                    published_date=None, found_at=base - timedelta(hours=3 * i), is_demo=True)
-        docs.append(f.model_dump())
+    docs = [f.model_dump() for f in build_samples(utcnow())]
     await db.findings.insert_many(docs)
     print(f"Seeded {len(docs)} demo findings")
 

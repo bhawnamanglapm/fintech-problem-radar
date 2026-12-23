@@ -55,10 +55,8 @@ def test_prefs_default_to_every_category_and_reject_travel_ones():
 
 
 def test_sample_findings_use_fintech_categories():
-    from seed import DEMO
-    assert {d["category"] for d in DEMO} == set(FINTECH)
-    for d in DEMO:
-        Finding(**d, source_url="https://example.com/demo/", source_name="Sample")
+    from seed import build_samples  # builds each sample as a Finding, so values are validated
+    assert {f.category for f in build_samples(datetime.now(timezone.utc))} == set(FINTECH)
 
 
 # ---------- daily trend counts ----------
