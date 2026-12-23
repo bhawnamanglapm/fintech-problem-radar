@@ -11,7 +11,7 @@ RETIRED_ROLES: dict[str, str] = {}
 RANK = {r: len(ROLES) - i for i, r in enumerate(ROLES)}
 PRO_STATUSES = ("authenticated", "active")
 
-# Records made on a developer's computer are kept apart from the live site's, as Clerk's test and live keys did.
+# Records made on a developer's computer are kept apart from the live site's.
 ENV = "preview" if is_local() else "live"
 IN_ENV = {"env": {"$in": [ENV, None]}}
 
