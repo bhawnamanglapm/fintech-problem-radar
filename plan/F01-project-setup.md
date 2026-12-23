@@ -31,12 +31,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** setup.cmd finishes on Windows, the backend starts, and one real sweep saves findings
 - **Depends on:** None
-- **Code:** Change. Main files: setup.cmd, backend/.env, backend/requirements.txt, backend/lib/sweep.py
+- **Code:** Change. Main files: setup.cmd, backend/.env, backend/requirements.txt, backend/requirements-dev.txt, backend/lib/sweep.py
 
 - [x] **[F1.4a](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4a-install-the-tools-and-run-setup-cmd-on-windows.md)** Install the tools and run setup.cmd on Windows; fix anything it stops on (DevOps)
 - [x] **[F1.4b](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4b-start-the-backend-and-check-that-http-localhost.md)** Start the backend and check that http://localhost:8001/docs opens (QA)
 - [ ] **[F1.4c](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4c-set-a-spending-limit-in-claude-console-then-run.md)** Set a spending limit in Claude Console, then run one real sweep through /api/cron/sweep and check the findings saved (AI)
-- [ ] **[F1.4d](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4d-remove-python-packages-the-app-does-not-import.md)** Remove Python packages the app does not import from requirements.txt (Backend)
+- [x] **[F1.4d](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4d-remove-python-packages-the-app-does-not-import.md)** Remove Python packages the app does not import from requirements.txt (Backend)
 
 ## [F1.5 Move off Emergent](F01-project-setup/F1.5-move-off-emergent/README.md)
 

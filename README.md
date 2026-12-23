@@ -22,7 +22,7 @@ An AI radar that finds recent, sourced fintech problems worldwide and turns each
 
 1. Install Python 3.12, Node.js 24 or newer LTS, Yarn, Git and MongoDB Community Server.
 2. Open this folder in VS Code and install the recommended extensions.
-3. In the terminal, run `.\setup.cmd`.
+3. In the terminal, run `.\setup.cmd`. It installs `backend\requirements-dev.txt`: the app's packages (`requirements.txt`, which is all Render installs) plus the test tools.
 4. Fill in `backend\.env`: `ADMIN_EMAIL`, `ANTHROPIC_API_KEY` and `WEBHOOK_CRON_SECRET` (any long random text).
 5. Run the task **Load sample findings** (Terminal > Run Task).
 6. Press F5 and choose **Run the whole app**.
@@ -133,6 +133,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - Email goes through Resend and the schedule runs on GitHub Actions; Emergent's email service, scheduler and dev plugins are gone.
 - The name, page text, emails and icons say Fintech Problem Radar; the travel photos and the travel design brief are gone.
 - One web service runs the app: FastAPI serves the built site next to `/api`, and CORS no longer allows every site.
+- `requirements.txt` lists only the 12 packages the app imports (it had 32); the test tools are in `requirements-dev.txt`.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
