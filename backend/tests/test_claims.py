@@ -16,7 +16,7 @@ import lib.checks as checks
 import lib.sweep as sweep
 from lib.checks import (CLAIM_SYSTEM, CLAIM_TEXT_MAX, ClaimReport, ClaimResult, SourceResult, check_claims,
                         claim_prompt, page_text)
-from models.schemas import ClaimProblem, Finding
+from models.schemas import ClaimProblem, Finding, utcnow
 from tests.conftest import API_URL
 from tests.test_dedupe import _item
 
@@ -264,7 +264,7 @@ async def test_a_broken_claim_check_sends_the_item_to_review(sweep_run, monkeypa
 def test_public_routes_hide_the_claim_check():
     tag = f"claimtest{uuid.uuid4().hex[:8]}"
     f = Finding(**sweep._clean_item(_item(tag, LEND, f"https://one.example/{tag}", "One")), is_demo=True,
-                claim_check={"outcome": "review", "reason": "unsupported: summary",
+                status="published", published_at=utcnow(), claim_check={"outcome": "review", "reason": "unsupported: summary",
                              "problems": [{"field": "summary", "claim": "x", "why": "y"}]})
     DB.findings.insert_one(f.model_dump())
     try:

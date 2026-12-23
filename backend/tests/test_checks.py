@@ -19,7 +19,7 @@ from pymongo import MongoClient
 import lib.checks as checks
 import lib.sweep as sweep
 from lib.checks import SourceResult, check_source, fetch_page, page_date, unsafe_address
-from models.schemas import Finding
+from models.schemas import Finding, utcnow
 from tests.conftest import API_URL
 from tests.test_dedupe import _item, _store_earlier
 
@@ -424,7 +424,7 @@ async def test_a_check_that_breaks_sends_the_item_to_review(sweep_run, monkeypat
 def test_public_routes_hide_the_source_check():
     tag = f"checktest{uuid.uuid4().hex[:8]}"
     f = Finding(**sweep._clean_item(_item(tag, REMIT, f"https://one.example/{tag}", "One")), is_demo=True,
-                source_check={"outcome": "review", "reason": "the site blocks automated checks (403)"})
+                status="published", published_at=utcnow(), source_check={"outcome": "review", "reason": "the site blocks automated checks (403)"})
     DB.findings.insert_one(f.model_dump())
     try:
         with httpx.Client(base_url=API_URL, timeout=30) as c:

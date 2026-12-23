@@ -34,7 +34,7 @@ def test_samples_are_marked_demo_and_carry_the_new_fields():
         assert f.region == f.market, f.title
         assert f.source_url == "https://example.com/demo/"
         assert f.existing_solutions == [] and f.extra_sources == []
-        assert f.status == "pending" and f.published_at is None
+        assert f.status == "published" and f.published_at == f.found_at  # shown on the demo board (F5.1)
 
 
 def test_regulation_samples_have_a_future_key_date():

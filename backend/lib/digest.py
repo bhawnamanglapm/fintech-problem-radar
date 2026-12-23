@@ -81,11 +81,13 @@ def render_welcome(member: dict, base: str) -> str:
 
 
 async def findings_for(member: dict, since) -> list[dict]:
-    q: dict = {"is_demo": False, "found_at": {"$gt": since}}
+    # Published findings only, by when they went public (F5.1b): one an editor approves days after the sweep
+    # found it still reaches the next digest.
+    q: dict = {"is_demo": False, "status": "published", "published_at": {"$gt": since}}
     cats = (member.get("prefs") or {}).get("categories") or CATEGORIES
     if has_pro_access(member):
         q["category"] = {"$in": cats}
-    return await db.findings.find(q, {"_id": 0}).sort("found_at", -1).limit(200).to_list(200)
+    return await db.findings.find(q, {"_id": 0}).sort("published_at", -1).limit(200).to_list(200)
 
 
 async def send_digest_to(member: dict, base: str, run_key: str) -> bool:

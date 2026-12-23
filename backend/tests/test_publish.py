@@ -15,7 +15,7 @@ import lib.checks as checks
 import lib.sweep as sweep
 from lib.checks import (CLAIM_SYSTEM, ClaimReport, ClaimResult, SourceResult, check_claims, publish_decision,
                         sensitive_words)
-from models.schemas import ClaimCheck, Finding, SourceCheck
+from models.schemas import ClaimCheck, Finding, SourceCheck, utcnow
 from tests.conftest import API_URL
 from tests.test_dedupe import _item
 
@@ -230,7 +230,7 @@ async def test_a_broken_decision_leaves_the_finding_pending(sweep_run, monkeypat
 
 def test_public_routes_hide_the_publish_decision():
     tag = f"publishtest{uuid.uuid4().hex[:8]}"
-    f = _finding(title=f"Sample Ledger fined {tag}", is_demo=True, check_result="review",
+    f = _finding(title=f"Sample Ledger fined {tag}", is_demo=True, status="published", published_at=utcnow(), check_result="review",
                  check_reasons=["sensitive: misconduct (words: fined)"],
                  sensitive={"types": ["misconduct"], "found_by": ["words"], "words": ["fined"]})
     DB.findings.insert_one(f.model_dump())

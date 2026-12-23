@@ -27,8 +27,13 @@ def daily_counts(docs: list[dict], days: list[str]) -> list[DailyPoint]:
     return list(daily.values())
 
 
+def public_query(is_demo: bool) -> dict:
+    """Every public read starts here (F5.1): only published findings, never pending, rejected or withdrawn ones."""
+    return {"is_demo": is_demo, "status": "published"}
+
+
 def build_query(is_demo: bool, q: str, category: str, severity_min: int, region: str, brand: str) -> dict:
-    query: dict = {"is_demo": is_demo}
+    query: dict = public_query(is_demo)
     if q.strip():
         rx = {"$regex": re.escape(q.strip()), "$options": "i"}
         query["$or"] = [{"title": rx}, {"summary": rx}, {"companies": rx}, {"product_idea": rx}, {"impact": rx}]
@@ -60,13 +65,13 @@ FilterQ = dict(q=Query(""), category=Query(""), severity_min=Query(0, ge=0, le=5
 async def public_stats():
     last = await db.sweeps.find_one({"status": "completed"}, {"_id": 0, "finished_at": 1}, sort=[("finished_at", -1)])
     start_of_day = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-    live = {"is_demo": False}
+    live = public_query(False)
     cats = {c["_id"]: c["n"] async for c in db.findings.aggregate(
         [{"$match": live}, {"$group": {"_id": "$category", "n": {"$sum": 1}}}])}
     sources = await db.findings.distinct("source_name", live)
     return PublicStats(
         last_sweep_at=last["finished_at"] if last else None,
-        findings_today=await db.findings.count_documents({**live, "found_at": {"$gte": start_of_day}}),
+        findings_today=await db.findings.count_documents({**live, "published_at": {"$gte": start_of_day}}),
         findings_total=await db.findings.count_documents(live),
         sweeps_total=await db.sweeps.count_documents({"status": "completed"}),
         subscribers=await db.users.count_documents({}),
@@ -78,15 +83,15 @@ async def public_stats():
 @router.get("/public/recent", response_model=list[FindingTeaser])
 async def public_recent():
     """Headlines only (no source, no idea) from the latest sweeps: newest first, then by severity."""
-    docs = await db.findings.find({"is_demo": False}, {"_id": 0}).sort([("found_at", -1), ("severity", -1)]).limit(6).to_list(6)
+    docs = await db.findings.find(public_query(False), {"_id": 0}).sort([("found_at", -1), ("severity", -1)]).limit(6).to_list(6)
     if not docs:
-        docs = await db.findings.find({"is_demo": True}, {"_id": 0}).sort([("severity", -1)]).limit(6).to_list(6)
+        docs = await db.findings.find(public_query(True), {"_id": 0}).sort([("severity", -1)]).limit(6).to_list(6)
     return [FindingTeaser(**d) for d in docs]
 
 
 @router.get("/facets", response_model=Facets)
 async def facets(demo: bool = False):
-    match = {"is_demo": demo}
+    match = public_query(demo)
     regions = sorted(r for r in await db.findings.distinct("region", match) if r)
     brands = Counter()
     async for d in db.findings.find(match, {"_id": 0, "companies": 1}):
@@ -102,7 +107,7 @@ async def demo_findings(q: str = FilterQ["q"], category: str = FilterQ["category
 
 @router.get("/demo/findings/{finding_id}", response_model=FindingPublic)
 async def demo_finding(finding_id: str):
-    doc = await db.findings.find_one({"id": finding_id, "is_demo": True}, {"_id": 0})
+    doc = await db.findings.find_one({"id": finding_id, **public_query(True)}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Finding not found")
     return FindingPublic(**doc)
@@ -117,7 +122,7 @@ async def live_findings(q: str = FilterQ["q"], category: str = FilterQ["category
 
 @router.get("/findings/{finding_id}", response_model=FindingPublic)
 async def live_finding(finding_id: str, member: dict = Depends(require_pro)):
-    doc = await db.findings.find_one({"id": finding_id, "is_demo": False}, {"_id": 0})
+    doc = await db.findings.find_one({"id": finding_id, **public_query(False)}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Finding not found")
     return FindingPublic(**doc)
@@ -125,7 +130,7 @@ async def live_finding(finding_id: str, member: dict = Depends(require_pro)):
 
 @router.get("/trends", response_model=Trends)
 async def trends(member: dict = Depends(current_member)):
-    live = {"is_demo": False}
+    live = public_query(False)
     docs = await db.findings.find(live, {"_id": 0, "category": 1, "severity": 1, "region": 1, "companies": 1,
                                          "found_at": 1}).to_list(20000)
     by_cat = Counter(d["category"] for d in docs)

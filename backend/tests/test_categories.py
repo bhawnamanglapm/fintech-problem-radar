@@ -13,7 +13,7 @@ from dotenv import dotenv_values
 from pydantic import ValidationError
 from pymongo import MongoClient
 
-from models.schemas import CATEGORIES, Finding, Prefs
+from models.schemas import CATEGORIES, Finding, Prefs, utcnow
 from routers.findings import daily_counts
 from tests.conftest import API_URL
 
@@ -83,8 +83,10 @@ def test_daily_counts_have_every_category_per_day():
 @pytest.fixture
 def tagged_demo_findings():
     tag = f"cattest{uuid.uuid4().hex[:8]}"
-    docs = [Finding(**_finding(title=f"{tag} regulator fines a lender", category="regulation"), is_demo=True),
-            Finding(**_finding(title=f"{tag} card payments down", category="outage"), is_demo=True)]
+    docs = [Finding(**_finding(title=f"{tag} regulator fines a lender", category="regulation"), is_demo=True,
+                    status="published", published_at=utcnow()),
+            Finding(**_finding(title=f"{tag} card payments down", category="outage"), is_demo=True,
+                    status="published", published_at=utcnow())]
     DB.findings.insert_many([d.model_dump() for d in docs])
     yield tag
     DB.findings.delete_many({"title": {"$regex": f"^{tag} "}})

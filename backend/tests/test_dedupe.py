@@ -219,7 +219,7 @@ def test_public_routes_hide_the_duplicate_keys():
             detail = c.get(f"/findings/{f.id}")
             if detail.status_code == 200:  # live findings may need sign-in; the demo route is checked below
                 assert not {"url_key", "dedupe_key"} & set(detail.json())
-        DB.findings.update_one({"id": f.id}, {"$set": {"is_demo": True}})
+        DB.findings.update_one({"id": f.id}, {"$set": {"is_demo": True, "status": "published", "published_at": utcnow()}})
         with httpx.Client(base_url=API_URL, timeout=30) as c:
             body = c.get(f"/demo/findings/{f.id}").json()
         assert body["id"] == f.id and not {"url_key", "dedupe_key"} & set(body)
