@@ -1,0 +1,41 @@
+# Official sources
+
+The regulators and official bodies whose own pages a **regulation** finding may link to (task F3.3). The code copy of this list is `backend/lib/sources.py`; keep the two in step.
+
+**Checked:** 24 December 2026, by reading each body's own website. Anything the site didn't show is marked *not confirmed*; nothing here is filled in from memory. Re-check before going live and once a year, because policies change.
+
+**How the app uses these sites:** the app doesn't scrape or copy them. The AI's web search reads public pages, and a finding links to the page with a short summary in our own words. So what matters is (1) whether **linking** to inner pages is allowed and (2) that we don't reproduce their text.
+
+## Linking status
+
+| Status | Meaning in the app |
+| --- | --- |
+| **Allowed** | Regulation findings may link straight to the site. |
+| **Permission needed** | The site's policy asks for permission before linking to inner pages. Until it's given, findings about this body link to a news report, name the body, and count as *reported*, not official. Links straight to the site are skipped. Requests: [link-permission-requests.md](link-permission-requests.md). |
+
+## The list
+
+| Body | Market | Domains we accept | Linking | Policy page and what it says | News and feeds |
+| --- | --- | --- | --- | --- | --- |
+| Reserve Bank of India (RBI) | India | `rbi.org.in` (includes `www.` and `rbidocs.`) | **Permission needed** | [Disclaimer and Website Policies](https://www.rbi.org.in/Scripts/Disclaimer.aspx): linking to the home page is allowed after notifying RBI in writing; linking to any inner page, or framing, needs RBI's prior permission. Material may be reproduced accurately with RBI acknowledged as the source. | [Press releases](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx), [notifications](https://www.rbi.org.in/scripts/NotificationUser.aspx), [RSS](https://www.rbi.org.in/Scripts/rss.aspx) |
+| Securities and Exchange Board of India (SEBI) | India | `sebi.gov.in` | Allowed (SEBI asks to be told) | [Website policy](https://www.sebi.gov.in/website-policy.html): no objection to direct links and no prior permission needed; SEBI asks to be informed of links; no framing. Reproduction needs permission by email, must be accurate and credited. | [What's new](https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListingAll=yes); RSS *not confirmed* |
+| National Payments Corporation of India (NPCI) | India | `npci.org.in` | Allowed, terms *not confirmed* | A [Disclaimer](https://www.npci.org.in/disclaimer) page exists, but the site only shows its text in a browser with JavaScript, so its linking and reuse terms are *not confirmed*. **Read it in a browser before going live.** | *not confirmed* |
+| Federal Reserve Board | US | `federalreserve.gov` | Allowed | [Website linking policies](https://www.federalreserve.gov/website-linking-policies.htm) cover links *from* the Board's site only; nothing on others linking in or on reusing Board content (*not confirmed*). | [Press releases](https://www.federalreserve.gov/newsevents/pressreleases.htm), [RSS](https://www.federalreserve.gov/feeds/feeds.htm) |
+| Office of the Comptroller of the Currency (OCC) | US | `occ.gov` | Allowed | Footer pages ([privacy policy](https://www.occ.gov/about/policies/web-privacy-policy.html)) have no terms on linking in or reuse (*not confirmed*). | [News releases](https://www.occ.gov/news-events/newsroom/news-issuances-by-year/news-releases/index-news-releases.html), [RSS](https://www.occ.gov/rss/index-rss.html) |
+| Consumer Financial Protection Bureau (CFPB) | US | `consumerfinance.gov` (includes `files.`) | Allowed | [Privacy policy and legal notices](https://www.consumerfinance.gov/privacy/website-privacy-policy/): content the CFPB creates is public domain and may be reused with a citation; its name and logo are trademarks. Linking in is not addressed. | [Newsroom](https://www.consumerfinance.gov/about-us/newsroom/), [RSS](https://www.consumerfinance.gov/about-us/newsroom/feed/) |
+| Financial Conduct Authority (FCA) | UK | `fca.org.uk` (includes `handbook.`, `register.`) | Allowed | [Legal terms](https://www.fca.org.uk/legal): Handbook content is under the Open Government Licence; other material is for personal or in-firm use only, and other reuse needs written permission. **Scrapers and bots are not allowed without written consent** (the app doesn't run one). Linking in is not addressed. | [News](https://www.fca.org.uk/news), [RSS](https://www.fca.org.uk/news/rss.xml) |
+| Payment Systems Regulator (PSR) | UK | `psr.org.uk` | Allowed | [Copyright](https://www.psr.org.uk/copyright/): reuse on other websites needs written permission; copies must keep the PSR notice. Linking in is not addressed. | [Latest news](https://www.psr.org.uk/news-and-updates/latest-news/); RSS *not confirmed* |
+| Bank of England (with the PRA Rulebook) | UK | `bankofengland.co.uk`, `prarulebook.co.uk` | Allowed | [Legal](https://www.bankofengland.co.uk/legal): you may link in a fair and legal way that doesn't harm its reputation or suggest endorsement; no framing. Reuse beyond personal or internal use needs permission. The PRA Rulebook domain is linked from this page. | [News](https://www.bankofengland.co.uk/news), [RSS](https://www.bankofengland.co.uk/rss) |
+| European Banking Authority (EBA) | EU | `eba.europa.eu` | Allowed | [Legal notice](https://www.eba.europa.eu/find-out-about-us/legal-notice): reproduction is allowed if the source is acknowledged. Linking in is not addressed. | [Press releases](https://www.eba.europa.eu/publications-and-media/press-releases), [RSS](https://www.eba.europa.eu/news-press/news/rss.xml) |
+| European Central Bank (ECB) | EU | `ecb.europa.eu`, `bankingsupervision.europa.eu` | Allowed | [Disclaimer and copyright](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html): linking is allowed, without framing; information may be used freely if shown accurately with the ECB credited and changes stated. | [Press releases](https://www.ecb.europa.eu/press/pr/html/index.en.html); RSS *not confirmed* |
+| European Commission | EU | `commission.europa.eu`, `ec.europa.eu` | Allowed | [Legal notice](https://commission.europa.eu/legal-notice_en): EU-owned content is under CC BY 4.0 (credit and mark changes); logos and names are excluded. Linking in is not addressed. | [News](https://commission.europa.eu/news-and-media/news_en), [press corner](https://ec.europa.eu/commission/presscorner/home/en) |
+| European Securities and Markets Authority (ESMA) | EU | `esma.europa.eu` | Allowed | [Legal notice](https://www.esma.europa.eu/about-esma/governance-structure/legal-notice-data-protection): reproduction is allowed with the source acknowledged; **summarised or translated material must carry an ESMA disclaimer** (to add on finding pages, F6.3); ESMA content must be clearly separate when linked from business sites. | [News](https://www.esma.europa.eu/press-news/esma-news); RSS *not confirmed* |
+| Monetary Authority of Singapore (MAS) | Singapore | `mas.gov.sg` | **Permission needed** | [Terms of use](https://www.mas.gov.sg/terms-of-use): linking to the home page only after notifying MAS in writing; linking to any inner page needs MAS's prior permission; no framing; no reproduction without permission. | [News](https://www.mas.gov.sg/news); RSS *not confirmed* |
+| Financial Action Task Force (FATF) | Global | `fatf-gafi.org` | Allowed, terms *not confirmed* | The site refused automated reading (HTTP 403). A web search shows a [terms page](https://www.fatf-gafi.org/en/pages/terms-conditions.html) reported to license written content under CC BY 4.0, while older PDFs carry an "ask permission" notice. **Read the terms page in a browser before going live.** | *not confirmed* |
+
+## Before going live
+
+- Send the RBI and MAS requests, and tell SEBI about the links (task F3.3e, drafts in [link-permission-requests.md](link-permission-requests.md)).
+- Read NPCI's and FATF's terms in a browser and update this table.
+- Add the ESMA disclaimer to finding pages that summarise ESMA material (F6.3).
+- Possible addition, not on the list yet: EUR-Lex (`eur-lex.europa.eu`), where EU laws are published; it's run by the EU Publications Office, not the Commission.
