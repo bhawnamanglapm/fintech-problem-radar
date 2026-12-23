@@ -23,7 +23,7 @@ An AI radar that finds recent, sourced fintech problems worldwide and turns each
 1. Install Python 3.12, Node.js 24 or newer LTS, Yarn, Git and MongoDB Community Server.
 2. Open this folder in VS Code and install the recommended extensions.
 3. In the terminal, run `.\setup.cmd`. It installs `backend\requirements-dev.txt`: the app's packages (`requirements.txt`, which is all Render installs) plus the test tools.
-4. Fill in `backend\.env`: `ADMIN_EMAIL`, `ANTHROPIC_API_KEY` and `WEBHOOK_CRON_SECRET` (any long random text).
+4. Fill in `backend\.env`: `ADMIN_EMAIL`, `ANTHROPIC_API_KEY` and `WEBHOOK_CRON_SECRET` (any long random text). Optional: `SWEEP_SEARCHES_PER_CATEGORY` (default 5), `SWEEP_ITEMS_PER_CATEGORY` (6) and `SWEEP_TIMEOUT_SECONDS` (300) limit what each sweep spends; lower them to spend less.
 5. Run the task **Load sample findings** (Terminal > Run Task).
 6. Press F5 and choose **Run the whole app**.
 
@@ -139,6 +139,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - A finding can store market, confidence, a key date, a likely buyer, existing solutions and review status. The sweep fills them from task F3.1; public pages never receive the editor's fields.
 - The 12 sample findings are fintech stories across every category and launch market. Their companies are placeholders ("Sample Wallet"), because the stories are made up.
 - The AI prompt gives examples of what counts in each category, asks for the new fields (leaving unknown values empty), spreads stories across the five markets, and leaves out investment advice, price news and promotion.
+- A sweep searches each category separately (4 searches) and tries a failed one once more; if a category still fails, the others are saved anyway. Each sweep records found and new findings per category and market.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

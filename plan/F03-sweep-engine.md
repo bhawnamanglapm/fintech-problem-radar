@@ -21,12 +21,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** One run makes one search call per category, covering India, US, UK, EU and Singapore; if one category fails, the others still save
 - **Depends on:** F3.1
-- **Code:** New. Main files: backend/lib/sweep.py, schemas.py
+- **Code:** New. Main files: backend/lib/sweep.py, schemas.py, tests/test_sweep_categories.py, .env.example, render.yaml, types.ts
 
-- [ ] **[F3.2a](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2a-run-one-search-call-per-category-asking-for-items.md)** Run one search call per category, asking for items from each of the five markets (Backend)
-- [ ] **[F3.2b](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2b-save-found-added-and-error-counts-for-each.md)** Save found, added and error counts for each category and market in the sweep record (Backend)
-- [ ] **[F3.2c](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2c-retry-a-failed-category-once-then-mark-it-failed.md)** Retry a failed category once, then mark it failed and keep showing its last good results (Backend)
-- [ ] **[F3.2d](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2d-move-the-model-name-search-limit-and-item-limit.md)** Move the model name, search limit and item limit into settings (Backend)
+- [x] **[F3.2a](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2a-run-one-search-call-per-category-asking-for-items.md)** Run one search call per category, asking for items from each of the five markets (Backend)
+- [x] **[F3.2b](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2b-save-found-added-and-error-counts-for-each.md)** Save found, added and error counts for each category and market in the sweep record (Backend)
+- [x] **[F3.2c](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2c-retry-a-failed-category-once-then-mark-it-failed.md)** Retry a failed category once, then mark it failed and keep showing its last good results (Backend)
+- [x] **[F3.2d](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2d-move-the-model-name-search-limit-and-item-limit.md)** Move the model name, search limit and item limit into settings (Backend)
 
 ## [F3.3 Add the source list](F03-sweep-engine/F3.3-add-the-source-list/README.md)
 
