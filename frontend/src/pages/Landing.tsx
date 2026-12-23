@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Show } from "@clerk/react";
+import { Show } from "@/components/auth/AuthProvider";
 import { ArrowRight, Check, Mail, Radar as RadarIcon, Search, Sparkles, ShieldAlert } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";

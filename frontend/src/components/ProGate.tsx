@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "@/lib/auth";
 import { Lock, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

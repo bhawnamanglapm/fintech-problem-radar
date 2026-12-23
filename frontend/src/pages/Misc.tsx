@@ -1,44 +1,10 @@
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { SignIn, SignUp } from "@clerk/react";
 import { MailX, MailCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
-import { RadarScope, MonoLabel } from "@/components/Radar";
 import { apiPost } from "@/lib/api";
-
-function AuthLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <PageShell>
-      <div className="mx-auto grid min-h-[70vh] max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:px-8">
-        <div className="hidden lg:block">
-          <MonoLabel>Travel Problem Radar</MonoLabel>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight">Real travel problems, sourced and scored — every day.</h1>
-          <p className="mt-3 text-slate-400">Free account: one digest email a day. Pro: the live board, finding pages, trends and up to five digests a day.</p>
-          <RadarScope className="mt-10 w-64" />
-        </div>
-        <div className="flex items-center justify-center" data-testid="auth-form-container">{children}</div>
-      </div>
-    </PageShell>
-  );
-}
-
-export function SignInPage() {
-  return (
-    <AuthLayout>
-      <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" withSignUp />
-    </AuthLayout>
-  );
-}
-
-export function SignUpPage() {
-  return (
-    <AuthLayout>
-      <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
-    </AuthLayout>
-  );
-}
 
 export function Unsubscribe() {
   const [params] = useSearchParams();

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "@/lib/auth";
 import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";

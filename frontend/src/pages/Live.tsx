@@ -7,7 +7,7 @@ import { SavedViews } from "@/components/SavedViews";
 import { RunSweepButton } from "@/components/RunSweep";
 import { useMe, useStats } from "@/lib/hooks";
 import { timeAgo } from "@/lib/constants";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "@/lib/auth";
 
 export default function Live() {
   const { isSignedIn } = useAuth();

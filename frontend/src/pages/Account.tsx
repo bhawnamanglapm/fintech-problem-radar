@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@clerk/react";
+import { errorDetail, useAuth } from "@/lib/auth";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PageShell } from "@/components/Layout";
@@ -40,6 +41,16 @@ export default function Account() {
       qc.invalidateQueries({ queryKey: ["me"] });
     },
     onError: () => toast.error("Could not cancel right now — please try again"),
+  });
+
+  const [password, setPassword] = useState("");
+  const savePassword = useMutation({
+    mutationFn: (pw: string) => apiPut<{ ok: boolean }>("/auth/password", { password: pw }),
+    onSuccess: () => {
+      setPassword("");
+      toast.success("Password saved. Any other browsers were signed out.");
+    },
+    onError: (e) => toast.error(e instanceof ApiError && e.status === 429 ? "Too many changes. Try again later." : errorDetail(e, "Could not save the password")),
   });
 
   if (isLoaded && !isSignedIn) return <Navigate to="/sign-in" replace />;
@@ -136,6 +147,39 @@ export default function Account() {
             </Button>
           </section>
         )}
+
+        <section className="mt-5 rounded-lg border border-slate-800 bg-panel p-6" data-testid="account-password-section">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Password (optional)</p>
+          <p className="mt-3 text-sm text-slate-400">
+            You can always sign in with an emailed link. Add a password to sign in without opening your email. Setting a new one signs out your other browsers.
+          </p>
+          <form
+            className="mt-4 flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              savePassword.mutate(password);
+            }}
+          >
+            <div className="flex min-w-64 flex-1 flex-col gap-1.5">
+              <Label htmlFor="account-password">New password</Label>
+              <Input
+                id="account-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={10}
+                maxLength={128}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                data-testid="account-password-input"
+              />
+              <p className="text-xs text-slate-500">10 to 128 characters.</p>
+            </div>
+            <Button type="submit" disabled={savePassword.isPending || password.length < 10} className="mb-6" data-testid="account-save-password-button">
+              {savePassword.isPending && <Loader2 className="size-4 animate-spin" />} Save password
+            </Button>
+          </form>
+        </section>
       </div>
     </PageShell>
   );

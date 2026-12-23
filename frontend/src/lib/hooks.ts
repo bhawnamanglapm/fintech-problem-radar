@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "./auth";
 import { apiGet } from "./api";
 import type { Me, PublicStats } from "./types";
 

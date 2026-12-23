@@ -1,9 +1,11 @@
 import { Link, NavLink } from "react-router-dom";
-import { Show, UserButton } from "@clerk/react";
-import { Menu, Radar as RadarIcon } from "lucide-react";
+import { CircleUser, LogOut, Menu, Radar as RadarIcon } from "lucide-react";
+import { Show } from "@/components/auth/AuthProvider";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { RadarDot } from "@/components/Radar";
+import { useAuth } from "@/lib/auth";
 import { useMe } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +37,33 @@ function NavItems({ isAdmin, onClick }: { isAdmin: boolean; onClick?: () => void
   );
 }
 
+// Who is signed in, and a way out.
+function UserMenu() {
+  const { email, signOut } = useAuth();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Account menu" data-testid="nav-user-button">
+        <CircleUser className="size-5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate" data-testid="nav-user-email">{email}</DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link to="/account" />} data-testid="nav-user-account">
+          <CircleUser className="size-4" /> Account
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => signOut()} data-testid="nav-sign-out">
+          <LogOut className="size-4" /> Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function Navbar() {
   const me = useMe();
+  const { signOut } = useAuth();
   const isAdmin = me.data?.role === "admin";
   return (
     <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#0B0F17]/85 border-b border-slate-800/80">
@@ -73,9 +100,7 @@ export function Navbar() {
             <Link to="/account" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")} data-testid="nav-account-link">
               Account
             </Link>
-            <div data-testid="nav-user-button">
-              <UserButton />
-            </div>
+            <UserMenu />
           </Show>
           <Sheet>
             <SheetTrigger className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")} data-testid="nav-mobile-menu-button">
@@ -86,6 +111,12 @@ export function Navbar() {
               <div className="flex flex-col gap-5 p-4">
                 <NavItems isAdmin={isAdmin} />
                 <Link to="/account" className="text-sm text-slate-400" data-testid="nav-mobile-account-link">Account</Link>
+                <Show when="signed-in">
+                  <button onClick={() => signOut()} className="text-left text-sm text-slate-400" data-testid="nav-mobile-sign-out">Sign out</button>
+                </Show>
+                <Show when="signed-out">
+                  <Link to="/sign-in" className="text-sm text-slate-400" data-testid="nav-mobile-sign-in-link">Sign in</Link>
+                </Show>
               </div>
             </SheetContent>
           </Sheet>

@@ -18,19 +18,11 @@ export class ApiError extends Error {
 
 type JsonBody = unknown;
 
-// Cookie-session auth needs nothing here: the cookie rides same-origin fetches. Token sign-in
-// (Clerk) registers getToken via configureAuthSession (lib/session) or setAuthTokenGetter.
-export type TokenGetter = () => Promise<string | null | undefined>;
-let getAuthToken: TokenGetter | null = null;
-export function setAuthTokenGetter(getter: TokenGetter | null): void {
-  getAuthToken = getter;
-}
+// Sign-in needs nothing here: the httpOnly session cookie rides every same-origin fetch.
 
 async function request<T>(method: string, path: string, body?: JsonBody): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const token = await getAuthToken?.();
-  if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${BASE}${path}`, {
     method,
     headers,
