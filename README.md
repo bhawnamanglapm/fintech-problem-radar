@@ -2,7 +2,7 @@
 
 An AI radar that finds recent, sourced fintech problems worldwide and turns each one into a product idea.
 
-**Current state:** built from the Travel Problem Radar code and running locally under the fintech name. Findings are sorted into four fintech categories; the sample findings are still travel stories (F2.3), and the AI prompt still leans to India and South Asia and lacks the new fields (F3.1). It is set up to run on Render ([Put it online](#put-it-online-render-and-mongodb-atlas)), and goes live once those steps are done. The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
+**Current state:** built from the Travel Problem Radar code and running locally under the fintech name. Findings are sorted into four fintech categories; the 12 sample findings are fintech stories with placeholder company names, and the AI prompt still leans to India and South Asia and lacks the new fields (F3.1). It is set up to run on Render ([Put it online](#put-it-online-render-and-mongodb-atlas)), and goes live once those steps are done. The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
 
 ## Stack
 
@@ -137,6 +137,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - `requirements.txt` lists only the 12 packages the app imports (it had 32); the test tools are in `requirements-dev.txt`.
 - Categories are fintech: customer pain, regulation, outages and app failures, and industry. The AI prompt already defines them; daily trends count them in a category-to-count map.
 - A finding can store market, confidence, a key date, a likely buyer, existing solutions and review status. The sweep fills them from task F3.1; public pages never receive the editor's fields.
+- The 12 sample findings are fintech stories across every category and launch market. Their companies are placeholders ("Sample Wallet"), because the stories are made up.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

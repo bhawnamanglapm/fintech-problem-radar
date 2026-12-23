@@ -31,7 +31,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** The demo board shows 12 fintech samples, each clearly marked as sample data
 - **Depends on:** F2.2
-- **Code:** Change. Main files: backend/seed.py
+- **Code:** Change. Main files: backend/seed.py, backend/tests/test_seed.py
 
-- [ ] **[F2.3a](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3a-write-12-sample-findings-across-all-categories.md)** Write 12 sample findings across all categories and launch markets (Content)
-- [ ] **[F2.3b](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3b-replace-the-travel-samples-and-keep-is-demo-set.md)** Replace the travel samples and keep is_demo set to true (their categories were renamed in F2.1) (Backend)
+- [x] **[F2.3a](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3a-write-12-sample-findings-across-all-categories.md)** Write 12 sample findings across all categories and launch markets (Content)
+- [x] **[F2.3b](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3b-replace-the-travel-samples-and-keep-is-demo-set.md)** Replace the travel samples and keep is_demo set to true (their categories were renamed in F2.1) (Backend)
