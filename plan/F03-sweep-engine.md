@@ -9,12 +9,13 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** A test sweep returns valid items for every category without travel content
 - **Depends on:** F2.2
-- **Code:** Change. Main files: backend/lib/sweep.py
+- **Code:** Change. Main files: backend/lib/sweep.py, backend/tests/test_sweep_prompt.py
 
-- [ ] **[F3.1a](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1a-add-examples-of-what-counts-and-what-does-not-to.md)** Add examples of what counts and what does not to each category (the category definitions were written in F2.1) (AI)
-- [ ] **[F3.1b](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1b-ask-for-the-new-fields-and-tell-the-model-to.md)** Ask for the new fields and tell the model to leave unknown values empty, never guess (AI)
-- [ ] **[F3.1c](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1c-block-investment-advice-crypto-price-news-and.md)** Block investment advice, crypto price news and company promotion (AI)
-- [ ] **[F3.1d](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1d-remove-the-current-instruction-that-favours-india.md)** Remove the current instruction that favours India and South Asia (AI)
+- [x] **[F3.1a](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1a-add-examples-of-what-counts-and-what-does-not-to.md)** Add examples of what counts and what does not to each category (the category definitions were written in F2.1) (AI)
+- [x] **[F3.1b](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1b-ask-for-the-new-fields-and-tell-the-model-to.md)** Ask for the new fields and tell the model to leave unknown values empty, never guess (AI)
+- [x] **[F3.1c](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1c-block-investment-advice-crypto-price-news-and.md)** Block investment advice, crypto price news and company promotion (crypto outages, hacks and scams still count) (AI)
+- [x] **[F3.1d](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1d-remove-the-current-instruction-that-favours-india.md)** Remove the current instruction that favours India and South Asia (AI)
+- [ ] **[F3.1e](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1e-run-one-paid-test-sweep-once-anthropic-api-key.md)** Run one paid test sweep once ANTHROPIC_API_KEY and a spending limit are set; check every category comes back with markets and nothing about travel (AI)
 
 ## [F3.2 Sweep each category separately](F03-sweep-engine/F3.2-sweep-each-category-separately/README.md)
 
