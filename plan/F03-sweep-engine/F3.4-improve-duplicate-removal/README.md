@@ -3,7 +3,7 @@
 - **Feature:** [F3 Sweep engine](../../F03-sweep-engine.md)
 - **Priority:** Must
 - **Done when:** The same story from two publishers creates one finding, not two
-- **Depends on:** [F3.2 Sweep each market separately](../../F03-sweep-engine/F3.2-sweep-each-market-separately/README.md)
+- **Depends on:** [F3.2 Sweep each category separately](../../F03-sweep-engine/F3.2-sweep-each-category-separately/README.md)
 - **Code:** Change. Main files: backend/lib/sweep.py
 
 _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._

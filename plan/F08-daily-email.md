@@ -21,7 +21,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Each subscriber gets no more than one email per day, even if the job runs twice
 - **Depends on:** F8.1, F1.5
-- **Code:** Change. Main files: digest.py, the scheduler chosen in F1.5
+- **Code:** Change. Main files: digest.py, the GitHub Actions schedule from F1.5
 
 - [ ] **[F8.2a](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2a-set-one-sweep-a-day.md)** Set one sweep a day (DevOps)
 - [ ] **[F8.2b](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2b-update-the-send-slot-logic-today-free-users-get.md)** Update the send-slot logic: today free users get email only from the first UTC slot, so a new job time could send nothing (Backend)
@@ -35,4 +35,4 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - [ ] **[F8.3a](F08-daily-email/F8.3-handle-email-failures/F8.3a-record-sent-failed-and-skipped-for-each-person.md)** Record sent, failed and skipped for each person (Backend)
 - [ ] **[F8.3b](F08-daily-email/F8.3-handle-email-failures/F8.3b-retry-temporary-failures-stop-sending-to.md)** Retry temporary failures; stop sending to addresses that bounce (Backend)
-- [ ] **[F8.3c](F08-daily-email/F8.3-handle-email-failures/F8.3c-check-whether-the-email-provider-supports-the.md)** Check whether the email provider supports the standard one-click unsubscribe header (Backend)
+- [ ] **[F8.3c](F08-daily-email/F8.3-handle-email-failures/F8.3c-check-that-resend-emails-carry-the-standard-one.md)** Check that Resend emails carry the standard one-click unsubscribe header (Backend)

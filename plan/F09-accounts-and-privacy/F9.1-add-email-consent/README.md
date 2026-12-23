@@ -3,7 +3,7 @@
 - **Feature:** [F9 Accounts and privacy](../../F09-accounts-and-privacy.md)
 - **Priority:** Must
 - **Done when:** Nobody gets the daily email until they tick an unticked box
-- **Depends on:** [F1.3 Create the fintech environment](../../F01-project-setup/F1.3-create-the-fintech-environment/README.md)
+- **Depends on:** [F1.3 Create the fintech environment](../../F01-project-setup/F1.3-create-the-fintech-environment/README.md), [F1.6 Replace Clerk with the app's own sign-in](../../F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/README.md)
 - **Code:** Change. Main files: members.py, schemas.py, Account.tsx
 
 _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._

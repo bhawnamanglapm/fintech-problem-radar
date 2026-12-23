@@ -3,7 +3,7 @@
 - **Feature:** [F4 AI quality checks](../../F04-ai-quality-checks.md)
 - **Priority:** Must
 - **Done when:** No finding is published with a dead link or a publication date older than 14 days
-- **Depends on:** [F3.2 Sweep each market separately](../../F03-sweep-engine/F3.2-sweep-each-market-separately/README.md)
+- **Depends on:** [F3.2 Sweep each category separately](../../F03-sweep-engine/F3.2-sweep-each-category-separately/README.md)
 - **Code:** New. Main files: backend/lib/ (new checks.py)
 
 _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._

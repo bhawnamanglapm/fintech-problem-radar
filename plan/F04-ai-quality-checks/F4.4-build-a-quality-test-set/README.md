@@ -15,3 +15,4 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | [F4.4a](F4.4a-collect-and-hand-label-50-findings-across-markets.md) | Collect and hand-label 50 findings across markets and categories | QA | To do |
 | [F4.4b](F4.4b-write-a-script-that-scores-a-prompt-or-model.md) | Write a script that scores a prompt or model against the set | QA | To do |
 | [F4.4c](F4.4c-run-it-before-every-prompt-or-model-change.md) | Run it before every prompt or model change | QA | To do |
+| [F4.4d](F4.4d-compare-haiku-and-sonnet-on-the-set-and-use-the.md) | Compare Haiku and Sonnet on the set and use the cheapest model that passes | AI | To do |

@@ -18,7 +18,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 ## [F5.2 Build the review API](F05-editor-review/F5.2-build-the-review-api/README.md)
 
 - **Done when:** Only an admin can change a status, and each change is recorded
-- **Depends on:** F5.1, F4.3
+- **Depends on:** F5.1, F4.3, F1.6
 - **Code:** New. Main files: backend/routers/admin.py
 
 - [ ] **[F5.2a](F05-editor-review/F5.2-build-the-review-api/F5.2a-list-pending-items-with-the-source-check-result.md)** List pending items with the source, check result and reason (Backend)

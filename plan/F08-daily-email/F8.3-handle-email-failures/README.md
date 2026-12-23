@@ -14,4 +14,4 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | --- | --- | --- | --- |
 | [F8.3a](F8.3a-record-sent-failed-and-skipped-for-each-person.md) | Record sent, failed and skipped for each person | Backend | To do |
 | [F8.3b](F8.3b-retry-temporary-failures-stop-sending-to.md) | Retry temporary failures; stop sending to addresses that bounce | Backend | To do |
-| [F8.3c](F8.3c-check-whether-the-email-provider-supports-the.md) | Check whether the email provider supports the standard one-click unsubscribe header | Backend | To do |
+| [F8.3c](F8.3c-check-that-resend-emails-carry-the-standard-one.md) | Check that Resend emails carry the standard one-click unsubscribe header | Backend | To do |

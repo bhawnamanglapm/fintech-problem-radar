@@ -4,7 +4,7 @@
 - **Priority:** Must
 - **Done when:** Each subscriber gets no more than one email per day, even if the job runs twice
 - **Depends on:** [F8.1 Rewrite the email](../../F08-daily-email/F8.1-rewrite-the-email/README.md), [F1.5 Move off Emergent](../../F01-project-setup/F1.5-move-off-emergent/README.md)
-- **Code:** Change. Main files: digest.py, the scheduler chosen in F1.5
+- **Code:** Change. Main files: digest.py, the GitHub Actions schedule from F1.5
 
 _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._
 

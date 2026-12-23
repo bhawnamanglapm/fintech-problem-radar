@@ -36,7 +36,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 ## [F12.4 Release](F12-testing-and-release/F12.4-release/README.md)
 
 - **Done when:** All release checks pass and the previous version can be restored
-- **Depends on:** F1.2, F2.3, F3.3, F3.4, F4.4, F5.3, F5.4, F6.1, F6.4, F8.3, F9.2, F9.4, F10.3, F11.1, F11.2, F11.3, F12.3, F1.5, F10.4, F12.5
+- **Depends on:** F1.2, F2.3, F3.3, F3.4, F4.4, F5.3, F5.4, F6.1, F6.4, F8.3, F9.2, F9.4, F10.3, F11.1, F11.2, F11.3, F12.3, F1.5, F1.6, F10.4, F12.5
 - **Code:** New. Main files: README.md
 
 - [ ] **[F12.4a](F12-testing-and-release/F12.4-release/F12.4a-run-three-scheduled-sweeps-in-a-row-with-no.md)** Run three scheduled sweeps in a row with no unnoticed failure (QA)

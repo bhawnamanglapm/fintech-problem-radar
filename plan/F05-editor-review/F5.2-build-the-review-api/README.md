@@ -3,7 +3,7 @@
 - **Feature:** [F5 Editor review](../../F05-editor-review.md)
 - **Priority:** Must
 - **Done when:** Only an admin can change a status, and each change is recorded
-- **Depends on:** [F5.1 Show only published findings](../../F05-editor-review/F5.1-show-only-published-findings/README.md), [F4.3 Flag sensitive items](../../F04-ai-quality-checks/F4.3-flag-sensitive-items/README.md)
+- **Depends on:** [F5.1 Show only published findings](../../F05-editor-review/F5.1-show-only-published-findings/README.md), [F4.3 Flag sensitive items](../../F04-ai-quality-checks/F4.3-flag-sensitive-items/README.md), [F1.6 Replace Clerk with the app's own sign-in](../../F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/README.md)
 - **Code:** New. Main files: backend/routers/admin.py
 
 _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._

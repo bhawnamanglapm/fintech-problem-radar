@@ -11,7 +11,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Depends on:** F3.2, F8.3
 - **Code:** New. Main files: sweep.py, digest.py
 
-- [ ] **[F11.1a](F11-monitoring-and-security/F11.1-add-failure-alerts/F11.1a-send-an-alert-for-a-failed-sweep-a-failed-market.md)** Send an alert for a failed sweep, a failed market, zero findings or a failed email run (DevOps)
+- [ ] **[F11.1a](F11-monitoring-and-security/F11.1-add-failure-alerts/F11.1a-send-an-alert-for-a-failed-sweep-a-failed.md)** Send an alert for a failed sweep, a failed category, zero findings or a failed email run (DevOps)
 - [ ] **[F11.1b](F11-monitoring-and-security/F11.1-add-failure-alerts/F11.1b-add-a-health-check-that-covers-the-database-and.md)** Add a health check that covers the database and last sweep time (Backend)
 
 ## [F11.2 Track cost](F11-monitoring-and-security/F11.2-track-cost/README.md)
@@ -20,7 +20,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Depends on:** F3.2
 - **Code:** New. Main files: sweep.py, Admin.tsx
 
-- [ ] **[F11.2a](F11-monitoring-and-security/F11.2-track-cost/F11.2a-save-ai-usage-and-searches-for-each-market.md)** Save AI usage and searches for each market (Backend)
+- [ ] **[F11.2a](F11-monitoring-and-security/F11.2-track-cost/F11.2a-save-ai-usage-and-searches-for-each-category.md)** Save AI usage and searches for each category (Backend)
 - [ ] **[F11.2b](F11-monitoring-and-security/F11.2-track-cost/F11.2b-stop-new-sweeps-when-the-monthly-limit-is-reached.md)** Stop new sweeps when the monthly limit is reached and alert the editor (Backend)
 - [ ] **[F11.2c](F11-monitoring-and-security/F11.2-track-cost/F11.2c-show-cost-in-the-sweep-history.md)** Show cost in the sweep history (Frontend)
 

@@ -16,16 +16,16 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - [ ] **[F3.1c](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1c-block-investment-advice-crypto-price-news-and.md)** Block investment advice, crypto price news and company promotion (AI)
 - [ ] **[F3.1d](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1d-remove-the-current-instruction-that-favours-india.md)** Remove the current instruction that favours India and South Asia (AI)
 
-## [F3.2 Sweep each market separately](F03-sweep-engine/F3.2-sweep-each-market-separately/README.md)
+## [F3.2 Sweep each category separately](F03-sweep-engine/F3.2-sweep-each-category-separately/README.md)
 
-- **Done when:** One run covers India, US, UK, EU and Singapore; if one market fails, the others still save
+- **Done when:** One run makes one search call per category, covering India, US, UK, EU and Singapore; if one category fails, the others still save
 - **Depends on:** F3.1
 - **Code:** New. Main files: backend/lib/sweep.py, schemas.py
 
-- [ ] **[F3.2a](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2a-run-one-search-per-market-with-its-own-item-limit.md)** Run one search per market with its own item limit (Backend)
-- [ ] **[F3.2b](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2b-save-found-added-and-error-counts-for-each-market.md)** Save found, added and error counts for each market in the sweep record (Backend)
-- [ ] **[F3.2c](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2c-retry-a-failed-market-once-then-mark-it-failed.md)** Retry a failed market once, then mark it failed (Backend)
-- [ ] **[F3.2d](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2d-move-the-model-name-search-limit-and-item-limit.md)** Move the model name, search limit and item limit into settings (Backend)
+- [ ] **[F3.2a](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2a-run-one-search-call-per-category-asking-for-items.md)** Run one search call per category, asking for items from each of the five markets (Backend)
+- [ ] **[F3.2b](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2b-save-found-added-and-error-counts-for-each.md)** Save found, added and error counts for each category and market in the sweep record (Backend)
+- [ ] **[F3.2c](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2c-retry-a-failed-category-once-then-mark-it-failed.md)** Retry a failed category once, then mark it failed and keep showing its last good results (Backend)
+- [ ] **[F3.2d](F03-sweep-engine/F3.2-sweep-each-category-separately/F3.2d-move-the-model-name-search-limit-and-item-limit.md)** Move the model name, search limit and item limit into settings (Backend)
 
 ## [F3.3 Add the source list](F03-sweep-engine/F3.3-add-the-source-list/README.md)
 
@@ -35,7 +35,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - [ ] **[F3.3a](F03-sweep-engine/F3.3-add-the-source-list/F3.3a-list-official-sources-rbi-sebi-npci-federal.md)** List official sources: RBI, SEBI, NPCI, Federal Reserve, OCC, CFPB, FCA, PSR, Bank of England, EBA, ECB, MAS (Content)
 - [ ] **[F3.3b](F03-sweep-engine/F3.3-add-the-source-list/F3.3b-check-each-site-s-terms-and-how-it-can-be-accessed.md)** Check each site's terms and how it can be accessed (Content)
-- [ ] **[F3.3c](F03-sweep-engine/F3.3-add-the-source-list/F3.3c-pass-the-right-sources-to-each-market-search.md)** Pass the right sources to each market search (Backend)
+- [ ] **[F3.3c](F03-sweep-engine/F3.3-add-the-source-list/F3.3c-give-each-category-search-the-official-sources.md)** Give each category search the official sources for every market (Backend)
 - [ ] **[F3.3d](F03-sweep-engine/F3.3-add-the-source-list/F3.3d-reject-regulation-items-whose-link-is-not-on-the.md)** Reject regulation items whose link is not on the official list (Backend)
 
 ## [F3.4 Improve duplicate removal](F03-sweep-engine/F3.4-improve-duplicate-removal/README.md)

@@ -3,7 +3,7 @@
 - **Feature:** [F3 Sweep engine](../../F03-sweep-engine.md)
 - **Priority:** Must
 - **Done when:** Regulation findings link to an official regulator address on the list
-- **Depends on:** [F3.2 Sweep each market separately](../../F03-sweep-engine/F3.2-sweep-each-market-separately/README.md)
+- **Depends on:** [F3.2 Sweep each category separately](../../F03-sweep-engine/F3.2-sweep-each-category-separately/README.md)
 - **Code:** New. Main files: backend/lib/ (new sources.py)
 
 _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._
@@ -14,5 +14,5 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | --- | --- | --- | --- |
 | [F3.3a](F3.3a-list-official-sources-rbi-sebi-npci-federal.md) | List official sources: RBI, SEBI, NPCI, Federal Reserve, OCC, CFPB, FCA, PSR, Bank of England, EBA, ECB, MAS | Content | To do |
 | [F3.3b](F3.3b-check-each-site-s-terms-and-how-it-can-be-accessed.md) | Check each site's terms and how it can be accessed | Content | To do |
-| [F3.3c](F3.3c-pass-the-right-sources-to-each-market-search.md) | Pass the right sources to each market search | Backend | To do |
+| [F3.3c](F3.3c-give-each-category-search-the-official-sources.md) | Give each category search the official sources for every market | Backend | To do |
 | [F3.3d](F3.3d-reject-regulation-items-whose-link-is-not-on-the.md) | Reject regulation items whose link is not on the official list | Backend | To do |

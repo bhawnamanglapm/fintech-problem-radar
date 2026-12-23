@@ -8,7 +8,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 ## [F9.1 Add email consent](F09-accounts-and-privacy/F9.1-add-email-consent/README.md)
 
 - **Done when:** Nobody gets the daily email until they tick an unticked box
-- **Depends on:** F1.3
+- **Depends on:** F1.3, F1.6
 - **Code:** Change. Main files: members.py, schemas.py, Account.tsx
 
 - [ ] **[F9.1a](F09-accounts-and-privacy/F9.1-add-email-consent/F9.1a-change-email-on-to-false-by-default-it-is.md)** Change email_on to false by default; it is currently true (Backend)
@@ -27,12 +27,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 ## [F9.3 Add account deletion](F09-accounts-and-privacy/F9.3-add-account-deletion/README.md)
 
-- **Done when:** Deleting an account removes the person's data from the app and sign-in service
+- **Done when:** Deleting an account removes the person's data and sign-in records
 - **Depends on:** F9.1
 - **Code:** New. Main files: account.py, Account.tsx
 
 - [ ] **[F9.3a](F09-accounts-and-privacy/F9.3-add-account-deletion/F9.3a-delete-the-profile-preferences-votes-and-saved.md)** Delete the profile, preferences, votes and saved views (Backend)
-- [ ] **[F9.3b](F09-accounts-and-privacy/F9.3-add-account-deletion/F9.3b-delete-the-sign-in-account-and-handle-a-partly.md)** Delete the sign-in account and handle a partly failed deletion (Backend)
+- [ ] **[F9.3b](F09-accounts-and-privacy/F9.3-add-account-deletion/F9.3b-delete-the-person-s-sign-in-records-and-end-their.md)** Delete the person's sign-in records and end their sessions everywhere (Backend)
 - [ ] **[F9.3c](F09-accounts-and-privacy/F9.3-add-account-deletion/F9.3c-add-a-delete-button-with-a-clear-confirmation.md)** Add a delete button with a clear confirmation (Frontend)
 
 ## [F9.4 Add legal pages](F09-accounts-and-privacy/F9.4-add-legal-pages/README.md)

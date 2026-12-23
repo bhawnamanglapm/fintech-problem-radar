@@ -23,28 +23,42 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Code:** New. Main files: backend/.env
 
 - [ ] **[F1.3a](F01-project-setup/F1.3-create-the-fintech-environment/F1.3a-create-the-fintech-deployment-and-its-own.md)** Create the fintech deployment and its own database (DB_NAME) (DevOps)
-- [ ] **[F1.3b](F01-project-setup/F1.3-create-the-fintech-environment/F1.3b-set-keys-for-ai-email-sign-in-and-the-scheduled.md)** Set keys for AI, email, sign-in and the scheduled job; keep them out of the repo (DevOps)
+- [ ] **[F1.3b](F01-project-setup/F1.3-create-the-fintech-environment/F1.3b-set-keys-for-ai-resend-google-sign-in-the-session.md)** Set keys for AI, Resend, Google sign-in, the session secret and the scheduled job; keep them out of the repo (DevOps)
 - [ ] **[F1.3c](F01-project-setup/F1.3-create-the-fintech-environment/F1.3c-set-cors-origins-to-the-real-site-address-instead.md)** Set CORS_ORIGINS to the real site address instead of * (DevOps)
 - [ ] **[F1.3d](F01-project-setup/F1.3-create-the-fintech-environment/F1.3d-connect-the-chosen-web-address.md)** Connect the chosen web address (DevOps)
 
 ## [F1.4 Run the app locally for real](F01-project-setup/F1.4-run-the-app-locally-for-real/README.md)
 
-- **Done when:** setup.cmd finishes on Windows, sign-in works with real Clerk test keys, and one real sweep saves findings
+- **Done when:** setup.cmd finishes on Windows, the backend starts, and one real sweep saves findings
 - **Depends on:** None
 - **Code:** Change. Main files: setup.cmd, backend/.env, backend/requirements.txt, backend/lib/sweep.py
 
-- [ ] **[F1.4a](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4a-install-the-tools-and-run-setup-cmd-on-windows.md)** Install the tools and run setup.cmd on Windows; fix anything it stops on (DevOps)
-- [ ] **[F1.4b](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4b-sign-in-with-clerk-test-keys-and-open-the-admin.md)** Sign in with Clerk test keys and open the admin page as ADMIN_EMAIL (QA)
-- [ ] **[F1.4c](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4c-set-a-spending-limit-in-claude-console-then-run.md)** Set a spending limit in Claude Console, then run one real sweep and check the findings saved (AI)
+- [x] **[F1.4a](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4a-install-the-tools-and-run-setup-cmd-on-windows.md)** Install the tools and run setup.cmd on Windows; fix anything it stops on (DevOps)
+- [ ] **[F1.4b](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4b-start-the-backend-and-check-that-http-localhost.md)** Start the backend and check that http://localhost:8001/docs opens (QA)
+- [ ] **[F1.4c](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4c-set-a-spending-limit-in-claude-console-then-run.md)** Set a spending limit in Claude Console, then run one real sweep through /api/cron/sweep and check the findings saved (AI)
 - [ ] **[F1.4d](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4d-remove-python-packages-the-app-does-not-import.md)** Remove Python packages the app does not import from requirements.txt (Backend)
 
 ## [F1.5 Move off Emergent](F01-project-setup/F1.5-move-off-emergent/README.md)
 
-- **Done when:** Email sends and the scheduled sweep runs with no Emergent service or key
+- **Done when:** Email sends through Resend and GitHub Actions runs the scheduled sweep, with no Emergent service or key
 - **Depends on:** F1.4
-- **Code:** Change. Main files: backend/emailer.py, .emergent/crons.yml, backend/.env.example, README.md
+- **Code:** Change. Main files: backend/emailer.py, .emergent/crons.yml, .github/workflows/ (new), backend/.env.example, README.md
 
-- [ ] **[F1.5a](F01-project-setup/F1.5-move-off-emergent/F1.5a-choose-where-to-host-the-app-and-its-database.md)** Choose where to host the app and its database (DevOps)
-- [ ] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-choose-an-email-provider-and-switch-emailer-py-to.md)** Choose an email provider and switch emailer.py to it (Backend)
-- [ ] **[F1.5c](F01-project-setup/F1.5-move-off-emergent/F1.5c-choose-a-scheduler-that-calls-api-cron-sweep-with.md)** Choose a scheduler that calls /api/cron/sweep with WEBHOOK_CRON_SECRET (DevOps)
+- [ ] **[F1.5a](F01-project-setup/F1.5-move-off-emergent/F1.5a-choose-hosting-for-an-always-on-python-backend.md)** Choose hosting for an always-on Python backend and a hosted MongoDB (DevOps)
+- [ ] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-switch-emailer-py-to-resend-and-verify-a-sending.md)** Switch emailer.py to Resend and verify a sending domain (Backend)
+- [ ] **[F1.5c](F01-project-setup/F1.5-move-off-emergent/F1.5c-add-a-github-actions-schedule-that-calls-api-cron.md)** Add a GitHub Actions schedule that calls /api/cron/sweep with WEBHOOK_CRON_SECRET (DevOps)
 - [ ] **[F1.5d](F01-project-setup/F1.5-move-off-emergent/F1.5d-remove-emergent-email-key-integration-proxy-url.md)** Remove EMERGENT_EMAIL_KEY, INTEGRATION_PROXY_URL and the .emergent folder; update .env.example and the README (Backend)
+
+## [F1.6 Replace Clerk with the app's own sign-in](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/README.md)
+
+- **Done when:** People sign up and sign in with an emailed link, Google or a password, and no Clerk code, package or key is left
+- **Depends on:** F1.4
+- **Code:** Change. Main files: clerk_auth.py, members.py, server.py, .env.example, App.tsx, ClerkAuthProvider.tsx, Misc.tsx, Layout.tsx, ProGate.tsx, hooks.ts, session.ts, package.json
+
+- [ ] **[F1.6a](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6a-add-sign-in-by-emailed-link-with-a-signed.md)** Add sign-in by emailed link with a signed, httpOnly session cookie; locally, print the link in the terminal (Backend)
+- [ ] **[F1.6b](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6b-add-continue-with-google-keep-only-the-verified.md)** Add Continue with Google; keep only the verified email address (Backend)
+- [ ] **[F1.6c](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6c-add-optional-passwords-stored-only-as-a-slow-hash.md)** Add optional passwords, stored only as a slow hash (Backend)
+- [ ] **[F1.6d](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6d-make-current-member-read-the-session-cookie-and.md)** Make current_member read the session cookie, and give the admin role to the verified ADMIN_EMAIL (Backend)
+- [ ] **[F1.6e](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6e-limit-sign-in-attempts-and-emailed-links-per.md)** Limit sign-in attempts and emailed links per address and per network address (Backend)
+- [ ] **[F1.6f](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6f-build-sign-in-and-sign-up-pages-and-replace-every.md)** Build sign-in and sign-up pages and replace every Clerk component and hook (Frontend)
+- [ ] **[F1.6g](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/F1.6g-remove-clerk-auth-py-the-clerk-packages-and-keys.md)** Remove clerk_auth.py, the Clerk packages and keys; update .env.example and the README (Backend)
