@@ -9,12 +9,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** No finding is published with a dead link or a publication date older than 14 days
 - **Depends on:** F3.2
-- **Code:** New. Main files: backend/lib/ (new checks.py)
+- **Code:** New. Main files: backend/lib/checks.py, sweep.py, sources.py, models/schemas.py, frontend/src/lib/types.ts, tests/test_checks.py, docs/link-permission-requests.md
 
-- [ ] **[F4.1a](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1a-open-the-link-safely-time-limit-size-limit-and-no.md)** Open the link safely: time limit, size limit and no private network addresses (Backend)
-- [ ] **[F4.1b](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1b-confirm-the-publication-date-send-items-with-no.md)** Confirm the publication date; send items with no clear date to review (Backend)
-- [ ] **[F4.1c](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1c-reject-items-older-than-14-days.md)** Reject items older than 14 days (Backend)
-- [ ] **[F4.1d](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1d-handle-pages-that-block-automated-access-by.md)** Handle pages that block automated access by sending the item to review (Backend)
+- [x] **[F4.1a](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1a-open-the-link-safely-time-limit-size-limit-and-no.md)** Open the link safely: time limit, size limit and no private network addresses (Backend)
+- [x] **[F4.1b](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1b-confirm-the-publication-date-send-items-with-no.md)** Confirm the publication date; send items with no clear date to review (Backend)
+- [x] **[F4.1c](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1c-reject-items-older-than-14-days.md)** Reject items older than 14 days (Backend)
+- [x] **[F4.1d](F04-ai-quality-checks/F4.1-check-the-source-page/F4.1d-handle-pages-that-block-automated-access-by.md)** Handle pages that block automated access by sending the item to review; obey robots.txt and never open sites whose terms forbid bots (FCA) (Backend)
 
 ## [F4.2 Check claims against the source](F04-ai-quality-checks/F4.2-check-claims-against-the-source/README.md)
 

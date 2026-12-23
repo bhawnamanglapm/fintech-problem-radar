@@ -142,6 +142,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - A sweep searches each category separately (4 searches) and tries a failed one once more; if a category still fails, the others are saved anyway. Each sweep records found and new findings per category and market.
 - Regulation findings must link to an official regulator's own page, from a list of 15 bodies in [docs/official-sources.md](docs/official-sources.md). RBI and MAS ask for permission before their inner pages are linked, so their findings link to news reports until they agree ([drafts to send](docs/link-permission-requests.md)).
 - Duplicates are caught by meaning as well as by title: links are compared without tracking codes, and the same story from another publisher within 14 days (same category, a shared company and shared words) is added to the first finding as an extra source instead of becoming a second finding. This check is free; it uses no AI call.
+- Before a new finding is saved, the sweep opens its link once (safely: no private network addresses, 8 seconds, 1 MB) to confirm the page is live and when it was published. Dead links and stories older than 14 days are dropped; blocked pages, pages with no clear date and PDFs are saved for an editor to review. It obeys robots.txt and never opens the FCA's site, whose terms forbid bots ([consent request](docs/link-permission-requests.md)).
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
