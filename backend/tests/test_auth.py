@@ -202,3 +202,36 @@ def test_request_from_another_site_is_refused():
 def test_bad_email_is_rejected():
     with _client() as c:
         assert c.post("/auth/link", json={"email": "not-an-email"}).status_code == 422
+
+
+def _google_on() -> bool:
+    return httpx.get(f"{API_URL}/auth/session").json()["google_enabled"]
+
+
+def test_google_hidden_when_not_set_up():
+    if _google_on():
+        pytest.skip("Google sign-in is set up on this backend")
+    assert httpx.get(f"{API_URL}/auth/google/start").status_code == 404
+
+
+def test_google_start_and_bad_returns():
+    if not _google_on():
+        pytest.skip("GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not set")
+    with _client() as c:
+        r = c.get("/auth/google/start")
+        assert r.status_code == 302
+        to = httpx.URL(r.headers["location"])
+        assert to.host == "accounts.google.com"
+        q = to.params
+        assert q["code_challenge_method"] == "S256" and q["scope"] == "openid email"
+        assert q["state"] and q["nonce"] and q["code_challenge"]
+        assert c.cookies.get("radar_oauth") == q["state"]
+        failed = "/sign-in?error=google"
+        # The right state with a code Google never issued: turned away, and the state is used up.
+        assert c.get("/auth/google/callback", params={"state": q["state"], "code": "fake"}).headers["location"].endswith(failed)
+        assert DB.oauth_states.count_documents({"state": q["state"]}) == 0
+        assert c.get("/me").status_code == 401
+        # A state that doesn't match this browser's cookie is turned away before anything else.
+        c.get("/auth/google/start")
+        assert c.get("/auth/google/callback", params={"state": "wrong", "code": "x"}).headers["location"].endswith(failed)
+        assert "radar_oauth" not in c.cookies

@@ -1,20 +1,31 @@
-"""Sign-in routes (F1.6), under /api/auth: emailed link, password, session and sign-out.
+"""Sign-in routes (F1.6), under /api/auth: emailed link, password, Google, session and sign-out.
 
 Sign-up and sign-in by link are the same: the first verified link for an email creates the account, so every
 account has a verified email. A password can only be set once signed in.
 """
 
+import base64
+import hashlib
+import hmac
 import logging
 import os
+import secrets
+from datetime import timedelta
+from functools import lru_cache
 from html import escape
+from urllib.parse import urlencode
 
+import httpx
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
+from starlette.concurrency import run_in_threadpool
 
 from emailer import EMAIL_FROM_NAME, send_email
 from lib import auth
 from lib.db import db
 from lib.members import current_member
-from models.schemas import AuthSession, LinkIn, PasswordSetIn, PasswordSignInIn, VerifyIn
+from models.schemas import AuthSession, LinkIn, PasswordSetIn, PasswordSignInIn, VerifyIn, utcnow
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth")
@@ -111,3 +122,86 @@ async def logout(request: Request, response: Response):
     auth.check_origin(request)
     await auth.end_session(request, response)
     return {"ok": True}
+
+
+# ---------- Continue with Google: OpenID Connect code flow with PKCE ----------
+
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs"
+GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.com"]
+OAUTH_COOKIE = "radar_oauth"
+OAUTH_COOKIE_PATH = "/api/auth/google"
+
+
+def _redirect_uri() -> str:
+    # Must match an "Authorized redirect URI" on the Google client exactly.
+    return f"{auth.app_url()}/api/auth/google/callback"
+
+
+@lru_cache(maxsize=1)
+def _google_keys() -> jwt.PyJWKClient:
+    # Caches Google's signing keys and fetches again when a token names a new key.
+    return jwt.PyJWKClient(GOOGLE_KEYS_URL, lifespan=3600, timeout=10)
+
+
+def _google_failed() -> RedirectResponse:
+    resp = RedirectResponse(f"{auth.app_url()}/sign-in?error=google", status_code=302)
+    resp.delete_cookie(OAUTH_COOKIE, path=OAUTH_COOKIE_PATH)
+    return resp
+
+
+@router.get("/google/start")
+async def google_start(request: Request):
+    if not google_enabled():
+        raise HTTPException(404, "Google sign-in isn't set up")
+    await auth.rate_limit(f"google-ip:{auth.client_ip(request)}", 30, 900)
+    state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    await db.oauth_states.insert_one({"state": state, "nonce": nonce, "verifier": verifier,
+                                      "expires_at": utcnow() + timedelta(minutes=auth.OAUTH_MINUTES)})
+    query = urlencode({"client_id": os.environ["GOOGLE_CLIENT_ID"], "redirect_uri": _redirect_uri(),
+                       "response_type": "code", "scope": "openid email", "state": state, "nonce": nonce,
+                       "code_challenge": challenge, "code_challenge_method": "S256", "prompt": "select_account"})
+    resp = RedirectResponse(f"{GOOGLE_AUTH_URL}?{query}", status_code=302)
+    # Ties the return trip to this browser: Google sends the state back, and it must match this cookie.
+    resp.set_cookie(OAUTH_COOKIE, state, max_age=auth.OAUTH_MINUTES * 60, httponly=True, samesite="lax",
+                    secure=auth.app_url().startswith("https://"), path=OAUTH_COOKIE_PATH)
+    return resp
+
+
+@router.get("/google/callback")
+async def google_callback(request: Request, state: str = "", code: str = "", error: str = ""):
+    if not google_enabled():
+        raise HTTPException(404, "Google sign-in isn't set up")
+    await auth.rate_limit(f"google-ip:{auth.client_ip(request)}", 30, 900)
+    cookie_state = request.cookies.get(OAUTH_COOKIE, "")
+    if error or not code or not state or not cookie_state or not hmac.compare_digest(cookie_state, state):
+        return _google_failed()
+    saved = await db.oauth_states.find_one_and_delete({"state": state, "expires_at": {"$gt": utcnow()}})
+    if not saved:
+        return _google_failed()
+    client_id = os.environ["GOOGLE_CLIENT_ID"]
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            r = await client.post(GOOGLE_TOKEN_URL, data={
+                "code": code, "client_id": client_id, "client_secret": os.environ["GOOGLE_CLIENT_SECRET"],
+                "redirect_uri": _redirect_uri(), "grant_type": "authorization_code", "code_verifier": saved["verifier"]})
+        r.raise_for_status()
+        id_token = r.json()["id_token"]
+        key = await run_in_threadpool(lambda: _google_keys().get_signing_key_from_jwt(id_token).key)
+        claims = jwt.decode(id_token, key=key, algorithms=["RS256"], audience=client_id,
+                            issuer=GOOGLE_ISSUERS, leeway=30)
+    except (httpx.HTTPError, KeyError, ValueError, jwt.PyJWTError) as exc:
+        logger.warning("Google sign-in failed: %s", type(exc).__name__)
+        return _google_failed()
+    if not hmac.compare_digest(str(claims.get("nonce", "")), saved["nonce"]):
+        return _google_failed()
+    if claims.get("email_verified") is not True or not claims.get("email"):
+        return _google_failed()
+    # Only the verified address is kept: not Google's account id, name or tokens.
+    user = await auth.upsert_user(claims["email"])
+    resp = RedirectResponse(f"{auth.app_url()}/live", status_code=302)
+    resp.delete_cookie(OAUTH_COOKIE, path=OAUTH_COOKIE_PATH)
+    await auth.start_session(resp, user["user_id"])
+    return resp
