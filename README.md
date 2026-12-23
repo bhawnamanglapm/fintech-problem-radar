@@ -140,6 +140,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - The 12 sample findings are fintech stories across every category and launch market. Their companies are placeholders ("Sample Wallet"), because the stories are made up.
 - The AI prompt gives examples of what counts in each category, asks for the new fields (leaving unknown values empty), spreads stories across the five markets, and leaves out investment advice, price news and promotion.
 - A sweep searches each category separately (4 searches) and tries a failed one once more; if a category still fails, the others are saved anyway. Each sweep records found and new findings per category and market.
+- Regulation findings must link to an official regulator's own page, from a list of 15 bodies in [docs/official-sources.md](docs/official-sources.md). RBI and MAS ask for permission before their inner pages are linked, so their findings link to news reports until they agree ([drafts to send](docs/link-permission-requests.md)).
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
