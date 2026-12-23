@@ -47,7 +47,7 @@ export async function startProCheckout(plan: "monthly" | "yearly", email?: strin
     const rzp = new window.Razorpay!({
       key: sub.key_id,
       subscription_id: sub.subscription_id,
-      name: "Travel Problem Radar",
+      name: "Fintech Problem Radar",
       description: plan === "monthly" ? "Pro · ₹1 a month" : "Pro · ₹1 a year",
       prefill: { email },
       theme: { color: "#0284C7" },

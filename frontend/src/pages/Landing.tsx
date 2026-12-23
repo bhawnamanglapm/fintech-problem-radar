@@ -15,7 +15,7 @@ const HERO_IMG = "https://images.unsplash.com/photo-1517400508447-f8dd518b86db?c
 
 const FAQ = [
   ["What does it cost?", "The account and the daily email are free. Pro is ₹1 a month or ₹1 a year. It renews automatically until you cancel, and you can cancel any time on your account page."],
-  ["How do I sign in?", "With your email and a password, or with Google. Your email address is your account."],
+  ["How do I sign in?", "With a link we email you, with Google, or with a password you add later. Your email address is your account."],
   ["How do I stop the emails?", "Every email has an unsubscribe link, and you can switch emails off on your account page any time."],
   ["Can I trust what it finds?", "The items are gathered by an AI model with live web search and are not verified. Every finding links to its source — check it before you act."],
   ["How often does it sweep?", "Five scheduled sweeps a day (UTC 00:30, 05:30, 10:30, 15:30, 20:30). Free members get one digest a day; Pro members choose 1 to 5."],
@@ -51,11 +51,11 @@ export default function Landing() {
               </span>
             </div>
             <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-slate-50 sm:text-6xl" data-testid="hero-title">
-              Travel-industry problems, <span className="italic text-emerald-300">found for you.</span>
+              Fintech problems, <span className="italic text-emerald-300">found for you.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
-              An AI model with live web search finds real problems in travel — what travelers complain about, new visa and entry rules,
-              broken booking sites and apps, and industry disruptions. Each one comes with its source, a severity score, the brands hit,
+              An AI model with live web search finds real problems in fintech — what customers complain about, new rules from regulators,
+              outages and broken apps, and shifts in the industry. Each one comes with its source, a severity score, the companies hit,
               and a product idea that could solve it.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -172,7 +172,7 @@ export default function Landing() {
           </div>
           <ol className="grid gap-4 sm:grid-cols-3">
             {[
-              { icon: Search, t: "It sweeps the web", d: "Up to five times a day an AI model searches news, forums and regulator sites for fresh travel problems." },
+              { icon: Search, t: "It sweeps the web", d: "Up to five times a day an AI model searches news, forums and regulator sites for fresh fintech problems." },
               { icon: ShieldAlert, t: "It sorts and scores", d: "Duplicates are dropped. Each problem gets a category, a 1–5 severity, the region and the brands affected." },
               { icon: Mail, t: "You get the findings", d: "A daily digest with counts and headlines. With Pro: the live board, deep finding pages and trends." },
             ].map((step, i) => (

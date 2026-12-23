@@ -22,7 +22,7 @@ export default function Live() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <MonoLabel className="flex items-center gap-2"><RadarDot /> Live board</MonoLabel>
-            <h1 className="mt-2 text-4xl font-bold tracking-tight">Today's travel problems</h1>
+            <h1 className="mt-2 text-4xl font-bold tracking-tight">Today's fintech problems</h1>
             <p className="mt-2 text-slate-400" data-testid="live-last-sweep">
               Last sweep {stats.data?.last_sweep_at ? timeAgo(stats.data.last_sweep_at) : "—"} · {stats.data?.findings_today ?? 0} found today ·{" "}
               <span className="text-slate-500">AI-gathered, not verified — check each source</span>

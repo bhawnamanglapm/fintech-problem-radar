@@ -70,7 +70,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 lg:px-8">
         <Link to="/" className="flex items-center gap-2.5" data-testid="nav-logo-link">
           <RadarIcon className="size-5 text-emerald-400" />
-          <span className="font-heading text-[15px] font-semibold tracking-tight">Travel Problem Radar</span>
+          <span className="font-heading text-[15px] font-semibold tracking-tight">Fintech Problem Radar</span>
           <RadarDot className="ml-0.5" />
         </Link>
         <nav className="hidden md:flex items-center gap-6">
@@ -131,8 +131,8 @@ export function Footer() {
     <footer className="border-t border-slate-800/80 mt-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-8 py-10 grid gap-6 md:grid-cols-[1.5fr_1fr_1fr] text-sm text-slate-400">
         <div>
-          <p className="font-heading text-slate-200 font-semibold">Travel Problem Radar</p>
-          <p className="mt-2 max-w-sm">By Pehchan The Traveller. Findings are gathered by an AI model with web search and are not verified — check each source before you act.</p>
+          <p className="font-heading text-slate-200 font-semibold">Fintech Problem Radar</p>
+          <p className="mt-2 max-w-sm">Findings are gathered by an AI model with web search and are not verified — check each source before you act.</p>
         </div>
         <div className="flex flex-col gap-2">
           <Link to="/demo" data-testid="footer-demo-link" className="hover:text-white">Sample demo</Link>

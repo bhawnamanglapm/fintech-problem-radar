@@ -19,7 +19,7 @@ export default function Trends() {
     <PageShell>
       <div className="mx-auto max-w-7xl px-5 pt-10 lg:px-8">
         <MonoLabel>Trends</MonoLabel>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">Where travel is breaking</h1>
+        <h1 className="mt-2 text-4xl font-bold tracking-tight">Where fintech is breaking</h1>
         <p className="mt-2 text-slate-400">Built from every real finding the radar has logged.</p>
 
         {!isSignedIn && (
