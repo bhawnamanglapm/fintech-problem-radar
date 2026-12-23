@@ -1,6 +1,16 @@
 // Hand-written mirrors of backend/models/schemas.py — keep in sync.
 export type Category = "customer_pain" | "regulation" | "outage" | "industry";
+export type Market = "India" | "US" | "UK" | "EU" | "Singapore" | "Global";
+export type Confidence = "official" | "reported" | "user_complaint";
+export type KeyDateLabel = "takes_effect" | "comments_close" | "other";
 
+/** A named web page: an existing solution or another publisher covering the same story. */
+export interface Link {
+  name: string;
+  url: string;
+}
+
+/** Mirrors FindingPublic: what public routes return. The editor's fields (status, reviewed_by, ...) never reach the browser. */
 export interface Finding {
   id: string;
   title: string;
@@ -19,6 +29,16 @@ export interface Finding {
   found_at: string;
   sweep_id: string | null;
   is_demo: boolean;
+  // Filled by the sweep from F3.1 on; null or empty until then. Shown on the finding page in F6.3.
+  market: Market | null;
+  confidence: Confidence | null;
+  /** YYYY-MM-DD; always comes with key_date_label. */
+  key_date: string | null;
+  key_date_label: KeyDateLabel | null;
+  buyer: string | null;
+  existing_solutions: Link[];
+  extra_sources: Link[];
+  correction_note: string | null;
 }
 
 export interface FindingTeaser {
