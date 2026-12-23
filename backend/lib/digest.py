@@ -49,7 +49,7 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0f17">'
         '<tr><td style="padding:28px">'
         f'<p style="font-family:Arial,sans-serif;font-size:12px;letter-spacing:2px;color:#10b981;margin:0">{escape(EMAIL_FROM_NAME.upper())}</p>'
-        f'<h1 style="font-family:Arial,sans-serif;font-size:22px;color:#f8fafc;margin:8px 0 16px">{len(findings)} new travel problems found</h1>'
+        f'<h1 style="font-family:Arial,sans-serif;font-size:22px;color:#f8fafc;margin:8px 0 16px">{len(findings)} new fintech problem{'' if len(findings) == 1 else 's'} found</h1>'
         f'<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>{count_cells}</tr></table>'
         f'<table role="presentation" width="100%" style="margin-top:18px">{"".join(rows)}</table>'
         f'<p style="font-family:Arial,sans-serif;font-size:14px;margin-top:18px">{cta}</p>'
@@ -58,7 +58,7 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         f'Sent by {escape(EMAIL_FROM_NAME)}. We never ask for your password or card details by email. '
         f'<a href="{escape(base)}/unsubscribe?token={escape(member.get("unsub_token", ""))}" style="color:#94a3b8">Unsubscribe</a></p>'
         '</td></tr></table>')
-    subject = f"{EMAIL_FROM_NAME}: {len(findings)} new travel problems"
+    subject = f"{EMAIL_FROM_NAME}: {len(findings)} new fintech problem{'' if len(findings) == 1 else 's'}"
     return subject, html
 
 
@@ -70,7 +70,7 @@ def render_welcome(member: dict, base: str) -> str:
         f'<p style="font-size:12px;letter-spacing:2px;color:#10b981;margin:0">{escape(EMAIL_FROM_NAME.upper())}</p>'
         '<h1 style="font-size:22px;color:#f8fafc;margin:8px 0 14px">Your radar is on</h1>'
         '<p style="font-size:14px;line-height:1.6">Thanks for joining. Several times a day an AI model with web search looks for '
-        'real travel-industry problems: traveler pain, gov &amp; policy changes, website &amp; app failures and industry disruptions.</p>'
+        'real fintech problems: what customers complain about, new rules from regulators, outages and broken apps, and shifts in the industry.</p>'
         '<p style="font-size:14px;line-height:1.6">You will get one digest a day with how many findings landed in each category and their headlines. '
         f'Pro members get the live board, detail pages, trends and up to five digests a day.</p>'
         f'<p style="font-size:14px"><a href="{b}/demo" style="color:#38bdf8">Open the sample demo</a> &nbsp;·&nbsp; '

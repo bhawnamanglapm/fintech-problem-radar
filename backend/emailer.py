@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 RESEND_URL = "https://api.resend.com/emails"
 USER_AGENT = "fintech-problem-radar"
-EMAIL_FROM_NAME = "Travel Problem Radar"
+EMAIL_FROM_NAME = "Fintech Problem Radar"
 QUOTA_ERRORS = ("daily_quota_exceeded", "monthly_quota_exceeded")
 MAX_RETRY_WAIT = 5.0
 

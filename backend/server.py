@@ -34,7 +34,7 @@ api_router = APIRouter(prefix="/api")
 
 @api_router.get("/")
 async def root():
-    return {"message": "Travel Problem Radar API"}
+    return {"message": "Fintech Problem Radar API"}
 
 
 for module in (auth, findings, account, admin, billing):

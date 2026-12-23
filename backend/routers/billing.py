@@ -19,8 +19,8 @@ router = APIRouter()
 RZP = "https://api.razorpay.com/v1"
 # Server-side catalog: the browser only ever sends "monthly" or "yearly".
 PLANS = {
-    "monthly": {"period": "monthly", "interval": 1, "amount": 100, "name": "Travel Problem Radar Pro — monthly", "total_count": 120},
-    "yearly": {"period": "yearly", "interval": 1, "amount": 100, "name": "Travel Problem Radar Pro — yearly", "total_count": 10},
+    "monthly": {"period": "monthly", "interval": 1, "amount": 100, "name": "Fintech Problem Radar Pro — monthly", "total_count": 120},
+    "yearly": {"period": "yearly", "interval": 1, "amount": 100, "name": "Fintech Problem Radar Pro — yearly", "total_count": 10},
 }
 STATUS_BY_EVENT = {
     "subscription.authenticated": "authenticated", "subscription.activated": "active",
@@ -62,7 +62,7 @@ async def _plan_id(plan: str) -> str:
     created = await _rzp("POST", "/plans", {
         "period": p["period"], "interval": p["interval"],
         "item": {"name": p["name"], "amount": p["amount"], "currency": "INR"},
-        "notes": {"app": "travel-problem-radar", "plan_key": plan}})
+        "notes": {"app": "fintech-problem-radar", "plan_key": plan}})
     await db.config.update_one({"id": cfg_id}, {"$set": {"id": cfg_id, "plan_id": created["id"]}}, upsert=True)
     return created["id"]
 
