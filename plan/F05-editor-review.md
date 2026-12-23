@@ -19,11 +19,11 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Only an admin can change a status, and each change is recorded
 - **Depends on:** F5.1, F4.3, F1.6
-- **Code:** New. Main files: backend/routers/admin.py
+- **Code:** New. Main files: backend/routers/review.py, models/schemas.py, lib/db.py, tests/test_review.py
 
-- [ ] **[F5.2a](F05-editor-review/F5.2-build-the-review-api/F5.2a-list-pending-items-with-the-source-check-result.md)** List pending items with the source, check result and reason (Backend)
-- [ ] **[F5.2b](F05-editor-review/F5.2-build-the-review-api/F5.2b-add-approve-edit-reject-and-withdraw-actions.md)** Add approve, edit, reject and withdraw actions (Backend)
-- [ ] **[F5.2c](F05-editor-review/F5.2-build-the-review-api/F5.2c-save-who-changed-what-when-and-why.md)** Save who changed what, when and why (Backend)
+- [x] **[F5.2a](F05-editor-review/F5.2-build-the-review-api/F5.2a-list-pending-items-with-the-source-check-result.md)** List pending items with the source, check result and reason (Backend)
+- [x] **[F5.2b](F05-editor-review/F5.2-build-the-review-api/F5.2b-add-approve-edit-reject-and-withdraw-actions.md)** Add approve, edit, reject and withdraw actions (Backend)
+- [x] **[F5.2c](F05-editor-review/F5.2-build-the-review-api/F5.2c-save-who-changed-what-when-and-why.md)** Save who changed what, when and why (Backend)
 
 ## [F5.3 Build the review screen](F05-editor-review/F5.3-build-the-review-screen/README.md)
 
