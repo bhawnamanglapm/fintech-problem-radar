@@ -1,0 +1,49 @@
+# F3 Sweep engine
+
+**Goal:** Find recent, sourced fintech problems in five markets  
+**Priority:** Must
+
+_Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._
+
+## [F3.1 Write the fintech search prompt](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/README.md)
+
+- **Done when:** A test sweep returns valid items for every category without travel content
+- **Depends on:** F2.2
+- **Code:** Change. Main files: backend/lib/sweep.py
+
+- [ ] **[F3.1a](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1a-define-each-category-with-examples-of-what-counts.md)** Define each category with examples of what counts and what does not (AI)
+- [ ] **[F3.1b](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1b-ask-for-the-new-fields-and-tell-the-model-to.md)** Ask for the new fields and tell the model to leave unknown values empty, never guess (AI)
+- [ ] **[F3.1c](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1c-block-investment-advice-crypto-price-news-and.md)** Block investment advice, crypto price news and company promotion (AI)
+- [ ] **[F3.1d](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1d-remove-the-current-instruction-that-favours-india.md)** Remove the current instruction that favours India and South Asia (AI)
+
+## [F3.2 Sweep each market separately](F03-sweep-engine/F3.2-sweep-each-market-separately/README.md)
+
+- **Done when:** One run covers India, US, UK, EU and Singapore; if one market fails, the others still save
+- **Depends on:** F3.1
+- **Code:** New. Main files: backend/lib/sweep.py, schemas.py
+
+- [ ] **[F3.2a](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2a-run-one-search-per-market-with-its-own-item-limit.md)** Run one search per market with its own item limit (Backend)
+- [ ] **[F3.2b](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2b-save-found-added-and-error-counts-for-each-market.md)** Save found, added and error counts for each market in the sweep record (Backend)
+- [ ] **[F3.2c](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2c-retry-a-failed-market-once-then-mark-it-failed.md)** Retry a failed market once, then mark it failed (Backend)
+- [ ] **[F3.2d](F03-sweep-engine/F3.2-sweep-each-market-separately/F3.2d-move-the-model-name-search-limit-and-item-limit.md)** Move the model name, search limit and item limit into settings (Backend)
+
+## [F3.3 Add the source list](F03-sweep-engine/F3.3-add-the-source-list/README.md)
+
+- **Done when:** Regulation findings link to an official regulator address on the list
+- **Depends on:** F3.2
+- **Code:** New. Main files: backend/lib/ (new sources.py)
+
+- [ ] **[F3.3a](F03-sweep-engine/F3.3-add-the-source-list/F3.3a-list-official-sources-rbi-sebi-npci-federal.md)** List official sources: RBI, SEBI, NPCI, Federal Reserve, OCC, CFPB, FCA, PSR, Bank of England, EBA, ECB, MAS (Content)
+- [ ] **[F3.3b](F03-sweep-engine/F3.3-add-the-source-list/F3.3b-check-each-site-s-terms-and-how-it-can-be-accessed.md)** Check each site's terms and how it can be accessed (Content)
+- [ ] **[F3.3c](F03-sweep-engine/F3.3-add-the-source-list/F3.3c-pass-the-right-sources-to-each-market-search.md)** Pass the right sources to each market search (Backend)
+- [ ] **[F3.3d](F03-sweep-engine/F3.3-add-the-source-list/F3.3d-reject-regulation-items-whose-link-is-not-on-the.md)** Reject regulation items whose link is not on the official list (Backend)
+
+## [F3.4 Improve duplicate removal](F03-sweep-engine/F3.4-improve-duplicate-removal/README.md)
+
+- **Done when:** The same story from two publishers creates one finding, not two
+- **Depends on:** F3.2
+- **Code:** Change. Main files: backend/lib/sweep.py
+
+- [ ] **[F3.4a](F03-sweep-engine/F3.4-improve-duplicate-removal/F3.4a-clean-links-before-comparing-them-remove-tracking.md)** Clean links before comparing them: remove tracking codes and trailing slashes (Backend)
+- [ ] **[F3.4b](F03-sweep-engine/F3.4-improve-duplicate-removal/F3.4b-compare-new-items-with-recent-findings-by-meaning.md)** Compare new items with recent findings by meaning, not only by title (AI)
+- [ ] **[F3.4c](F03-sweep-engine/F3.4-improve-duplicate-removal/F3.4c-keep-extra-publishers-as-additional-sources-on.md)** Keep extra publishers as additional sources on the first finding (Backend)

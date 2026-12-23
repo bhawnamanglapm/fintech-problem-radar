@@ -1,0 +1,47 @@
+# F5 Editor review
+
+**Goal:** Let the editor approve, edit or withdraw any finding  
+**Priority:** Must
+
+_Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you change either._
+
+## [F5.1 Show only published findings](F05-editor-review/F5.1-show-only-published-findings/README.md)
+
+- **Done when:** A pending or withdrawn finding appears nowhere public: list, detail, counts, trends or email
+- **Depends on:** F2.2
+- **Code:** Change. Main files: findings.py, digest.py
+
+- [ ] **[F5.1a](F05-editor-review/F5.1-show-only-published-findings/F5.1a-add-the-published-filter-to-list-detail-recent.md)** Add the published filter to list, detail, recent, stats, filters and trends (Backend)
+- [ ] **[F5.1b](F05-editor-review/F5.1-show-only-published-findings/F5.1b-select-email-findings-by-published-at-not-found.md)** Select email findings by published_at, not found_at, so items approved later are not missed (Backend)
+- [ ] **[F5.1c](F05-editor-review/F5.1-show-only-published-findings/F5.1c-test-every-public-route-with-a-pending-and-a.md)** Test every public route with a pending and a withdrawn item (QA)
+
+## [F5.2 Build the review API](F05-editor-review/F5.2-build-the-review-api/README.md)
+
+- **Done when:** Only an admin can change a status, and each change is recorded
+- **Depends on:** F5.1, F4.3
+- **Code:** New. Main files: backend/routers/admin.py
+
+- [ ] **[F5.2a](F05-editor-review/F5.2-build-the-review-api/F5.2a-list-pending-items-with-the-source-check-result.md)** List pending items with the source, check result and reason (Backend)
+- [ ] **[F5.2b](F05-editor-review/F5.2-build-the-review-api/F5.2b-add-approve-edit-reject-and-withdraw-actions.md)** Add approve, edit, reject and withdraw actions (Backend)
+- [ ] **[F5.2c](F05-editor-review/F5.2-build-the-review-api/F5.2c-save-who-changed-what-when-and-why.md)** Save who changed what, when and why (Backend)
+
+## [F5.3 Build the review screen](F05-editor-review/F5.3-build-the-review-screen/README.md)
+
+- **Done when:** The editor can clear a pending item without leaving the page, on a laptop or phone
+- **Depends on:** F5.2
+- **Code:** New. Main files: frontend/src/pages/ (new Review.tsx)
+
+- [ ] **[F5.3a](F05-editor-review/F5.3-build-the-review-screen/F5.3a-show-the-finding-beside-its-source-link-and-check.md)** Show the finding beside its source link and check results (Frontend)
+- [ ] **[F5.3b](F05-editor-review/F5.3-build-the-review-screen/F5.3b-add-edit-fields-and-approve-reject-and-withdraw.md)** Add edit fields and approve, reject and withdraw buttons (Frontend)
+- [ ] **[F5.3c](F05-editor-review/F5.3-build-the-review-screen/F5.3c-ask-for-a-reason-on-reject-and-withdraw.md)** Ask for a reason on reject and withdraw (Frontend)
+- [ ] **[F5.3d](F05-editor-review/F5.3-build-the-review-screen/F5.3d-show-the-number-waiting-in-the-admin-menu.md)** Show the number waiting in the admin menu (Frontend)
+
+## [F5.4 Add public corrections](F05-editor-review/F5.4-add-public-corrections/README.md)
+
+- **Done when:** A corrected finding shows what changed and when; readers can report an error
+- **Depends on:** F5.2
+- **Code:** New. Main files: frontend/src/pages/ (new Corrections.tsx)
+
+- [ ] **[F5.4a](F05-editor-review/F5.4-add-public-corrections/F5.4a-save-a-correction-note-when-a-published-finding.md)** Save a correction note when a published finding changes (Backend)
+- [ ] **[F5.4b](F05-editor-review/F5.4-add-public-corrections/F5.4b-show-the-note-on-the-finding-and-on-a-corrections.md)** Show the note on the finding and on a corrections page (Frontend)
+- [ ] **[F5.4c](F05-editor-review/F5.4-add-public-corrections/F5.4c-add-a-report-an-error-link-to-every-finding.md)** Add a "Report an error" link to every finding (Frontend)
