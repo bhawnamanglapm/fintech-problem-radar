@@ -2,7 +2,7 @@
 
 An AI radar that finds recent, sourced fintech problems worldwide and turns each one into a product idea.
 
-**Current state:** this is the Travel Problem Radar code, prepared to run locally. The pages, categories and AI prompt still say travel, and the app isn't hosted yet. The plan covers both; see [What's changing](#whats-changing) and `plan/`.
+**Current state:** built from the Travel Problem Radar code and running locally under the fintech name. The categories and the AI prompt still say travel, and the app isn't hosted yet. The plan covers both; see [What's changing](#whats-changing) and `plan/`.
 
 ## Stack
 
@@ -96,13 +96,14 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 | --- | --- | --- |
 | Not hosted | An always-on Python server and a hosted MongoDB | F1.5a |
 | One AI call for all categories | One call per category; a failed category keeps its last results | F3.2 |
-| Travel wording, categories and prompt | Fintech | F1.2, F2.1, F3.1 |
+| Travel categories and AI prompt | Fintech | F2.1, F3.1 |
 
 ## Changed from the travel radar so far
 
 - The AI call uses Anthropic's own Python package, because `emergentintegrations` is not on the public package index.
 - Sign-in is the app's own (emailed link, Google, password) instead of Clerk.
 - Email goes through Resend and the schedule runs on GitHub Actions; Emergent's email service, scheduler and dev plugins are gone.
+- The name, page text, emails and icons say Fintech Problem Radar; the travel photos and the travel design brief are gone.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
