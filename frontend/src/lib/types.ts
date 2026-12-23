@@ -138,7 +138,8 @@ export interface MarketCount {
 
 /** One category's search within a sweep; skipped = not valid, a duplicate, or another category;
  *  merged = the same story from another publisher, added to an earlier finding's extra sources;
- *  rejected = the source page check found a dead link or a story older than 14 days; not saved. */
+ *  rejected = the source page check found a dead link or a story older than 14 days; not saved;
+ *  published = added findings that passed every check and went live automatically; the rest wait for an editor. */
 export interface CategoryRun {
   status: "ok" | "failed";
   attempts: number;
@@ -147,6 +148,7 @@ export interface CategoryRun {
   skipped: number;
   merged: number;
   rejected: number;
+  published: number;
   error: string | null;
   /** Keyed by market; "Unknown" when the AI gave none. */
   by_market: Record<string, MarketCount>;
