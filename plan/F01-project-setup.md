@@ -42,12 +42,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Email sends through Resend and GitHub Actions runs the scheduled sweep, with no Emergent service or key
 - **Depends on:** F1.4
-- **Code:** Change. Main files: backend/emailer.py, .emergent/crons.yml, .github/workflows/ (new), backend/.env.example, README.md
+- **Code:** Change. Main files: backend/emailer.py, tests/test_emailer.py, send_test_email.py, .github/workflows/scheduled-sweep.yml, routers/admin.py, vite.config.ts, package.json, backend/.env.example, README.md
 
 - [ ] **[F1.5a](F01-project-setup/F1.5-move-off-emergent/F1.5a-choose-hosting-for-an-always-on-python-backend.md)** Choose hosting for an always-on Python backend and a hosted MongoDB (DevOps)
-- [ ] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-switch-emailer-py-to-resend-and-verify-a-sending.md)** Switch emailer.py to Resend and verify a sending domain (Backend)
-- [ ] **[F1.5c](F01-project-setup/F1.5-move-off-emergent/F1.5c-add-a-github-actions-schedule-that-calls-api-cron.md)** Add a GitHub Actions schedule that calls /api/cron/sweep with WEBHOOK_CRON_SECRET (DevOps)
-- [ ] **[F1.5d](F01-project-setup/F1.5-move-off-emergent/F1.5d-remove-emergent-email-key-integration-proxy-url.md)** Remove EMERGENT_EMAIL_KEY, INTEGRATION_PROXY_URL and the .emergent folder; update .env.example and the README (Backend)
+- [ ] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-switch-emailer-py-to-resend-and-verify-a-sending.md)** Switch emailer.py to Resend and verify a sending domain (Backend) _(In progress)_
+- [x] **[F1.5c](F01-project-setup/F1.5-move-off-emergent/F1.5c-add-a-github-actions-schedule-that-calls-api-cron.md)** Add a GitHub Actions schedule that calls /api/cron/sweep with WEBHOOK_CRON_SECRET (DevOps)
+- [x] **[F1.5d](F01-project-setup/F1.5-move-off-emergent/F1.5d-remove-emergent-email-key-integration-proxy-url.md)** Remove EMERGENT_EMAIL_KEY, INTEGRATION_PROXY_URL, the .emergent folder and Emergent's frontend dev plugins; update .env.example and the README (Backend)
 
 ## [F1.6 Replace Clerk with the app's own sign-in](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/README.md)
 
