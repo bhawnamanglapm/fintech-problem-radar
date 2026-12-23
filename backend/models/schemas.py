@@ -296,6 +296,66 @@ class RoleIn(BaseModel):
     role: str
 
 
+# ---------- editor review (F5.2) ----------
+
+ReviewActionName = Literal["approve", "reject", "withdraw", "edit"]
+
+
+class ReviewIn(BaseModel):
+    """Approve, reject or withdraw. A reason is required to reject or withdraw (it is kept, never shown publicly)."""
+    reason: str = Field("", max_length=1000)
+
+
+class FindingEdit(BaseModel):
+    """An editor's change to a finding's text or fields. Only the fields given change; `reason` is required and
+    recorded with the change."""
+    reason: str = Field(min_length=3, max_length=1000)
+    title: Optional[str] = Field(None, min_length=3, max_length=300)
+    category: Optional[Category] = None
+    severity: Optional[int] = Field(None, ge=1, le=5)
+    summary: Optional[str] = Field(None, min_length=3, max_length=3000)
+    impact: Optional[str] = Field(None, max_length=3000)
+    who_affected: Optional[str] = Field(None, max_length=1000)
+    companies: Optional[list[str]] = None
+    product_idea: Optional[str] = Field(None, min_length=3, max_length=1000)
+    product_idea_detail: Optional[str] = Field(None, max_length=3000)
+    market: Optional[Market] = None
+    confidence: Optional[Confidence] = None
+    buyer: Optional[str] = Field(None, max_length=300)
+    published_date: Optional[str] = None
+    key_date: Optional[str] = None
+    key_date_label: Optional[KeyDateLabel] = None
+    existing_solutions: Optional[list[Link]] = None
+    clear_key_date: bool = False  # remove the key date and its label
+
+
+class ReviewEntry(BaseModel):
+    """One recorded change to a finding (F5.2c): who, what, when and why."""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    finding_id: str
+    action: ReviewActionName
+    by: str
+    at: datetime = Field(default_factory=utcnow)
+    reason: str = ""
+    from_status: Status
+    to_status: Status
+    changes: dict[str, list] = {}  # field -> [before, after], for edits
+
+
+class ReviewItem(Finding):
+    """A finding as the editor sees it, with every editor field."""
+
+
+class ReviewQueue(BaseModel):
+    items: list[ReviewItem]
+    counts: dict[str, int]  # findings per status, live only
+
+
+class ReviewDetail(BaseModel):
+    finding: ReviewItem
+    history: list[ReviewEntry]
+
+
 class SubscribeIn(BaseModel):
     plan: Literal["monthly", "yearly"]
 

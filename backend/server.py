@@ -15,7 +15,7 @@ load_dotenv(ROOT_DIR / '.env')
 # MongoDB connection
 from lib.db import client, ensure_indexes
 from lib.sweep import fail_stale_sweeps
-from routers import account, admin, auth, billing, findings
+from routers import account, admin, auth, billing, findings, review
 
 
 @asynccontextmanager
@@ -38,7 +38,7 @@ async def root():
     return {"message": "Fintech Problem Radar API"}
 
 
-for module in (auth, findings, account, admin, billing):
+for module in (auth, findings, account, admin, review, billing):
     api_router.include_router(module.router)
 
 # The deployed site and the API share one address, so browsers need no CORS. CORS_ORIGINS lists any other

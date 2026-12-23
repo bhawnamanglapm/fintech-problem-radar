@@ -30,6 +30,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("is_demo", ASCENDING), ("status", ASCENDING), ("found_at", DESCENDING)], name="public_found"),
         IndexModel([("market", ASCENDING), ("found_at", DESCENDING)], name="market_found"),
     ],
+    # Every editor change to a finding (F5.2c): who, what, when and why.
+    "finding_reviews": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("finding_id", ASCENDING), ("at", DESCENDING)], name="finding_at"),
+    ],
     "sweeps": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("status", ASCENDING), ("started_at", DESCENDING)], name="status_started"),
