@@ -2,7 +2,7 @@
 cd /d "%~dp0"
 echo [1/3] Python packages
 if not exist backend\.venv py -3.12 -m venv backend\.venv || goto :fail
-backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt || goto :fail
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt || goto :fail
 echo [2/3] Frontend packages
 pushd frontend
 call yarn install --frozen-lockfile || goto :fail
