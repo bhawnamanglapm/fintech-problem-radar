@@ -21,6 +21,9 @@ services:
         value: fintech_radar
       - key: AI_MODEL
         value: claude-sonnet-5-6
+      # Model that checks each new finding's claims against its page; claude-haiku-5-5 is the cheapest
+      - key: CHECK_MODEL
+        value: claude-haiku-5-5
       # Per-category sweep limits (see backend/.env.example); lower them to spend less
       - key: SWEEP_SEARCHES_PER_CATEGORY
         value: "5"

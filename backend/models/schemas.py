@@ -99,11 +99,32 @@ class SourceCheck(BaseModel):
     checked_at: datetime = Field(default_factory=utcnow)
 
 
+ClaimField = Literal["title", "summary", "impact", "who_affected", "companies", "published_date", "key_date"]
+
+
+class ClaimProblem(BaseModel):
+    """One claim in a finding that its source page does not support (F4.2)."""
+    field: ClaimField
+    claim: str
+    why: str
+
+
+class ClaimCheck(BaseModel):
+    """The result of comparing a finding's claims with its page text (F4.2). 'review' means an editor should
+    look before it is published: a claim is unsupported, the page could not be compared, or the check failed."""
+    outcome: Literal["passed", "review"]
+    reason: str
+    problems: list[ClaimProblem] = []
+    model: Optional[str] = None
+    checked_at: datetime = Field(default_factory=utcnow)
+
+
 class Finding(FindingPublic):
     """What is stored: the public fields plus the editor's. Never return this from a public route."""
     status: Status = "pending"
     check_result: Optional[str] = None
     source_check: Optional[SourceCheck] = None
+    claim_check: Optional[ClaimCheck] = None
     published_at: Optional[datetime] = None
     reviewed_by: Optional[str] = None
     review_reason: Optional[str] = None

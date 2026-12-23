@@ -11,11 +11,11 @@ from typing import get_args
 from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
-from lib.checks import SourceResult, check_source
+from lib.checks import ClaimResult, SourceResult, check_claims, check_source
 from lib.db import db
 from lib.dedupe import MAX_EXTRA_SOURCES, STORY_WINDOW, clean_url, same_story, site_of
 from lib.sources import is_official, pending_source_named, source_for, sources_for_prompt
-from models.schemas import (CATEGORIES, CategoryRun, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
+from models.schemas import (CATEGORIES, CategoryRun, ClaimCheck, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
                             MarketCount, SourceCheck, SweepRun, is_iso_date, utcnow)
 
 logger = logging.getLogger(__name__)
@@ -257,6 +257,20 @@ async def _check(url: str, ai_date: str | None, robots: dict, *, need_date: bool
         return SourceResult("review", f"the source check failed to run ({type(exc).__name__})")
 
 
+async def _check_claims(f: Finding, check: SourceResult) -> ClaimCheck:
+    """The claim check (F4.2) on a finding whose page was read. No page text (a site we may not open, a blocked
+    page, a PDF) means no AI call: the finding goes to review for an editor to compare by hand."""
+    if not check.text:
+        result = ClaimResult("review", "not run: no page text to compare; check the claims by hand")
+    else:
+        try:
+            result = await check_claims(f.model_dump(), check.text, f.source_url)
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("Claim check failed for %s", f.source_url)
+            result = ClaimResult("review", f"the claim check failed to run ({type(exc).__name__})")
+    return ClaimCheck(outcome=result.outcome, reason=result.reason, problems=result.problems, model=result.model)
+
+
 async def _save_items(items: list[dict], category: str, run_id: str, result: CategoryRun, seen: _Seen) -> None:
     """Check, de-duplicate and store one category's items, counting per market. The same story from another
     publisher is added to the first finding's extra_sources instead of being saved twice (F3.4). Each new
@@ -315,6 +329,7 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
             f.published_date = check.page_date
         f.source_check = SourceCheck(outcome=check.outcome, reason=check.reason, http_status=check.http_status,
                                      page_date=check.page_date)
+        f.claim_check = await _check_claims(f, check)
         story = f.model_dump()
         seen.title_keys.add(key)
         seen.url_keys.add(url_key)

@@ -49,13 +49,18 @@ async def aclient():
 
 @pytest.fixture(autouse=True)
 def offline_source_check(monkeypatch):
-    """Sweeps in tests never open real web pages: the source page check (F4.1) always passes, without a date.
-    A test that wants another answer patches lib.sweep.check_source again; tests/test_checks.py tests the
-    real check with a pretend network."""
+    """Sweeps in tests never open real web pages or call the AI to check claims: the source page check (F4.1)
+    always passes, without a date, and the claim check (F4.2) always passes. A test that wants another answer
+    patches lib.sweep.check_source or lib.sweep.check_claims again; tests/test_checks.py and tests/test_claims.py
+    test the real checks with a pretend network and a pretend AI."""
     import lib.sweep as sweep
-    from lib.checks import SourceResult
+    from lib.checks import ClaimResult, SourceResult
 
     async def passed(url, ai_date, today, **kw):
-        return SourceResult("passed", "pretend check (tests)", 200, None, url)
+        return SourceResult("passed", "pretend check (tests)", 200, None, url, "pretend page text")
+
+    async def claims_ok(finding, text, url):
+        return ClaimResult("passed", "pretend claim check (tests)", [], "pretend-model")
 
     monkeypatch.setattr(sweep, "check_source", passed)
+    monkeypatch.setattr(sweep, "check_claims", claims_ok)
