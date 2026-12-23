@@ -11,11 +11,12 @@ from typing import get_args
 from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
+from lib.checks import SourceResult, check_source
 from lib.db import db
 from lib.dedupe import MAX_EXTRA_SOURCES, STORY_WINDOW, clean_url, same_story, site_of
 from lib.sources import is_official, pending_source_named, source_for, sources_for_prompt
 from models.schemas import (CATEGORIES, CategoryRun, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
-                            MarketCount, SweepRun, is_iso_date, utcnow)
+                            MarketCount, SourceCheck, SweepRun, is_iso_date, utcnow)
 
 logger = logging.getLogger(__name__)
 
@@ -230,6 +231,7 @@ class _Seen:
     title_keys: set[str] = field(default_factory=set)
     url_keys: set[str] = field(default_factory=set)
     pool: list[dict] = field(default_factory=list)
+    robots: dict = field(default_factory=dict)  # robots.txt rules read during this sweep, by site (F4.1)
 
 
 async def _load_seen() -> _Seen:
@@ -246,9 +248,19 @@ async def _load_seen() -> _Seen:
                  pool=pool)
 
 
+async def _check(url: str, ai_date: str | None, robots: dict, *, need_date: bool = True):
+    """The source page check (F4.1). If the check itself breaks, the item goes to review rather than through."""
+    try:
+        return await check_source(url, ai_date, utcnow().date(), need_date=need_date, robots=robots)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Source check failed for %s", url)
+        return SourceResult("review", f"the source check failed to run ({type(exc).__name__})")
+
+
 async def _save_items(items: list[dict], category: str, run_id: str, result: CategoryRun, seen: _Seen) -> None:
     """Check, de-duplicate and store one category's items, counting per market. The same story from another
-    publisher is added to the first finding's extra_sources instead of being saved twice (F3.4)."""
+    publisher is added to the first finding's extra_sources instead of being saved twice (F3.4). Each new
+    finding's page is opened last, so only items that would be saved are fetched (F4.1)."""
     for raw in items:
         market = raw.get("market") if raw.get("market") in MARKETS else "Unknown"
         counts = result.by_market.setdefault(market, MarketCount())
@@ -280,6 +292,12 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
                     or len(match["extra_sources"]) >= MAX_EXTRA_SOURCES):
                 result.skipped += 1  # same story from the same website, or enough sources already
                 continue
+            check = await _check(f.source_url, None, seen.robots, need_date=False)
+            if check.outcome == "rejected":
+                logger.info("Sweep %s: extra source %s not added: %s", run_id, f.source_url, check.reason)
+                seen.url_keys.add(url_key)
+                result.skipped += 1
+                continue
             link = {"name": f.source_name or site_of(f.source_url), "url": f.source_url}
             await db.findings.update_one({"id": match["id"]}, {"$push": {"extra_sources": link}})
             match["extra_sources"].append(link)
@@ -287,6 +305,17 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
             result.merged += 1
             logger.info("Sweep %s: %r added as another source on finding %s", run_id, f.title[:80], match["id"])
             continue
+        check = await _check(f.source_url, f.published_date, seen.robots)
+        if check.outcome == "rejected":
+            logger.info("Sweep %s: rejected %s item %r: %s", run_id, f.category, f.title[:80], check.reason)
+            seen.url_keys.add(url_key)
+            result.rejected += 1
+            continue
+        if check.page_date:
+            f.published_date = check.page_date
+        f.source_check = SourceCheck(outcome=check.outcome, reason=check.reason, http_status=check.http_status,
+                                     page_date=check.page_date)
+        story = f.model_dump()
         seen.title_keys.add(key)
         seen.url_keys.add(url_key)
         await db.findings.insert_one({**story, "dedupe_key": key, "url_key": url_key})

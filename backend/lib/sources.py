@@ -4,7 +4,10 @@ Taken from docs/official-sources.md, which records what each body's own site say
 keep the two in step. linking = "permission_needed" means the body's policy asks for permission before
 other sites link to its inner pages (RBI, MAS): until it is given, findings about that body link to a news
 report instead and count as "reported". Change it to "allowed" once permission arrives
-(docs/link-permission-requests.md)."""
+(docs/link-permission-requests.md).
+
+automated = "not_allowed" means the body's terms forbid bots without written consent (FCA): the source page
+check (F4.1) never opens its pages, and its findings go to an editor to open by hand."""
 
 from dataclasses import dataclass
 from typing import Literal
@@ -19,6 +22,7 @@ class Source:
     home: str
     names: tuple[str, ...]  # how findings may name the body in `companies`
     linking: Literal["allowed", "permission_needed"] = "allowed"
+    automated: Literal["allowed", "not_allowed"] = "allowed"
 
 
 OFFICIAL_SOURCES: tuple[Source, ...] = (
@@ -35,7 +39,7 @@ OFFICIAL_SOURCES: tuple[Source, ...] = (
     Source("Consumer Financial Protection Bureau", "US", ("consumerfinance.gov",), "https://www.consumerfinance.gov/",
            ("Consumer Financial Protection Bureau", "CFPB")),
     Source("Financial Conduct Authority", "UK", ("fca.org.uk",), "https://www.fca.org.uk/",
-           ("Financial Conduct Authority", "FCA")),
+           ("Financial Conduct Authority", "FCA"), automated="not_allowed"),
     Source("Payment Systems Regulator", "UK", ("psr.org.uk",), "https://www.psr.org.uk/",
            ("Payment Systems Regulator", "PSR")),
     Source("Bank of England", "UK", ("bankofengland.co.uk", "prarulebook.co.uk"), "https://www.bankofengland.co.uk/",
@@ -102,3 +106,9 @@ def sources_for_prompt() -> str:
                 entries.append(f"{s.name} ({sites}{note})")
         lines.append(f"- {market}: " + "; ".join(entries))
     return "\n".join(lines)
+
+
+def no_automated_access(url) -> Source | None:
+    """The listed body whose terms forbid automated access to this link's site, or None."""
+    src = source_for(url)
+    return src if src and src.automated == "not_allowed" else None

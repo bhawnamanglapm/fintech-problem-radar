@@ -1,6 +1,6 @@
 # Link permission requests (task F3.3e)
 
-RBI's and MAS's website policies ask for permission before other sites link to their inner pages, and for written notice before linking to their home page. SEBI needs no permission but asks to be told about links. See [official-sources.md](official-sources.md).
+RBI's and MAS's website policies ask for permission before other sites link to their inner pages, and for written notice before linking to their home page. SEBI needs no permission but asks to be told about links. The FCA's legal terms don't allow scrapers or bots without written consent, which the app's link check would need. See [official-sources.md](official-sources.md).
 
 Fill in the parts in [brackets] and send each one through the contact route given on that body's policy page. When a regulator says yes, change its `linking` from `"permission_needed"` to `"allowed"` in `backend/lib/sources.py` and update the table in `official-sources.md`.
 
@@ -55,6 +55,28 @@ Policy page: https://www.sebi.gov.in/website-policy.html
 > Dear Sir or Madam,
 >
 > As your website policy asks, I am writing to let you know that Fintech Problem Radar ([site address]) links to pages on www.sebi.gov.in when a finding is about a SEBI circular, order or press release. We show a short summary in our own words with SEBI named as the source, and pages open in a new window, not in a frame.
+>
+> Yours faithfully,
+> [Your name]
+> [Email address]
+
+---
+
+## 4. Financial Conduct Authority (consent for an automated link check)
+
+Policy page: https://www.fca.org.uk/legal
+
+When the FCA agrees, change its `automated` from `"not_allowed"` to `"allowed"` in `backend/lib/sources.py` and update the table in `official-sources.md`. Until then, FCA findings are still saved, but an editor checks each link by hand.
+
+> **Subject:** Request for consent to an automated link check on fca.org.uk pages
+>
+> Dear Sir or Madam,
+>
+> I run Fintech Problem Radar ([site address]), a website that lists recent problems in financial services, such as new rules, outages and customer complaints, for people building fintech products. When a finding is about an FCA publication, we link to that page on www.fca.org.uk, with a short summary in our own words.
+>
+> Before a finding is published, our system would like to open the linked page once, to confirm that the link works and to read its publication date. It would request only the pages our findings link to, once each, identify itself as "source-link-check" in its user agent, obey your robots.txt, and copy or store no FCA content beyond the date.
+>
+> Your legal terms say that scrapers and bots need written consent. May we have your consent to run this link check on www.fca.org.uk?
 >
 > Yours faithfully,
 > [Your name]

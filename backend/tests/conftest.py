@@ -45,3 +45,17 @@ async def aclient():
 
 
 # --- app-specific fixtures below this line ---
+
+
+@pytest.fixture(autouse=True)
+def offline_source_check(monkeypatch):
+    """Sweeps in tests never open real web pages: the source page check (F4.1) always passes, without a date.
+    A test that wants another answer patches lib.sweep.check_source again; tests/test_checks.py tests the
+    real check with a pretend network."""
+    import lib.sweep as sweep
+    from lib.checks import SourceResult
+
+    async def passed(url, ai_date, today, **kw):
+        return SourceResult("passed", "pretend check (tests)", 200, None, url)
+
+    monkeypatch.setattr(sweep, "check_source", passed)

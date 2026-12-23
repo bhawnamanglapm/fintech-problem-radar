@@ -89,10 +89,21 @@ class FindingPublic(BaseModel):
         return self
 
 
+class SourceCheck(BaseModel):
+    """The result of opening a finding's source page (F4.1). Rejected items are never saved, so a stored
+    check either passed or asks an editor to review it, with the reason."""
+    outcome: Literal["passed", "review"]
+    reason: str
+    http_status: Optional[int] = None
+    page_date: Optional[str] = None
+    checked_at: datetime = Field(default_factory=utcnow)
+
+
 class Finding(FindingPublic):
     """What is stored: the public fields plus the editor's. Never return this from a public route."""
     status: Status = "pending"
     check_result: Optional[str] = None
+    source_check: Optional[SourceCheck] = None
     published_at: Optional[datetime] = None
     reviewed_by: Optional[str] = None
     review_reason: Optional[str] = None
@@ -207,13 +218,15 @@ class MarketCount(BaseModel):
 
 class CategoryRun(BaseModel):
     """One category's search within a sweep. skipped = not valid, a duplicate, or labelled another category;
-    merged = the same story from another publisher, added to an earlier finding's extra_sources (F3.4)."""
+    merged = the same story from another publisher, added to an earlier finding's extra_sources (F3.4);
+    rejected = the source page check found a dead link or a story older than 14 days (F4.1); not saved."""
     status: Literal["ok", "failed"] = "ok"
     attempts: int = 0
     found: int = 0
     added: int = 0
     skipped: int = 0
     merged: int = 0
+    rejected: int = 0
     error: Optional[str] = None
     by_market: dict[str, MarketCount] = {}  # "Unknown" when the AI gave no market
 
