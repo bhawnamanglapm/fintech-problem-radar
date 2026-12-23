@@ -41,9 +41,9 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** At least 95% of 50 checked findings match their source and every link opens
 - **Depends on:** F4.2
-- **Code:** New. Main files: backend/tests/ (new)
+- **Code:** New. Main files: backend/quality/ (new), lib/checks.py, tests/test_quality.py, tests/test_quality_set.py, docs/quality-test-set.md
 
-- [ ] **[F4.4a](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4a-collect-and-hand-label-50-findings-across-markets.md)** Collect and hand-label 50 findings across markets and categories (QA)
-- [ ] **[F4.4b](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4b-write-a-script-that-scores-a-prompt-or-model.md)** Write a script that scores a prompt or model against the set (QA)
-- [ ] **[F4.4c](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4c-run-it-before-every-prompt-or-model-change.md)** Run it before every prompt or model change (QA)
+- [ ] **[F4.4a](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4a-collect-and-hand-label-50-findings-across-markets.md)** Collect and hand-label 50 findings across markets and categories (export with quality/export_set.py; label in quality/set.csv) (QA)
+- [x] **[F4.4b](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4b-write-a-script-that-scores-a-prompt-or-model.md)** Write a script that scores a prompt or model against the set (QA)
+- [x] **[F4.4c](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4c-run-it-before-every-prompt-or-model-change.md)** Run it before every prompt or model change (QA)
 - [ ] **[F4.4d](F04-ai-quality-checks/F4.4-build-a-quality-test-set/F4.4d-compare-haiku-and-sonnet-on-the-set-and-use-the.md)** Compare Haiku and Sonnet on the set and use the cheapest model that passes (AI)
