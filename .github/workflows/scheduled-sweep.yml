@@ -1,8 +1,8 @@
 # Asks the hosted radar to run a sweep (and send the digests that follow it), 5 times a day.
-# Replaces Emergent's .emergent/crons.yml. Set these once the app is hosted (task F1.5a):
+# Set these once the app is online on Render (README, "Put it online"; task F1.3):
 #   Settings -> Secrets and variables -> Actions
-#     Variables: RADAR_URL            the backend's public address, e.g. https://radar.example.com
-#     Secrets:   WEBHOOK_CRON_SECRET  the same value as in the server's backend/.env
+#     Variables: RADAR_URL            the app's address, e.g. https://fintech-problem-radar.onrender.com
+#     Secrets:   WEBHOOK_CRON_SECRET  the same value as in the Render service's environment
 # Until both are set, each run skips with a notice instead of failing.
 name: Scheduled sweep
 

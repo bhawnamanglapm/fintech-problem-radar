@@ -45,9 +45,10 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Code:** Change. Main files: backend/emailer.py, tests/test_emailer.py, send_test_email.py, .github/workflows/scheduled-sweep.yml, routers/admin.py, vite.config.ts, package.json, backend/.env.example, README.md
 
 - [x] **[F1.5a](F01-project-setup/F1.5-move-off-emergent/F1.5a-choose-hosting-for-an-always-on-python-backend.md)** Choose hosting for an always-on Python backend and a hosted MongoDB: Render (one web service) and a MongoDB Atlas free cluster, Singapore (DevOps)
-- [ ] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-switch-emailer-py-to-resend-and-verify-a-sending.md)** Switch emailer.py to Resend and verify a sending domain (Backend) _(In progress)_
+- [x] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-switch-emailer-py-to-resend.md)** Switch emailer.py to Resend (Backend)
 - [x] **[F1.5c](F01-project-setup/F1.5-move-off-emergent/F1.5c-add-a-github-actions-schedule-that-calls-api-cron.md)** Add a GitHub Actions schedule that calls /api/cron/sweep with WEBHOOK_CRON_SECRET (DevOps)
 - [x] **[F1.5d](F01-project-setup/F1.5-move-off-emergent/F1.5d-remove-emergent-email-key-integration-proxy-url.md)** Remove EMERGENT_EMAIL_KEY, INTEGRATION_PROXY_URL, the .emergent folder and Emergent's frontend dev plugins; update .env.example and the README (Backend)
+- [ ] **[F1.5e](F01-project-setup/F1.5-move-off-emergent/F1.5e-verify-a-sending-domain-in-resend-once-the-app.md)** Verify a sending domain in Resend once the app has its own domain (with F1.3d), then set EMAIL_FROM to an address on it, so email reaches everyone and not only your Resend account (DevOps)
 
 ## [F1.6 Replace Clerk with the app's own sign-in](F01-project-setup/F1.6-replace-clerk-with-the-app-s-own-sign-in/README.md)
 

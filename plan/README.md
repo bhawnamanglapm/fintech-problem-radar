@@ -10,7 +10,7 @@ Tick a subtask by changing `[ ]` to `[x]` in the feature file, and set its Statu
 
 | ID | Feature | Goal | Priority | Tasks | Subtasks |
 | --- | --- | --- | --- | --- | --- |
-| F1 | [Project setup](F01-project-setup.md) | Run the fintech app as its own project, separate from the travel radar | Must | 5 | 23 |
+| F1 | [Project setup](F01-project-setup.md) | Run the fintech app as its own project, separate from the travel radar | Must | 5 | 24 |
 | F2 | [Finding data model](F02-finding-data-model.md) | Store everything a PM needs to trust and act on a finding | Must | 3 | 10 |
 | F3 | [Sweep engine](F03-sweep-engine.md) | Find recent, sourced fintech problems in five markets | Must | 4 | 15 |
 | F4 | [AI quality checks](F04-ai-quality-checks.md) | Stop weak, old or unsupported findings before anyone sees them | Must | 4 | 14 |
