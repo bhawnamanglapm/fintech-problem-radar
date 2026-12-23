@@ -20,11 +20,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** A made-up number or company in a test finding is caught
 - **Depends on:** F4.1
-- **Code:** New. Main files: backend/lib/checks.py
+- **Code:** New. Main files: backend/lib/checks.py, sweep.py, models/schemas.py, tests/test_claims.py, tests/test_claims_live.py, .env.example, render.yaml
 
-- [ ] **[F4.2a](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2a-run-a-second-ai-check-that-compares-title-summary.md)** Run a second AI check that compares title, summary, companies and dates with the page text (AI)
-- [ ] **[F4.2b](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2b-save-the-check-result-and-the-reason.md)** Save the check result and the reason (Backend)
-- [ ] **[F4.2c](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2c-send-any-unsupported-claim-to-review.md)** Send any unsupported claim to review (Backend)
+- [x] **[F4.2a](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2a-run-a-second-ai-check-that-compares-title-summary.md)** Run a second AI check that compares title, summary, companies and dates with the page text (Claude Haiku 5.5 by default; CHECK_MODEL) (AI)
+- [x] **[F4.2b](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2b-save-the-check-result-and-the-reason.md)** Save the check result and the reason (Backend)
+- [x] **[F4.2c](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2c-send-any-unsupported-claim-to-review.md)** Send any unsupported claim to review (Backend)
+- [ ] **[F4.2d](F04-ai-quality-checks/F4.2-check-claims-against-the-source/F4.2d-run-the-live-claim-test-once-anthropic-api-key.md)** Run the live claim test once ANTHROPIC_API_KEY and a spending limit are set: RUN_PAID_TESTS=1 pytest tests/test_claims_live.py (3 Haiku calls) must catch the made-up number and company (QA)
 
 ## [F4.3 Flag sensitive items](F04-ai-quality-checks/F4.3-flag-sensitive-items/README.md)
 
