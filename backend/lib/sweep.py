@@ -11,6 +11,7 @@ from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
 from lib.db import db
+from lib.sources import is_official, pending_source_named, source_for, sources_for_prompt
 from models.schemas import (CATEGORIES, CategoryRun, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
                             MarketCount, SweepRun, is_iso_date, utcnow)
 
@@ -185,7 +186,19 @@ def _category_prompt(category: str, today: str, avoid: str) -> str:
             f"Aim for at least one item each from India, the US, the UK, the EU and Singapore, plus global stories, "
             f"but only where real, recent stories exist: never pad a market to fill it. If you find nothing, "
             f"answer with an empty array [].\n"
+            f"{sources_for_prompt()}\n"
+            f"Check these official sites for the markets you cover. Never use a page on a site marked "
+            f"'do NOT link this site yet' as source_url; link a reputable news report of the same story instead.\n"
+            f"{REGULATION_RULE if category == 'regulation' else ''}"
             f"Skip anything already on this list (same story):\n{avoid}\n\n{ITEM_SCHEMA}")
+
+
+# Regulation findings must link to an official site on the list (F3.3); see lib/sources.py.
+REGULATION_RULE = (
+    "For this category, source_url MUST be a page on one of the official sites above. If you found the story "
+    "only in the news, find the regulator's own page; if there is none, leave the item out. Exception: for a "
+    "site marked 'do NOT link this site yet', use a reputable news report of the rule as source_url, list the "
+    "regulator in companies, and give the circular or notice number in the summary.\n")
 
 
 async def _search_category(category: str, today: str, avoid: str, run_id: str) -> tuple[list[dict], int]:
@@ -222,6 +235,11 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
             result.skipped += 1
             continue
         key = _key(f.title)
+        reason = _source_problem(f)
+        if reason:
+            logger.info("Sweep %s: skipped %s item %r: %s", run_id, f.category, f.title[:80], reason)
+            result.skipped += 1
+            continue
         if (f.category != category or not f.source_url.startswith("http")
                 or key in seen_keys or f.source_url in seen_urls
                 or await db.findings.find_one({"is_demo": False, "$or": [{"dedupe_key": key}, {"source_url": f.source_url}]})):
@@ -232,6 +250,22 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
         await db.findings.insert_one({**f.model_dump(), "dedupe_key": key})
         result.added += 1
         counts.added += 1
+
+
+def _source_problem(f: Finding) -> str | None:
+    """Why a finding's link can't be used, or None.
+    - No finding may link to a listed body still awaiting link permission (RBI, MAS): their policies ask for it.
+    - A regulation finding must link to an official site whose linking is allowed. A body awaiting permission
+      may instead be named in companies with a news link; that finding is 'reported', not 'official'."""
+    on_list = source_for(f.source_url)
+    if on_list and on_list.linking != "allowed":
+        return f"{on_list.name} has not yet given permission to link to its pages"
+    if f.category != "regulation" or is_official(f.source_url):
+        return None
+    if pending_source_named(f.companies):
+        f.confidence = "reported"
+        return None
+    return "not a page on an official source"
 
 
 async def execute_sweep(run_id: str) -> None:

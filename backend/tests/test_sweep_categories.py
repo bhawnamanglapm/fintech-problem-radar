@@ -27,7 +27,9 @@ def _item(tag: str, category: str, n: int, market: str | None = "India", **over)
         "title": f"{tag} {category} story {n}", "category": category, "severity": 3, "market": market,
         "confidence": "reported", "companies": ["Example Co"], "summary": "s", "impact": "i", "who_affected": "w",
         "buyer": "b", "product_idea": "p", "product_idea_detail": "d", "existing_solutions": [],
-        "source_url": f"https://example.com/{tag}/{category}/{n}", "source_name": "Example News",
+        # regulation links must be on an official site (F3.3)
+        "source_url": f"https://{'www.fca.org.uk' if category == 'regulation' else 'example.com'}/{tag}/{category}/{n}",
+        "source_name": "Example News",
         "published_date": "2026-12-20", "key_date": None, "key_date_label": None,
     }
     return {**base, **over}

@@ -131,7 +131,7 @@ def test_ai_cannot_fill_extra_sources():
 @SESSION_LOOP
 async def test_sweep_saves_good_items_with_the_new_fields(monkeypatch):
     tag = f"prompttest{uuid.uuid4().hex[:8]}"
-    good = [_ai_item(title=f"{tag} {c} story", category=c, source_url=f"https://example.com/{tag}/{c}",
+    good = [_ai_item(title=f"{tag} {c} story", category=c, source_url=f"https://{'www.fca.org.uk' if c == 'regulation' else 'example.com'}/{tag}/{c}",
                      market=m, confidence=conf)
             for c, m, conf in zip(CATEGORIES, ["India", "US", "EU", "Singapore"],
                                   ["user_complaint", "official", "reported", "reported"])]
