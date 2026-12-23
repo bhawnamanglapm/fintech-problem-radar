@@ -2,7 +2,7 @@
 
 An AI radar that finds recent, sourced fintech problems worldwide and turns each one into a product idea.
 
-**Current state:** built from the Travel Problem Radar code and running locally under the fintech name. The categories and the AI prompt still say travel, and the app isn't hosted yet. The plan covers both; see [What's changing](#whats-changing) and `plan/`.
+**Current state:** built from the Travel Problem Radar code and running locally under the fintech name. The categories and the AI prompt still say travel. It is set up to run on Render ([Put it online](#put-it-online-render-and-mongodb-atlas)), and goes live once those steps are done. The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
 
 ## Stack
 
@@ -16,7 +16,7 @@ An AI radar that finds recent, sourced fintech problems worldwide and turns each
 | Email | Resend |
 | Scheduled sweeps | GitHub Actions, calling the hosted backend |
 | Payments | Razorpay, later (F16) |
-| Hosting | Not chosen yet: an always-on Python server and a hosted MongoDB (task F1.5a) |
+| Hosting | Render: one web service runs the API and serves the built site. Database on MongoDB Atlas |
 
 ## First-time setup (Windows)
 
@@ -63,13 +63,41 @@ It answers at once with a `sweep_id` and runs the sweep in the background. Witho
 
 Resend's free plan allows 100 emails a day. If a limit is reached, that digest run stops, and the people it missed get their email at their next digest time.
 
+## Put it online (Render and MongoDB Atlas)
+
+`render.yaml` describes the whole app as one Render web service in Singapore. Render builds the React site, and FastAPI serves it from the same address as `/api`, so sign-in cookies need no extra setup. No key is in the file: Render asks for each one when the service is created.
+
+**1. Database (MongoDB Atlas)**
+
+1. At mongodb.com/atlas, create a **Free** cluster on AWS in Singapore.
+2. Under **Database Access**, add a database user with a generated password.
+3. Under **Network Access**, allow Render to connect: add the outbound IP addresses Render shows for the service, or `0.0.0.0/0` if you can't get them (the user's password then does all the protecting, so keep it long).
+4. Under **Connect > Drivers**, copy the `mongodb+srv://…` string and put the user's password in it.
+
+**2. App (Render)**
+
+1. At render.com, choose **New > Blueprint** and pick this GitHub repository. Render reads `render.yaml`.
+2. Fill in the values it asks for. `MONGO_URL` is the Atlas string; `APP_URL` and `CORS_ORIGINS` are both the service's address, for example `https://fintech-problem-radar.onrender.com`, with no trailing slash. If Render only shows the address after creating the service, set those two then and redeploy.
+3. Wait for the first deploy, then open the address and sign in with `ADMIN_EMAIL`. Emails go out only once Resend is set (see above).
+
+Render only asks for these values when the Blueprint is first created. A value added to `render.yaml` later must be added by hand under the service's **Environment**.
+
+**3. Schedule and Google**
+
+- Add `RADAR_URL` and `WEBHOOK_CRON_SECRET` to GitHub as described below.
+- For Continue with Google, add `https://<your address>/api/auth/google/callback` as an authorized redirect URI on the Google client.
+
+**Free or paid.** The Blueprint starts on Render's free plan. A free service sleeps after 15 minutes without visitors and takes about a minute to wake, and a sweep running when it sleeps is stopped and marked failed. The cheapest plan that stays on is $7 a month (Render's pricing page, December 2026); switch under the service's **Settings > Instance type**. The free Atlas cluster holds 512 MB and pauses after 30 days with no connections.
+
+Every push to `main` redeploys the app.
+
 ## Scheduled sweeps (GitHub Actions)
 
-`.github/workflows/scheduled-sweep.yml` asks the backend to run a sweep at 00:30, 05:30, 10:30, 15:30 and 20:30 UTC. It needs a public backend address, so it does nothing until the app is hosted (task F1.5a). Then, in the GitHub repository, go to **Settings > Secrets and variables > Actions** and add:
+`.github/workflows/scheduled-sweep.yml` asks the backend to run a sweep at 00:30, 05:30, 10:30, 15:30 and 20:30 UTC. It needs the app's public address, so it does nothing until the app is online (see above). Then, in the GitHub repository, go to **Settings > Secrets and variables > Actions** and add:
 
 | Kind | Name | Value |
 | --- | --- | --- |
-| Variable | `RADAR_URL` | The backend's public address, for example `https://radar.example.com` |
+| Variable | `RADAR_URL` | The app's address, for example `https://fintech-problem-radar.onrender.com` |
 | Secret | `WEBHOOK_CRON_SECRET` | The same value as on the server |
 
 To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start scheduled runs some minutes late, and in a public repository it turns schedules off after 60 days with no activity in the repository; turn it back on from the Actions tab.
@@ -85,6 +113,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 | `backend/lib/digest.py` | Daily email |
 | `backend/emailer.py` | Sends email through Resend |
 | `.github/workflows/` | The scheduled sweep |
+| `render.yaml` | How Render builds and runs the app |
 | `frontend/src/pages/` | One file per page |
 | `frontend/src/lib/constants.ts` | Category names, icons and colours |
 | `docs/backlog.xlsx` | Features, tasks, subtasks and finding fields |
@@ -94,7 +123,6 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 
 | Now | Changes to | Task |
 | --- | --- | --- |
-| Not hosted | An always-on Python server and a hosted MongoDB | F1.5a |
 | One AI call for all categories | One call per category; a failed category keeps its last results | F3.2 |
 | Travel categories and AI prompt | Fintech | F2.1, F3.1 |
 
@@ -104,6 +132,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - Sign-in is the app's own (emailed link, Google, password) instead of Clerk.
 - Email goes through Resend and the schedule runs on GitHub Actions; Emergent's email service, scheduler and dev plugins are gone.
 - The name, page text, emails and icons say Fintech Problem Radar; the travel photos and the travel design brief are gone.
+- One web service runs the app: FastAPI serves the built site next to `/api`, and CORS no longer allows every site.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

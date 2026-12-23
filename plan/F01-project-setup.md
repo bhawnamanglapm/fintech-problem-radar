@@ -20,12 +20,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** The fintech app runs on its own address with its own database and keys
 - **Depends on:** F1.5
-- **Code:** New. Main files: backend/.env
+- **Code:** New. Main files: render.yaml, .python-version, server.py
 
-- [ ] **[F1.3a](F01-project-setup/F1.3-create-the-fintech-environment/F1.3a-create-the-fintech-deployment-and-its-own.md)** Create the fintech deployment and its own database (DB_NAME) (DevOps)
-- [ ] **[F1.3b](F01-project-setup/F1.3-create-the-fintech-environment/F1.3b-set-keys-for-ai-resend-google-sign-in-and-the.md)** Set keys for AI, Resend, Google sign-in and the scheduled job; keep them out of the repo (DevOps)
-- [ ] **[F1.3c](F01-project-setup/F1.3-create-the-fintech-environment/F1.3c-set-cors-origins-to-the-real-site-address-instead.md)** Set CORS_ORIGINS to the real site address instead of * (DevOps)
-- [ ] **[F1.3d](F01-project-setup/F1.3-create-the-fintech-environment/F1.3d-connect-the-chosen-web-address.md)** Connect the chosen web address (DevOps)
+- [ ] **[F1.3a](F01-project-setup/F1.3-create-the-fintech-environment/F1.3a-create-the-fintech-deployment-and-its-own.md)** Create the fintech deployment and its own database (DB_NAME) (DevOps) _(In progress)_
+- [ ] **[F1.3b](F01-project-setup/F1.3-create-the-fintech-environment/F1.3b-set-keys-for-ai-resend-google-sign-in-and-the.md)** Set keys for AI, Resend, Google sign-in and the scheduled job; keep them out of the repo (DevOps) _(In progress)_
+- [x] **[F1.3c](F01-project-setup/F1.3-create-the-fintech-environment/F1.3c-set-cors-origins-to-the-real-site-address-instead.md)** Set CORS_ORIGINS to the real site address instead of * (DevOps)
+- [ ] **[F1.3d](F01-project-setup/F1.3-create-the-fintech-environment/F1.3d-connect-the-web-address-onrender-com-for-now-a.md)** Connect the web address (onrender.com for now; a custom domain later) (DevOps) _(In progress)_
 
 ## [F1.4 Run the app locally for real](F01-project-setup/F1.4-run-the-app-locally-for-real/README.md)
 
@@ -34,7 +34,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Code:** Change. Main files: setup.cmd, backend/.env, backend/requirements.txt, backend/lib/sweep.py
 
 - [x] **[F1.4a](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4a-install-the-tools-and-run-setup-cmd-on-windows.md)** Install the tools and run setup.cmd on Windows; fix anything it stops on (DevOps)
-- [ ] **[F1.4b](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4b-start-the-backend-and-check-that-http-localhost.md)** Start the backend and check that http://localhost:8001/docs opens (QA)
+- [x] **[F1.4b](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4b-start-the-backend-and-check-that-http-localhost.md)** Start the backend and check that http://localhost:8001/docs opens (QA)
 - [ ] **[F1.4c](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4c-set-a-spending-limit-in-claude-console-then-run.md)** Set a spending limit in Claude Console, then run one real sweep through /api/cron/sweep and check the findings saved (AI)
 - [ ] **[F1.4d](F01-project-setup/F1.4-run-the-app-locally-for-real/F1.4d-remove-python-packages-the-app-does-not-import.md)** Remove Python packages the app does not import from requirements.txt (Backend)
 
@@ -44,7 +44,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Depends on:** F1.4
 - **Code:** Change. Main files: backend/emailer.py, tests/test_emailer.py, send_test_email.py, .github/workflows/scheduled-sweep.yml, routers/admin.py, vite.config.ts, package.json, backend/.env.example, README.md
 
-- [ ] **[F1.5a](F01-project-setup/F1.5-move-off-emergent/F1.5a-choose-hosting-for-an-always-on-python-backend.md)** Choose hosting for an always-on Python backend and a hosted MongoDB (DevOps)
+- [x] **[F1.5a](F01-project-setup/F1.5-move-off-emergent/F1.5a-choose-hosting-for-an-always-on-python-backend.md)** Choose hosting for an always-on Python backend and a hosted MongoDB: Render (one web service) and a MongoDB Atlas free cluster, Singapore (DevOps)
 - [ ] **[F1.5b](F01-project-setup/F1.5-move-off-emergent/F1.5b-switch-emailer-py-to-resend-and-verify-a-sending.md)** Switch emailer.py to Resend and verify a sending domain (Backend) _(In progress)_
 - [x] **[F1.5c](F01-project-setup/F1.5-move-off-emergent/F1.5c-add-a-github-actions-schedule-that-calls-api-cron.md)** Add a GitHub Actions schedule that calls /api/cron/sweep with WEBHOOK_CRON_SECRET (DevOps)
 - [x] **[F1.5d](F01-project-setup/F1.5-move-off-emergent/F1.5d-remove-emergent-email-key-integration-proxy-url.md)** Remove EMERGENT_EMAIL_KEY, INTEGRATION_PROXY_URL, the .emergent folder and Emergent's frontend dev plugins; update .env.example and the README (Backend)
