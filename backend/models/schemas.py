@@ -1,20 +1,54 @@
 """Pydantic models. Every model here has a hand-written twin in frontend/src/lib/types.ts."""
 
+import re
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 Category = Literal["customer_pain", "regulation", "outage", "industry"]
 CATEGORIES: list[str] = ["customer_pain", "regulation", "outage", "industry"]
+# The rest of a finding's fixed choices; plan/finding-fields.md describes every field.
+Market = Literal["India", "US", "UK", "EU", "Singapore", "Global"]
+Confidence = Literal["official", "reported", "user_complaint"]
+KeyDateLabel = Literal["takes_effect", "comments_close", "other"]
+Status = Literal["pending", "published", "rejected", "withdrawn"]
+
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def is_iso_date(value: str) -> bool:
+    """True for a real calendar date written YYYY-MM-DD (so 2026-02-30 is False)."""
+    if not _ISO_DATE.match(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class Finding(BaseModel):
+class Link(BaseModel):
+    """A named web page: an existing solution or another publisher covering the same story."""
+    name: str
+    url: str
+
+    @field_validator("url")
+    @classmethod
+    def _http(cls, v: str) -> str:
+        if not v.startswith(("http://", "https://")):
+            raise ValueError("must be an http(s) address")
+        return v
+
+
+class FindingPublic(BaseModel):
+    """What readers get. The new fields are optional here: until the sweep asks for them (F3.1) a finding
+    can lack them, and the publish checks (F4, F5) decide what must be present before it is shown."""
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
     category: Category
@@ -32,6 +66,44 @@ class Finding(BaseModel):
     found_at: datetime = Field(default_factory=utcnow)
     sweep_id: Optional[str] = None
     is_demo: bool = False
+    market: Optional[Market] = None
+    confidence: Optional[Confidence] = None
+    key_date: Optional[str] = None
+    key_date_label: Optional[KeyDateLabel] = None
+    buyer: Optional[str] = None
+    existing_solutions: list[Link] = []
+    extra_sources: list[Link] = []
+    correction_note: Optional[str] = None
+
+    @field_validator("published_date", "key_date")
+    @classmethod
+    def _real_date(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not is_iso_date(v):
+            raise ValueError("must be a real date written YYYY-MM-DD")
+        return v
+
+    @model_validator(mode="after")
+    def _key_date_has_label(self):
+        if (self.key_date is None) != (self.key_date_label is None):
+            raise ValueError("key_date and key_date_label go together")
+        return self
+
+
+class Finding(FindingPublic):
+    """What is stored: the public fields plus the editor's. Never return this from a public route."""
+    status: Status = "pending"
+    check_result: Optional[str] = None
+    published_at: Optional[datetime] = None
+    reviewed_by: Optional[str] = None
+    review_reason: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _status_rules(self):
+        if self.status == "published" and self.published_at is None:
+            raise ValueError("a published finding needs published_at")
+        if self.status in ("rejected", "withdrawn") and not (self.review_reason or "").strip():
+            raise ValueError(f"a {self.status} finding needs review_reason")
+        return self
 
 
 class FindingTeaser(BaseModel):
@@ -44,7 +116,7 @@ class FindingTeaser(BaseModel):
 
 
 class FindingList(BaseModel):
-    items: list[Finding]
+    items: list[FindingPublic]
     total: int
 
 

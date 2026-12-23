@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from lib.db import db
 from lib.dates import today_iso
 from lib.members import current_member, has_pro_access, require_pro
-from models.schemas import (CATEGORIES, CountItem, DailyPoint, Facets, Finding, FindingList, FindingTeaser,
+from models.schemas import (CATEGORIES, CountItem, DailyPoint, Facets, FindingList, FindingPublic, FindingTeaser,
                             PublicStats, SweepPoint, Trends, utcnow)
 
 router = APIRouter()
@@ -48,7 +48,8 @@ async def list_findings(is_demo: bool, q: str, category: str, severity_min: int,
     query = build_query(is_demo, q, category, severity_min, region, brand)
     order = [("severity", -1), ("found_at", -1)] if sort == "severity" else [("found_at", -1), ("severity", -1)]
     docs = await db.findings.find(query, {"_id": 0}).sort(order).limit(300).to_list(300)
-    return FindingList(items=[Finding(**d) for d in docs], total=await db.findings.count_documents(query))
+    # FindingPublic drops the editor's fields (status, reviewed_by, ...): public routes never return them.
+    return FindingList(items=[FindingPublic(**d) for d in docs], total=await db.findings.count_documents(query))
 
 
 FilterQ = dict(q=Query(""), category=Query(""), severity_min=Query(0, ge=0, le=5), region=Query(""),
@@ -99,12 +100,12 @@ async def demo_findings(q: str = FilterQ["q"], category: str = FilterQ["category
     return await list_findings(True, q, category, severity_min, region, brand, sort)
 
 
-@router.get("/demo/findings/{finding_id}", response_model=Finding)
+@router.get("/demo/findings/{finding_id}", response_model=FindingPublic)
 async def demo_finding(finding_id: str):
     doc = await db.findings.find_one({"id": finding_id, "is_demo": True}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Finding not found")
-    return Finding(**doc)
+    return FindingPublic(**doc)
 
 
 @router.get("/findings", response_model=FindingList)
@@ -114,12 +115,12 @@ async def live_findings(q: str = FilterQ["q"], category: str = FilterQ["category
     return await list_findings(False, q, category, severity_min, region, brand, sort)
 
 
-@router.get("/findings/{finding_id}", response_model=Finding)
+@router.get("/findings/{finding_id}", response_model=FindingPublic)
 async def live_finding(finding_id: str, member: dict = Depends(require_pro)):
     doc = await db.findings.find_one({"id": finding_id, "is_demo": False}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Finding not found")
-    return Finding(**doc)
+    return FindingPublic(**doc)
 
 
 @router.get("/trends", response_model=Trends)

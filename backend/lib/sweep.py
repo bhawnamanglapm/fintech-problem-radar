@@ -10,7 +10,7 @@ from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
 from lib.db import db
-from models.schemas import Finding, SweepRun, utcnow
+from models.schemas import Finding, FindingPublic, SweepRun, is_iso_date, utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +41,22 @@ ITEM_SCHEMA = """Each array element is an object with exactly these keys:
 
 def _key(title: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]", " ", title.lower()).split())[:90]
+
+
+# What the AI may fill in. Anything else in its answer is ignored: the id, the review fields (status,
+# published_at, reviewed_by, ...) and the correction note are set by the app, never taken from a web page.
+AI_FIELDS = set(FindingPublic.model_fields) - {"id", "found_at", "sweep_id", "is_demo", "correction_note"}
+
+
+def _clean_item(raw: dict) -> dict:
+    """Tidy one AI item before it is checked: keep only AI_FIELDS and text company names, and drop a
+    publication date that isn't a real YYYY-MM-DD date ("null", "Dec 2026") rather than lose the finding."""
+    item = {k: v for k, v in raw.items() if k in AI_FIELDS}
+    item["companies"] = [c for c in (raw.get("companies") or []) if isinstance(c, str)][:8]
+    date = item.get("published_date")
+    if not (isinstance(date, str) and is_iso_date(date)):
+        item["published_date"] = None
+    return item
 
 
 def _parse_items(text: str) -> list[dict]:
@@ -98,8 +114,7 @@ async def execute_sweep(run_id: str) -> None:
         added = 0
         for raw in items:
             try:
-                f = Finding(**{**raw, "companies": [c for c in (raw.get("companies") or []) if isinstance(c, str)][:8]},
-                            sweep_id=run_id, is_demo=False)
+                f = Finding(**_clean_item(raw), sweep_id=run_id, is_demo=False)
             except (ValidationError, TypeError):
                 continue
             if not f.source_url.startswith("http") or _key(f.title) in seen_keys or f.source_url in seen_urls:
