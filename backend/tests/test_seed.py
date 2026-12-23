@@ -4,7 +4,6 @@ Checks the list itself; no database or server needed."""
 import re
 from collections import Counter
 from datetime import date, timedelta
-from pathlib import Path
 from typing import get_args
 
 from models.schemas import CATEGORIES, Market, utcnow
@@ -12,6 +11,10 @@ from seed import DEMO, build_samples
 
 NOW = utcnow()
 SAMPLES = build_samples(NOW)
+# Real firms and regulators in the launch markets; the samples must name none of them.
+REAL_BRANDS = ["PhonePe", "Paytm", "Google Pay", "HDFC", "ICICI", "SBI", "NPCI", "RBI", "SEBI", "Revolut",
+               "Monzo", "Starling", "Chime", "Stripe", "PayPal", "Klarna", "Affirm", "Mastercard", "CFPB", "FCA",
+               "MAS", "Grab", "DBS", "ECB", "EBA"]
 TEXT_FIELDS = ("title", "summary", "impact", "who_affected", "buyer", "product_idea", "product_idea_detail")
 
 
@@ -58,9 +61,7 @@ def test_no_travel_stories_left():
 
 
 def test_companies_are_placeholders_not_real_brands():
-    sweep = (Path(__file__).parent.parent / "lib" / "sweep.py").read_text(encoding="utf-8")
-    examples = re.search(r"e\.g\. ([^\"]+)\"", sweep).group(1).split(", ")
-    assert "PhonePe" in examples  # the pattern still finds the sweep's example brands
+    examples = REAL_BRANDS
     for f in SAMPLES:
         assert f.companies, f.title
         for c in f.companies:
