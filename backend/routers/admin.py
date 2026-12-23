@@ -15,6 +15,11 @@ router = APIRouter()
 
 
 def app_base(request: Request) -> str:
+    """The site's address for links in emails: APP_URL when set, so a scheduled call that reaches the
+    backend on another host still links to the site; otherwise the address the request came in on."""
+    configured = os.environ.get("APP_URL", "").strip().rstrip("/")
+    if configured:
+        return configured
     host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
     if host and not host.startswith(("localhost", "127.", "0.0.0.0")):
         return f"https://{host}"
@@ -75,7 +80,7 @@ async def set_role(user_id: str, body: RoleIn, admin: dict = Depends(require_rol
     return {"user_id": user_id, "role": body.role}
 
 
-# ---------- platform cron ----------
+# ---------- scheduled sweep (GitHub Actions: .github/workflows/scheduled-sweep.yml) ----------
 
 async def _sweep_then_digest(run_id: str, base: str, slot: int, run_key: str) -> None:
     await execute_sweep(run_id)

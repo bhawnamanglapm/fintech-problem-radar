@@ -1,8 +1,0 @@
-crons:
-  - name: radar-sweep
-    description: "Runs the AI web sweep 5 times a day (UTC) and sends each member's digest email"
-    cron: "30 0,5,10,15,20 * * *"
-    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
-    endpoint: "{{BASE_URL}}/api/cron/sweep"
-    method: POST
-    enabled: true

@@ -83,14 +83,9 @@ android-sdk/
 # Testing workspace artifacts
 /tests/test-results/
 
-# overlay black-box crash/user-report dumps — session data, never history
-**/.emergent/recordings/
-
 # Secrets — never commit
 .env
 *.env
 .env.*
 !.env.example
 memory/test_credentials.md
-.emergent/*
-!.emergent/crons.yml

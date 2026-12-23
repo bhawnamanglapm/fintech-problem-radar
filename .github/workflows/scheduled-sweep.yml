@@ -1,0 +1,43 @@
+# Asks the hosted radar to run a sweep (and send the digests that follow it), 5 times a day.
+# Replaces Emergent's .emergent/crons.yml. Set these once the app is hosted (task F1.5a):
+#   Settings -> Secrets and variables -> Actions
+#     Variables: RADAR_URL            the backend's public address, e.g. https://radar.example.com
+#     Secrets:   WEBHOOK_CRON_SECRET  the same value as in the server's backend/.env
+# Until both are set, each run skips with a notice instead of failing.
+name: Scheduled sweep
+
+on:
+  schedule:
+    # UTC. GitHub may start scheduled runs some minutes late.
+    - cron: "30 0,5,10,15,20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the radar to run a sweep
+        env:
+          RADAR_URL: ${{ vars.RADAR_URL }}
+          CRON_SECRET: ${{ secrets.WEBHOOK_CRON_SECRET }}
+          # Re-running this same workflow run reuses the id, so the server ignores the repeat.
+          RUN_ID: gh-${{ github.run_id }}
+        run: |
+          if [ -z "$RADAR_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::RADAR_URL or WEBHOOK_CRON_SECRET is not set yet, so no sweep was requested."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-all-errors --max-time 30 \
+            -X POST "${RADAR_URL%/}/api/cron/sweep" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "{\"run_id\":\"$RUN_ID\"}"
+          echo
