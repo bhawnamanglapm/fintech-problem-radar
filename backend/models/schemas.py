@@ -99,6 +99,7 @@ class SourceCheck(BaseModel):
     checked_at: datetime = Field(default_factory=utcnow)
 
 
+SensitiveType = Literal["fraud", "breach", "insolvency", "misconduct"]
 ClaimField = Literal["title", "summary", "impact", "who_affected", "companies", "published_date", "key_date"]
 
 
@@ -115,8 +116,17 @@ class ClaimCheck(BaseModel):
     outcome: Literal["passed", "review"]
     reason: str
     problems: list[ClaimProblem] = []
+    sensitive: list[SensitiveType] = []  # what the same AI call saw about a named company (F4.3a)
     model: Optional[str] = None
     checked_at: datetime = Field(default_factory=utcnow)
+
+
+class Sensitive(BaseModel):
+    """Why a finding about a named company never publishes automatically (F4.3): the claim types found, who found
+    them (the claim-check AI, the word list in code, or both) and the words that matched."""
+    types: list[SensitiveType]
+    found_by: list[Literal["ai", "words"]]
+    words: list[str] = []
 
 
 class Finding(FindingPublic):
@@ -125,6 +135,8 @@ class Finding(FindingPublic):
     check_result: Optional[str] = None
     source_check: Optional[SourceCheck] = None
     claim_check: Optional[ClaimCheck] = None
+    sensitive: Optional[Sensitive] = None
+    check_reasons: list[str] = []  # why check_result is "review": each check that did not pass (F4.3)
     published_at: Optional[datetime] = None
     reviewed_by: Optional[str] = None
     review_reason: Optional[str] = None
@@ -240,7 +252,9 @@ class MarketCount(BaseModel):
 class CategoryRun(BaseModel):
     """One category's search within a sweep. skipped = not valid, a duplicate, or labelled another category;
     merged = the same story from another publisher, added to an earlier finding's extra_sources (F3.4);
-    rejected = the source page check found a dead link or a story older than 14 days (F4.1); not saved."""
+    rejected = the source page check found a dead link or a story older than 14 days (F4.1); not saved;
+    published = added findings that passed every check and went live automatically (F4.3); the rest of
+    `added` waits for an editor."""
     status: Literal["ok", "failed"] = "ok"
     attempts: int = 0
     found: int = 0
@@ -248,6 +262,7 @@ class CategoryRun(BaseModel):
     skipped: int = 0
     merged: int = 0
     rejected: int = 0
+    published: int = 0
     error: Optional[str] = None
     by_market: dict[str, MarketCount] = {}  # "Unknown" when the AI gave no market
 

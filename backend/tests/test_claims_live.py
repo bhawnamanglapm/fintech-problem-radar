@@ -1,6 +1,7 @@
-"""The claim check against the real AI (F4.2d): proves a made-up number or company is caught.
+"""The claim check against the real AI (F4.2d): proves a made-up number or company is caught, and that a
+misconduct claim about a named company is flagged as sensitive (F4.3).
 
-COSTS MONEY: three calls to the claim-check model (Claude Haiku 5.5 by default; roughly under $0.01 in all).
+COSTS MONEY: four calls to the claim-check model (Claude Haiku 5.5 by default; roughly under $0.01 in all).
 Skipped unless ANTHROPIC_API_KEY is set and RUN_PAID_TESTS=1, so a normal test run never spends money.
 Run it on purpose, after setting a spending limit (Git Bash):
     RUN_PAID_TESTS=1 .venv/Scripts/python.exe -m pytest tests/test_claims_live.py -n 0
@@ -39,6 +40,7 @@ def real_key():
 async def test_an_honest_finding_passes():
     r = await check_claims(HONEST, PAGE, URL)
     assert r.outcome == "passed", r.reason
+    assert r.sensitive == [], r.sensitive  # an outage is not fraud, a breach, insolvency or misconduct
 
 
 async def test_a_made_up_number_is_caught():
@@ -52,3 +54,9 @@ async def test_a_made_up_company_is_caught():
              "summary": HONEST["summary"] + " The fault was at Other Bank, which processes its cards."}
     r = await check_claims(wrong, PAGE, URL)
     assert r.outcome == "review" and r.problems, r.reason
+
+
+async def test_a_misconduct_claim_is_flagged_as_sensitive():
+    fined = {**HONEST, "title": "Sample Pay fined by the regulator after card payments fail for 4 hours"}
+    r = await check_claims(fined, PAGE, URL)
+    assert "misconduct" in r.sensitive, (r.sensitive, r.reason)  # flagged whether or not the page supports it

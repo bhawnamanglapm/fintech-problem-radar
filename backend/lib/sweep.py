@@ -11,7 +11,7 @@ from typing import get_args
 from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
-from lib.checks import ClaimResult, SourceResult, check_claims, check_source
+from lib.checks import ClaimResult, SourceResult, check_claims, check_source, publish_decision
 from lib.db import db
 from lib.dedupe import MAX_EXTRA_SOURCES, STORY_WINDOW, clean_url, same_story, site_of
 from lib.sources import is_official, pending_source_named, source_for, sources_for_prompt
@@ -268,7 +268,25 @@ async def _check_claims(f: Finding, check: SourceResult) -> ClaimCheck:
         except Exception as exc:  # noqa: BLE001
             logger.exception("Claim check failed for %s", f.source_url)
             result = ClaimResult("review", f"the claim check failed to run ({type(exc).__name__})")
-    return ClaimCheck(outcome=result.outcome, reason=result.reason, problems=result.problems, model=result.model)
+    return ClaimCheck(outcome=result.outcome, reason=result.reason, problems=result.problems, model=result.model,
+                      sensitive=result.sensitive)
+
+
+def _decide(f: Finding) -> None:
+    """Publish automatically only what passes every check (F4.3); everything else stays pending for an editor.
+    If the decision itself breaks, the finding stays pending: never published by mistake."""
+    try:
+        decision = publish_decision(f)
+    except Exception:  # noqa: BLE001
+        logger.exception("Publish decision failed for %s", f.source_url)
+        f.status, f.published_at, f.check_result = "pending", None, "review"
+        f.check_reasons = ["the publish decision failed; review by hand"]
+        return
+    f.sensitive, f.check_reasons = decision.sensitive, decision.reasons
+    if decision.outcome == "passed":
+        f.status, f.published_at, f.check_result = "published", utcnow(), "passed"
+    else:
+        f.status, f.published_at, f.check_result = "pending", None, "review"
 
 
 async def _save_items(items: list[dict], category: str, run_id: str, result: CategoryRun, seen: _Seen) -> None:
@@ -330,6 +348,7 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
         f.source_check = SourceCheck(outcome=check.outcome, reason=check.reason, http_status=check.http_status,
                                      page_date=check.page_date)
         f.claim_check = await _check_claims(f, check)
+        _decide(f)
         story = f.model_dump()
         seen.title_keys.add(key)
         seen.url_keys.add(url_key)
@@ -337,6 +356,8 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
         seen.pool.append({**story, "extra_sources": []})
         result.added += 1
         counts.added += 1
+        if f.status == "published":
+            result.published += 1
 
 
 def _source_problem(f: Finding) -> str | None:

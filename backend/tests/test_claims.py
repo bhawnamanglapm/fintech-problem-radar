@@ -109,7 +109,7 @@ def pretend_client(monkeypatch, reply=None, error=None):
 
 
 async def test_a_supported_finding_passes(monkeypatch):
-    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[])))
+    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[], sensitive=[])))
     r = await check_claims(FINDING, PAGE, "https://news.example/a")
     assert (r.outcome, r.model) == ("passed", "claude-haiku-5-5")
     kw = calls[0]
@@ -118,7 +118,7 @@ async def test_a_supported_finding_passes(monkeypatch):
 
 
 async def test_the_model_can_be_changed(monkeypatch):
-    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[])))
+    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[], sensitive=[])))
     monkeypatch.setenv("CHECK_MODEL", "claude-sonnet-5-6")
     assert (await check_claims(FINDING, PAGE, "https://news.example/a")).model == "claude-sonnet-5-6"
     assert calls[0]["model"] == "claude-sonnet-5-6"
@@ -126,21 +126,21 @@ async def test_the_model_can_be_changed(monkeypatch):
 
 async def test_an_unsupported_claim_goes_to_review_with_the_reason(monkeypatch):
     problem = ClaimProblem(field="summary", claim="failed for 40 hours", why="the page says about 4 hours")
-    pretend_client(monkeypatch, Reply(ClaimReport(verdict="unsupported", problems=[problem])))
+    pretend_client(monkeypatch, Reply(ClaimReport(verdict="unsupported", problems=[problem], sensitive=[])))
     r = await check_claims(FINDING, PAGE, "https://news.example/a")
     assert r.outcome == "review" and r.problems == [problem]
     assert "40 hours" in r.reason and "about 4 hours" in r.reason
 
 
 async def test_a_page_without_the_story_goes_to_review(monkeypatch):
-    pretend_client(monkeypatch, Reply(ClaimReport(verdict="unclear", problems=[])))
+    pretend_client(monkeypatch, Reply(ClaimReport(verdict="unclear", problems=[], sensitive=[])))
     r = await check_claims(FINDING, "Accept cookies to continue", "https://news.example/a")
     assert r.outcome == "review" and "could not be compared" in r.reason
 
 
 async def test_supported_with_problems_listed_is_not_trusted(monkeypatch):
     problem = ClaimProblem(field="companies", claim="Other Bank", why="not named on the page")
-    pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[problem])))
+    pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[problem], sensitive=[])))
     assert (await check_claims(FINDING, PAGE, "https://news.example/a")).outcome == "review"
 
 
@@ -164,14 +164,14 @@ async def test_an_error_goes_to_review(monkeypatch, error):
 
 
 async def test_no_api_key_means_no_call_and_review(monkeypatch):
-    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[])))
+    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[], sensitive=[])))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     r = await check_claims(FINDING, PAGE, "https://news.example/a")
     assert r.outcome == "review" and "ANTHROPIC_API_KEY" in r.reason and calls == []
 
 
 async def test_empty_page_text_means_no_call_and_review(monkeypatch):
-    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[])))
+    calls = pretend_client(monkeypatch, Reply(ClaimReport(verdict="supported", problems=[], sensitive=[])))
     r = await check_claims(FINDING, "   ", "https://news.example/a")
     assert r.outcome == "review" and calls == []
 
@@ -234,7 +234,8 @@ async def test_the_sweep_saves_the_claim_check(sweep_run):
     assert pdf["outcome"] == "review" and pdf["reason"].startswith("not run: no page text")
     assert sorted(u.rsplit("/", 1)[-1] for u, _ in asked) == sorted([f"{tag}-ok", f"{tag}-bad"])  # no call for the PDF
     assert ("https://one.example/" + f"{tag}-ok", "Sample Lend page text") in asked
-    assert all(d["status"] == "pending" for d in saved.values())
+    assert {k: d["status"] for k, d in saved.items()} == {  # F4.3: only the fully checked one goes live
+        f"{tag}-ok": "published", f"{tag}-bad": "pending", f"{tag}-pdf": "pending"}
 
 
 @SESSION_LOOP

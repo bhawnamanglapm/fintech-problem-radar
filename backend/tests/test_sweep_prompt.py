@@ -158,7 +158,7 @@ async def test_sweep_saves_good_items_with_the_new_fields(monkeypatch):
         assert {f["category"] for f in saved} == set(CATEGORIES)
         for f in saved:
             assert f["market"] and f["region"] == f["market"] and f["confidence"] and f["buyer"]
-            assert f["status"] == "pending" and f["is_demo"] is False
+            assert f["status"] == "published" and f["check_result"] == "passed" and f["is_demo"] is False  # F4.3
     finally:
         DB.findings.delete_many({"sweep_id": run_id})
         DB.sweeps.delete_many({"id": run_id})

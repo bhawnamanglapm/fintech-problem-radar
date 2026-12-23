@@ -8,6 +8,10 @@ F4.1, the source page: open the finding's link safely, confirm when the page was
 F4.2, the claims: a second AI call (Claude Haiku by default) compares the finding with its page's text and
 lists any claim the page does not support; such a finding goes to review. The page text is never stored.
 
+F4.3, publishing: a finding goes live automatically only when every check passed, it makes no fraud, breach,
+insolvency or misconduct claim about a named company (found by the same AI call or by a word list), and its
+market, confidence and buyer are filled. Everything else waits for an editor, with the reasons.
+
 Sites that don't want automated visitors are left alone: a listed body whose terms forbid bots (FCA, see
 lib/sources.py) is never opened, and every site's robots.txt is obeyed. Those items go to review instead.
 """
@@ -31,8 +35,8 @@ import httpx
 from anthropic import AsyncAnthropic
 from pydantic import BaseModel
 
-from lib.sources import no_automated_access
-from models.schemas import ClaimProblem
+from lib.sources import OFFICIAL_SOURCES, no_automated_access
+from models.schemas import ClaimProblem, Sensitive, SensitiveType
 
 MAX_AGE_DAYS = 14        # older than this is rejected (F4.1c)
 FUTURE_SLACK_DAYS = 2    # a page dated further ahead than this goes to review (time zones allow a little)
@@ -496,13 +500,21 @@ Answer with:
 - verdict: "supported" when every claim is supported; "unsupported" when at least one is not; "unclear" when the page
   text does not contain the story at all (for example only a menu, a cookie notice or a sign-in wall).
 - problems: one entry per unsupported claim, with the field, the claim as written, and why the page does not support
-  it. Empty when the verdict is "supported"."""
+  it. Empty when the verdict is "supported".
+- sensitive: each of these types that the finding states or suggests about a named company or person. List them even
+  when the page supports them; this is about the topic, not accuracy. Empty when none apply.
+  - "fraud": fraud, scams, theft or embezzlement.
+  - "breach": a data breach, hack, leak or cyberattack.
+  - "insolvency": insolvency, bankruptcy, administration, liquidation, collapse, or failing to pay its debts.
+  - "misconduct": regulator fines, penalties, enforcement action or sanctions, bans, mis-selling, money-laundering
+    failures, or lawsuits alleging wrongdoing."""
 
 
 class ClaimReport(BaseModel):
     """What the claim check AI must answer (structured output)."""
     verdict: Literal["supported", "unsupported", "unclear"]
     problems: list[ClaimProblem]
+    sensitive: list[SensitiveType]
 
 
 class ClaimCheckFailed(Exception):
@@ -515,6 +527,7 @@ class ClaimResult:
     reason: str
     problems: list[ClaimProblem] = field(default_factory=list)
     model: Optional[str] = None
+    sensitive: list[str] = field(default_factory=list)
 
 
 def check_model() -> str:
@@ -561,12 +574,85 @@ async def check_claims(finding: dict, text: str, url: str) -> ClaimResult:
         return ClaimResult("review", f"the claim check failed to run: {exc}", model=model)
     except Exception as exc:  # noqa: BLE001 - API errors, bad answers: an unchecked finding waits for an editor
         return ClaimResult("review", f"the claim check failed to run ({type(exc).__name__})", model=model)
+    sensitive = list(dict.fromkeys(report.sensitive))
     if report.verdict == "supported" and not report.problems:
-        return ClaimResult("passed", "every checked claim is on the page", [], model)
+        return ClaimResult("passed", "every checked claim is on the page", [], model, sensitive)
     if report.verdict == "unclear":
         reason = "the page text does not contain the story, so the claims could not be compared"
     else:
         reason = "unsupported: " + (_describe(report.problems) or "the AI found a claim the page does not support")
     if report.verdict == "unclear" and report.problems:
         reason += "; " + _describe(report.problems)
-    return ClaimResult("review", reason[:REASON_MAX], list(report.problems), model)
+    return ClaimResult("review", reason[:REASON_MAX], list(report.problems), model, sensitive)
+
+
+# ---------- sensitive claims and the publish decision (F4.3) ----------
+
+SENSITIVE_ORDER = ("fraud", "breach", "insolvency", "misconduct")
+# Whole-word patterns, broad on purpose: a false alarm only means an editor looks before it is published.
+SENSITIVE_WORDS: dict[str, tuple[str, ...]] = {
+    "fraud": (r"fraud\w*", r"scam\w*", r"ponzi", r"embezzl\w*", r"misappropriat\w*", r"stolen"),
+    "breach": (r"breach\w*", r"hack\w*", r"leak\w*", r"ransomware", r"cyber-?attack\w*", r"data exposure"),
+    "insolvency": (r"insolven\w*", r"bankrupt\w*", r"(?:into|enters?|entered|placed in) administration",
+                   r"administrators? appointed", r"liquidat\w*", r"collaps\w*", r"wound up", r"winding[- ]up",
+                   r"bank run"),
+    "misconduct": (r"fined", r"fines", r"a fine of", r"penalt\w*", r"enforcement action\w*", r"sanction\w*",
+                   r"mis-?s(?:old|ell|elling)", r"money[- ]laundering", r"lawsuits?", r"sued", r"misconduct",
+                   r"cease[- ]and[- ]desist", r"consent order", r"censur\w*", r"banned"),
+}
+_SENSITIVE_RE = {t: re.compile(r"\b(?:" + "|".join(ws) + r")\b", re.I) for t, ws in SENSITIVE_WORDS.items()}
+REGULATOR_NAMES = {n.casefold() for src in OFFICIAL_SOURCES for n in (src.name, *src.names)}
+REQUIRED_TO_PUBLISH = ("market", "confidence", "buyer")
+
+
+def names_a_company(companies) -> bool:
+    """True when `companies` names anyone other than a listed regulator."""
+    return any(isinstance(c, str) and c.strip() and c.strip().casefold() not in REGULATOR_NAMES
+               for c in companies or [])
+
+
+def sensitive_words(finding: dict) -> dict[str, list[str]]:
+    """The sensitive types whose words appear in the title, summary or impact, with the words that matched.
+    Only for a finding that names a company: a regulator's general rule about fines is about no one."""
+    if not names_a_company(finding.get("companies")):
+        return {}
+    text = " ".join(str(finding.get(k) or "") for k in ("title", "summary", "impact"))
+    found = {}
+    for kind, pattern in _SENSITIVE_RE.items():
+        words = sorted({m.group(0).lower() for m in pattern.finditer(text)})
+        if words:
+            found[kind] = words
+    return found
+
+
+@dataclass
+class Decision:
+    outcome: Literal["passed", "review"]
+    reasons: list[str]
+    sensitive: Optional[Sensitive] = None
+
+
+def publish_decision(finding) -> Decision:
+    """Whether a checked finding may go live automatically (F4.3b). Passed only when the source check and the
+    claim check both passed (a check that did not run counts as not passed, F4.3c), nothing sensitive was found
+    about a named company, and market, confidence and buyer are filled. Otherwise review, with every reason."""
+    reasons: list[str] = []
+    source, claims = finding.source_check, finding.claim_check
+    if source is None or source.outcome != "passed":
+        reasons.append(f"source check: {source.reason if source else 'not run'}")
+    if claims is None or claims.outcome != "passed":
+        reasons.append(f"claim check: {claims.reason if claims else 'not run'}")
+    by_ai = set(claims.sensitive) if claims else set()
+    by_words = sensitive_words(finding.model_dump())
+    sensitive = None
+    if by_ai or by_words:
+        types = [t for t in SENSITIVE_ORDER if t in by_ai or t in by_words]
+        matched = sorted({w for ws in by_words.values() for w in ws})
+        found_by = (["ai"] if by_ai else []) + (["words"] if by_words else [])
+        sensitive = Sensitive(types=types, found_by=found_by, words=matched)
+        how = ", ".join((["AI"] if by_ai else []) + ([f"words: {', '.join(matched)}"] if matched else []))
+        reasons.append(f"sensitive: {', '.join(types)} ({how})")
+    missing = [name for name in REQUIRED_TO_PUBLISH if not str(getattr(finding, name) or "").strip()]
+    if missing:
+        reasons.append(f"missing: {', '.join(missing)}")
+    return Decision("review" if reasons else "passed", reasons, sensitive)
