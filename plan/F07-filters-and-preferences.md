@@ -12,7 +12,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Code:** Change. Main files: FilterBar.tsx, findings.py, constants.ts
 
 - [ ] **[F7.1a](F07-filters-and-preferences/F7.1-add-the-market-filter/F7.1a-accept-one-or-more-markets-and-categories-in-the.md)** Accept one or more markets and categories in the findings API (Backend)
-- [ ] **[F7.1b](F07-filters-and-preferences/F7.1-add-the-market-filter/F7.1b-add-a-market-selector-to-the-filter-bar.md)** Add a market selector to the filter bar (Frontend)
+- [ ] **[F7.1b](F07-filters-and-preferences/F7.1-add-the-market-filter/F7.1b-add-a-market-selector-to-the-filter-bar-and.md)** Add a market selector to the filter bar, and remove region and its filter (Frontend)
 - [ ] **[F7.1c](F07-filters-and-preferences/F7.1-add-the-market-filter/F7.1c-keep-filters-in-the-page-address-and-add-a-clear.md)** Keep filters in the page address and add a clear-all button (Frontend)
 
 ## [F7.2 Save market preferences](F07-filters-and-preferences/F7.2-save-market-preferences/README.md)

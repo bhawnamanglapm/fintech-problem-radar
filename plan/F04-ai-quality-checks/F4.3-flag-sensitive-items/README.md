@@ -13,5 +13,5 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | ID | Subtask | Area | Status |
 | --- | --- | --- | --- |
 | [F4.3a](F4.3a-detect-the-four-sensitive-claim-types.md) | Detect the four sensitive claim types | AI | To do |
-| [F4.3b](F4.3b-set-flagged-items-to-pending-publish-only-items.md) | Set flagged items to pending; publish only items that pass every check | Backend | To do |
+| [F4.3b](F4.3b-set-flagged-items-to-pending-publish-only-items.md) | Set flagged items to pending; publish only items that pass every check, including that required fields such as market, confidence and buyer are filled | Backend | To do |
 | [F4.3c](F4.3c-if-a-check-fails-to-run-keep-the-item-pending.md) | If a check fails to run, keep the item pending | Backend | To do |

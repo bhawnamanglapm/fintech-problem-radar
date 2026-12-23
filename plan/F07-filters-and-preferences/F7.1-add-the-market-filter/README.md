@@ -13,5 +13,5 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | ID | Subtask | Area | Status |
 | --- | --- | --- | --- |
 | [F7.1a](F7.1a-accept-one-or-more-markets-and-categories-in-the.md) | Accept one or more markets and categories in the findings API | Backend | To do |
-| [F7.1b](F7.1b-add-a-market-selector-to-the-filter-bar.md) | Add a market selector to the filter bar | Frontend | To do |
+| [F7.1b](F7.1b-add-a-market-selector-to-the-filter-bar-and.md) | Add a market selector to the filter bar, and remove region and its filter | Frontend | To do |
 | [F7.1c](F7.1c-keep-filters-in-the-page-address-and-add-a-clear.md) | Keep filters in the page address and add a clear-all button | Frontend | To do |

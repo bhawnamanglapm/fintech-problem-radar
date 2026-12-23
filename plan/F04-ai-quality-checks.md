@@ -33,7 +33,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Code:** New. Main files: backend/lib/checks.py
 
 - [ ] **[F4.3a](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3a-detect-the-four-sensitive-claim-types.md)** Detect the four sensitive claim types (AI)
-- [ ] **[F4.3b](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3b-set-flagged-items-to-pending-publish-only-items.md)** Set flagged items to pending; publish only items that pass every check (Backend)
+- [ ] **[F4.3b](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3b-set-flagged-items-to-pending-publish-only-items.md)** Set flagged items to pending; publish only items that pass every check, including that required fields such as market, confidence and buyer are filled (Backend)
 - [ ] **[F4.3c](F04-ai-quality-checks/F4.3-flag-sensitive-items/F4.3c-if-a-check-fails-to-run-keep-the-item-pending.md)** If a check fails to run, keep the item pending (Backend)
 
 ## [F4.4 Build a quality test set](F04-ai-quality-checks/F4.4-build-a-quality-test-set/README.md)

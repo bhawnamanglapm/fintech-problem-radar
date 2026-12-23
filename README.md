@@ -136,6 +136,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - One web service runs the app: FastAPI serves the built site next to `/api`, and CORS no longer allows every site.
 - `requirements.txt` lists only the 12 packages the app imports (it had 32); the test tools are in `requirements-dev.txt`.
 - Categories are fintech: customer pain, regulation, outages and app failures, and industry. The AI prompt already defines them; daily trends count them in a category-to-count map.
+- A finding can store market, confidence, a key date, a likely buyer, existing solutions and review status. The sweep fills them from task F3.1; public pages never receive the editor's fields.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

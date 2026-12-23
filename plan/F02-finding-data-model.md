@@ -19,13 +19,13 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** A finding with all fields on the Finding fields tab saves, reloads and shows in the API
 - **Depends on:** F2.1
-- **Code:** Change. Main files: schemas.py, types.ts, db.py
+- **Code:** Change. Main files: schemas.py, findings.py, sweep.py, db.py, tests/test_finding_fields.py, types.ts
 
-- [ ] **[F2.2a](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2a-add-market-confidence-key-date-key-date-label.md)** Add market, confidence, key_date, key_date_label, buyer and existing_solutions (Backend)
-- [ ] **[F2.2b](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2b-add-status-published-at-reviewed-by-and-review.md)** Add status, published_at, reviewed_by and review_reason (Backend)
-- [ ] **[F2.2c](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2c-validate-the-date-format-allowed-markets-and.md)** Validate the date format, allowed markets and allowed confidence values (Backend)
-- [ ] **[F2.2d](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2d-add-indexes-for-status-market-and-published-at.md)** Add indexes for status, market and published_at (Backend)
-- [ ] **[F2.2e](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2e-mirror-the-new-fields-in-types-ts.md)** Mirror the new fields in types.ts (Frontend)
+- [x] **[F2.2a](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2a-add-market-confidence-key-date-key-date-label.md)** Add market, confidence, key_date, key_date_label, buyer and existing_solutions (Backend)
+- [x] **[F2.2b](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2b-add-status-published-at-reviewed-by-and-review.md)** Add status, published_at, reviewed_by and review_reason (Backend)
+- [x] **[F2.2c](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2c-validate-the-date-format-allowed-markets-and.md)** Validate the date format, allowed markets and allowed confidence values (Backend)
+- [x] **[F2.2d](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2d-add-indexes-for-status-market-and-published-at.md)** Add indexes for status, market and published_at (Backend)
+- [x] **[F2.2e](F02-finding-data-model/F2.2-add-the-new-finding-fields/F2.2e-mirror-the-new-fields-in-types-ts.md)** Mirror the new fields in types.ts (Frontend)
 
 ## [F2.3 Create fintech sample data](F02-finding-data-model/F2.3-create-fintech-sample-data/README.md)
 
