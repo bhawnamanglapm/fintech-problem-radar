@@ -13,4 +13,4 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 | ID | Subtask | Area | Status |
 | --- | --- | --- | --- |
 | [F2.3a](F2.3a-write-12-sample-findings-across-all-categories.md) | Write 12 sample findings across all categories and launch markets | Content | To do |
-| [F2.3b](F2.3b-replace-the-travel-samples-and-keep-is-demo-set.md) | Replace the travel samples and keep is_demo set to true | Backend | To do |
+| [F2.3b](F2.3b-replace-the-travel-samples-and-keep-is-demo-set.md) | Replace the travel samples and keep is_demo set to true (their categories were renamed in F2.1) | Backend | To do |

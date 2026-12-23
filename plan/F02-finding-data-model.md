@@ -9,11 +9,11 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Only customer_pain, regulation, outage and industry are accepted and shown
 - **Depends on:** F1.4
-- **Code:** Change. Main files: schemas.py, digest.py, findings.py, types.ts, constants.ts, TrendsCharts.tsx
+- **Code:** Change. Main files: schemas.py, digest.py, findings.py, sweep.py, seed.py, tests/test_categories.py, types.ts, constants.ts, TrendsCharts.tsx
 
-- [ ] **[F2.1a](F02-finding-data-model/F2.1-switch-to-the-fintech-categories/F2.1a-replace-the-travel-categories-in-the-fixed.md)** Replace the travel categories in the fixed Category type with the four fintech ones (Backend)
-- [ ] **[F2.1b](F02-finding-data-model/F2.1-switch-to-the-fintech-categories/F2.1b-change-the-daily-trends-response-from-fixed.md)** Change the daily trends response from fixed category fields to a category-to-count map (Backend)
-- [ ] **[F2.1c](F02-finding-data-model/F2.1-switch-to-the-fintech-categories/F2.1c-update-types-badges-and-trend-charts-for-the.md)** Update types, badges and trend charts for the fintech categories (Frontend)
+- [x] **[F2.1a](F02-finding-data-model/F2.1-switch-to-the-fintech-categories/F2.1a-replace-the-travel-categories-in-the-fixed.md)** Replace the travel categories in the fixed Category type with the four fintech ones (Backend)
+- [x] **[F2.1b](F02-finding-data-model/F2.1-switch-to-the-fintech-categories/F2.1b-change-the-daily-trends-response-from-fixed.md)** Change the daily trends response from fixed category fields to a category-to-count map (Backend)
+- [x] **[F2.1c](F02-finding-data-model/F2.1-switch-to-the-fintech-categories/F2.1c-update-types-badges-and-trend-charts-for-the.md)** Update types, badges and trend charts for the fintech categories (Frontend)
 
 ## [F2.2 Add the new finding fields](F02-finding-data-model/F2.2-add-the-new-finding-fields/README.md)
 
@@ -34,4 +34,4 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Code:** Change. Main files: backend/seed.py
 
 - [ ] **[F2.3a](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3a-write-12-sample-findings-across-all-categories.md)** Write 12 sample findings across all categories and launch markets (Content)
-- [ ] **[F2.3b](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3b-replace-the-travel-samples-and-keep-is-demo-set.md)** Replace the travel samples and keep is_demo set to true (Backend)
+- [ ] **[F2.3b](F02-finding-data-model/F2.3-create-fintech-sample-data/F2.3b-replace-the-travel-samples-and-keep-is-demo-set.md)** Replace the travel samples and keep is_demo set to true (their categories were renamed in F2.1) (Backend)

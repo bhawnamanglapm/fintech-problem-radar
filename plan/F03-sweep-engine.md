@@ -11,7 +11,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Depends on:** F2.2
 - **Code:** Change. Main files: backend/lib/sweep.py
 
-- [ ] **[F3.1a](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1a-define-each-category-with-examples-of-what-counts.md)** Define each category with examples of what counts and what does not (AI)
+- [ ] **[F3.1a](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1a-add-examples-of-what-counts-and-what-does-not-to.md)** Add examples of what counts and what does not to each category (the category definitions were written in F2.1) (AI)
 - [ ] **[F3.1b](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1b-ask-for-the-new-fields-and-tell-the-model-to.md)** Ask for the new fields and tell the model to leave unknown values empty, never guess (AI)
 - [ ] **[F3.1c](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1c-block-investment-advice-crypto-price-news-and.md)** Block investment advice, crypto price news and company promotion (AI)
 - [ ] **[F3.1d](F03-sweep-engine/F3.1-write-the-fintech-search-prompt/F3.1d-remove-the-current-instruction-that-favours-india.md)** Remove the current instruction that favours India and South Asia (AI)
