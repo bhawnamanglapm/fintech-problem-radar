@@ -13,6 +13,20 @@ from models.schemas import (CATEGORIES, CountItem, DailyPoint, Facets, Finding, 
 router = APIRouter()
 
 
+def daily_counts(docs: list[dict], days: list[str]) -> list[DailyPoint]:
+    """One point per day in `days`: the total and a count for every category (0 when none). Findings from
+    other days are skipped; one with a category no longer in CATEGORIES counts only towards the total."""
+    daily = {d: DailyPoint(date=d, by_category={c: 0 for c in CATEGORIES}) for d in days}
+    for doc in docs:
+        point = daily.get(doc["found_at"].strftime("%Y-%m-%d"))
+        if point is None:
+            continue
+        point.total += 1
+        if doc.get("category") in point.by_category:
+            point.by_category[doc["category"]] += 1
+    return list(daily.values())
+
+
 def build_query(is_demo: bool, q: str, category: str, severity_min: int, region: str, brand: str) -> dict:
     query: dict = {"is_demo": is_demo}
     if q.strip():
@@ -126,19 +140,12 @@ async def trends(member: dict = Depends(current_member)):
     days = [(utcnow() - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(29, -1, -1)]
     if days[-1] != today:
         days.append(today)
-    daily = {d: DailyPoint(date=d) for d in days}
-    for d in docs:
-        key = d["found_at"].strftime("%Y-%m-%d")
-        if key in daily:
-            p = daily[key]
-            setattr(p, d["category"], getattr(p, d["category"]) + 1)
-            p.total += 1
     sweeps = Counter()
     async for s in db.sweeps.find({"status": "completed"}, {"_id": 0, "started_at": 1}):
         sweeps[s["started_at"].strftime("%Y-%m-%d")] += 1
     brands = Counter(c.strip() for d in docs for c in d.get("companies", []) if c and c.strip())
     regions = Counter(d.get("region") or "Unknown" for d in docs)
-    out.daily = list(daily.values())
+    out.daily = daily_counts(docs, days)
     out.sweeps_daily = [SweepPoint(date=d, count=sweeps.get(d, 0)) for d in days]
     out.top_brands = [CountItem(name=b, count=n) for b, n in brands.most_common(10)]
     out.regions = [CountItem(name=r, count=n) for r, n in regions.most_common(8)]

@@ -6,8 +6,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
-Category = Literal["traveler_pain", "gov_policy", "website_app", "industry"]
-CATEGORIES: list[str] = ["traveler_pain", "gov_policy", "website_app", "industry"]
+Category = Literal["customer_pain", "regulation", "outage", "industry"]
+CATEGORIES: list[str] = ["customer_pain", "regulation", "outage", "industry"]
 
 
 def utcnow() -> datetime:
@@ -108,11 +108,8 @@ class CountItem(BaseModel):
 
 class DailyPoint(BaseModel):
     date: str
-    traveler_pain: int = 0
-    gov_policy: int = 0
-    website_app: int = 0
-    industry: int = 0
     total: int = 0
+    by_category: dict[str, int] = Field(default_factory=dict)  # every key in CATEGORIES, 0 when none
 
 
 class SweepPoint(BaseModel):

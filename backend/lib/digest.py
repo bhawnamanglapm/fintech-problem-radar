@@ -13,8 +13,8 @@ from models.schemas import CATEGORIES, utcnow
 
 logger = logging.getLogger(__name__)
 
-CATEGORY_LABELS = {"traveler_pain": "Traveler pain", "gov_policy": "Gov & policy",
-                   "website_app": "Website & app", "industry": "Industry"}
+CATEGORY_LABELS = {"customer_pain": "Customer pain", "regulation": "Regulation",
+                   "outage": "Outages & app failures", "industry": "Industry"}
 # Sweep slot index (0-4, one per scheduled sweep) -> which digest frequencies receive it.
 SLOT_MAP = {1: [0], 2: [0, 2], 3: [0, 2, 4], 4: [0, 1, 2, 4], 5: [0, 1, 2, 3, 4]}
 SWEEP_HOURS_UTC = [0, 5, 10, 15, 20]

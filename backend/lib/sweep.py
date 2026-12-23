@@ -1,4 +1,4 @@
-"""The sweep engine: Claude + live web search finds recent travel problems, we dedupe and store them."""
+"""The sweep engine: Claude + live web search finds recent fintech problems, we dedupe and store them."""
 
 import asyncio
 import json
@@ -14,23 +14,23 @@ from models.schemas import Finding, SweepRun, utcnow
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = """You are Travel Problem Radar, an analyst that scans the live web for real, recent problems in the travel industry.
+SYSTEM_PROMPT = """You are Fintech Problem Radar, an analyst that scans the live web for real, recent problems in financial services: payments, banking, lending, cards, insurance and fintech apps.
 You use web search to find concrete, sourced, recent (last 7 days preferred) items in four categories:
-- traveler_pain: booking, airlines, hotels, refunds, loyalty and service failures travelers complain about
-- gov_policy: visa rules, entry requirements, travel bans, tourist taxes, regulator actions
-- website_app: outages, bugs, broken flows, data leaks or security issues on travel websites/apps
-- industry: strikes, bankruptcies, capacity cuts, overtourism, pricing shocks
+- customer_pain: failed payments, refund and chargeback fights, KYC lockouts, surprise fees, fraud and scam losses, poor support that customers complain about
+- regulation: new rules, guidelines, licences, enforcement actions and fines from financial regulators
+- outage: payment, banking and UPI downtime, app bugs, broken flows, data breaches and security incidents
+- industry: shutdowns, layoffs, funding crunches, partner bank exits, pricing and business-model shocks
 Every item MUST come from a real page you found in search; never invent sources or URLs.
 Respond with ONLY a JSON array (no prose, no markdown fences)."""
 
 ITEM_SCHEMA = """Each array element is an object with exactly these keys:
 {"title": "short specific headline (max 110 chars)",
- "category": "traveler_pain|gov_policy|website_app|industry",
+ "category": "customer_pain|regulation|outage|industry",
  "severity": 1-5 integer (5 = widespread/critical harm, 1 = minor/local),
  "region": one of "India","South Asia","Southeast Asia","Middle East","Europe","North America","Latin America","Africa","East Asia","Oceania","Global",
- "companies": ["affected brands/agencies, e.g. IndiGo, IRCTC, Booking.com, DGCA"],
+ "companies": ["affected companies/regulators, e.g. PhonePe, Paytm, HDFC Bank, Revolut, Chime, RBI"],
  "summary": "2-3 sentence factual story of the problem",
- "impact": "2-3 sentences on how hard it hits and the business/traveler consequence",
+ "impact": "2-3 sentences on how hard it hits and the business/customer consequence",
  "who_affected": "one sentence naming who is hit",
  "product_idea": "one-line product idea that could solve it",
  "product_idea_detail": "3-4 sentences: the product, who pays, first feature to build",
@@ -88,7 +88,7 @@ async def execute_sweep(run_id: str) -> None:
             .sort("found_at", -1).limit(80).to_list(80)
         avoid = "\n".join(f"- {r['title']}" for r in recent[:50]) or "(none yet)"
         today = utcnow().strftime("%Y-%m-%d")
-        prompt = (f"Today is {today}. Search the web now and find 8 to 12 distinct, real, recent travel-industry problems, "
+        prompt = (f"Today is {today}. Search the web now and find 8 to 12 distinct, real, recent fintech problems, "
                   f"covering all four categories, with a strong share from India and South Asia plus global items.\n"
                   f"Skip anything already on this list (same story):\n{avoid}\n\n{ITEM_SCHEMA}")
         text = await asyncio.wait_for(_ask_model(prompt, f"sweep-{run_id}"), timeout=600)
