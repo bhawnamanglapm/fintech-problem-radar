@@ -36,6 +36,26 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("unsub_token", ASCENDING)], name="unsub_token"),
         IndexModel([("subscription.id", ASCENDING)], name="subscription_id"),
         IndexModel([("env", ASCENDING), ("created_at", DESCENDING)], name="env_created"),
+        IndexModel([("email", ASCENDING)], name="email", unique=True,
+                   partialFilterExpression={"email": {"$type": "string", "$gt": ""}}),
+    ],
+    # Sign-in (lib/auth.py). expires_at + expireAfterSeconds=0: MongoDB deletes each row once it has expired.
+    "sessions": [
+        IndexModel([("token_hash", ASCENDING)], name="token_hash", unique=True),
+        IndexModel([("user_id", ASCENDING)], name="user_id"),
+        IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),
+    ],
+    "login_tokens": [
+        IndexModel([("token_hash", ASCENDING)], name="token_hash", unique=True),
+        IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),
+    ],
+    "oauth_states": [
+        IndexModel([("state", ASCENDING)], name="state", unique=True),
+        IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),
+    ],
+    "auth_hits": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),
     ],
     "saved_views": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),

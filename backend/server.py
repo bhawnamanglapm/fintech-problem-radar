@@ -14,8 +14,7 @@ load_dotenv(ROOT_DIR / '.env')
 # MongoDB connection
 from lib.db import client, ensure_indexes
 from lib.sweep import fail_stale_sweeps
-from clerk_auth import clerk_router
-from routers import account, admin, billing, findings
+from routers import account, admin, auth, billing, findings
 
 
 @asynccontextmanager
@@ -38,7 +37,7 @@ async def root():
     return {"message": "Travel Problem Radar API"}
 
 
-for module in (findings, account, admin, billing):
+for module in (auth, findings, account, admin, billing):
     api_router.include_router(module.router)
 
 app.add_middleware(
@@ -55,6 +54,5 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-app.include_router(clerk_router)  # /api/clerk/config and /api/__clerk/*
 # Include the router in the main app
 app.include_router(api_router)

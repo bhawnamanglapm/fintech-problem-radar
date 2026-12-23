@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 Category = Literal["traveler_pain", "gov_policy", "website_app", "industry"]
 CATEGORIES: list[str] = ["traveler_pain", "gov_policy", "website_app", "industry"]
@@ -182,3 +182,28 @@ class StatusOut(BaseModel):
 
 class UnsubscribeIn(BaseModel):
     token: str = Field(min_length=8)
+
+
+# ---------- sign-in (F1.6) ----------
+
+class LinkIn(BaseModel):
+    email: EmailStr
+
+
+class VerifyIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+class PasswordSignInIn(BaseModel):
+    email: EmailStr
+    password: str = Field(max_length=200)
+
+
+class PasswordSetIn(BaseModel):
+    password: str = Field(max_length=200)
+
+
+class AuthSession(BaseModel):
+    signed_in: bool
+    email: Optional[str] = None
+    google_enabled: bool = False
