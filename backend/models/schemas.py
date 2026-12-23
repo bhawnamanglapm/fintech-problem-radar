@@ -206,12 +206,14 @@ class MarketCount(BaseModel):
 
 
 class CategoryRun(BaseModel):
-    """One category's search within a sweep. skipped = not valid, a duplicate, or labelled another category."""
+    """One category's search within a sweep. skipped = not valid, a duplicate, or labelled another category;
+    merged = the same story from another publisher, added to an earlier finding's extra_sources (F3.4)."""
     status: Literal["ok", "failed"] = "ok"
     attempts: int = 0
     found: int = 0
     added: int = 0
     skipped: int = 0
+    merged: int = 0
     error: Optional[str] = None
     by_market: dict[str, MarketCount] = {}  # "Unknown" when the AI gave no market
 

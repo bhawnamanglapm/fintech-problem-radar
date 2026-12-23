@@ -21,6 +21,10 @@ DB = MongoClient(ENV["MONGO_URL"])[ENV["DB_NAME"]]
 DOCS = (Path(__file__).parent.parent.parent / "docs" / "official-sources.md").read_text(encoding="utf-8")
 # The database client stays tied to the first event loop it ran on, so async sweep tests share one loop.
 SESSION_LOOP = pytest.mark.asyncio(loop_scope="session")
+# Distinct wording per item, so the same-story check (F3.4) doesn't merge unrelated test items.
+PHRASES = ["alpha bravo charlie delta", "echo foxtrot golf hotel", "india juliet kilo lima", "mike november oscar papa",
+           "quebec romeo sierra tango", "uniform victor whiskey xray", "yankee zulu amber birch", "cedar dune elm fern",
+           "grove heath iris jade", "kelp lotus maple nectar", "olive pine quartz reed", "sage thyme umber vine"]
 
 
 # ---------- the list ----------
@@ -110,8 +114,8 @@ def test_prompt_list_names_every_body_and_marks_rbi_and_mas():
 
 def _item(tag: str, category: str, n: int, url: str, **over) -> dict:
     base = {
-        "title": f"{tag} {category} {n}", "category": category, "severity": 3, "market": "UK",
-        "confidence": "official", "companies": ["Example Co"], "summary": "s", "impact": "i", "who_affected": "w",
+        "title": f"{tag} {category} {PHRASES[n]}", "category": category, "severity": 3, "market": "UK",
+        "confidence": "official", "companies": [f"Example Co {n}"], "summary": "s", "impact": "i", "who_affected": "w",
         "buyer": "b", "product_idea": "p", "product_idea_detail": "d", "existing_solutions": [],
         "source_url": url, "source_name": "Example", "published_date": "2026-12-20",
         "key_date": None, "key_date_label": None,
@@ -148,9 +152,9 @@ async def test_sweep_applies_the_link_rules(monkeypatch):
         await sweep.execute_sweep(run_id)
         run = DB.sweeps.find_one({"id": run_id})
         saved = {f["title"]: f for f in DB.findings.find({"sweep_id": run_id}, {"_id": 0})}
-        assert set(saved) == {f"{tag} regulation 1", f"{tag} regulation 4", f"{tag} outage 1"}
-        assert saved[f"{tag} regulation 1"]["confidence"] == "official"
-        assert saved[f"{tag} regulation 4"]["confidence"] == "reported"  # news link, RBI named
+        assert set(saved) == {f"{tag} regulation {PHRASES[1]}", f"{tag} regulation {PHRASES[4]}", f"{tag} outage {PHRASES[1]}"}
+        assert saved[f"{tag} regulation {PHRASES[1]}"]["confidence"] == "official"
+        assert saved[f"{tag} regulation {PHRASES[4]}"]["confidence"] == "reported"  # news link, RBI named
         reg, out = run["categories"]["regulation"], run["categories"]["outage"]
         assert (reg["found"], reg["added"], reg["skipped"]) == (4, 2, 2)
         assert (out["found"], out["added"], out["skipped"]) == (2, 1, 1)

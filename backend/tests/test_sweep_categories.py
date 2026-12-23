@@ -20,12 +20,16 @@ DB = MongoClient(ENV["MONGO_URL"])[ENV["DB_NAME"]]
 # sweep shares one session loop (with pytest-asyncio's default, each test gets a new loop and the second fails).
 SESSION_LOOP = pytest.mark.asyncio(loop_scope="session")
 MARKETS = ["India", "US", "UK", "EU", "Singapore"]
+# Distinct wording per item, so the same-story check (F3.4) doesn't merge unrelated test items.
+PHRASES = ["alpha bravo charlie delta", "echo foxtrot golf hotel", "india juliet kilo lima", "mike november oscar papa",
+           "quebec romeo sierra tango", "uniform victor whiskey xray", "yankee zulu amber birch", "cedar dune elm fern",
+           "grove heath iris jade", "kelp lotus maple nectar", "olive pine quartz reed", "sage thyme umber vine"]
 
 
 def _item(tag: str, category: str, n: int, market: str | None = "India", **over) -> dict:
     base = {
-        "title": f"{tag} {category} story {n}", "category": category, "severity": 3, "market": market,
-        "confidence": "reported", "companies": ["Example Co"], "summary": "s", "impact": "i", "who_affected": "w",
+        "title": f"{tag} {category} {PHRASES[n % len(PHRASES)]}", "category": category, "severity": 3,
+        "market": market, "confidence": "reported", "companies": [f"Example Co {n}"], "summary": "s", "impact": "i", "who_affected": "w",
         "buyer": "b", "product_idea": "p", "product_idea_detail": "d", "existing_solutions": [],
         # regulation links must be on an official site (F3.3)
         "source_url": f"https://{'www.fca.org.uk' if category == 'regulation' else 'example.com'}/{tag}/{category}/{n}",
@@ -90,7 +94,7 @@ async def test_one_call_per_category_and_counts_per_market(run):
     cats = doc["categories"]
     assert set(cats) == set(CATEGORIES)
     for c in ("customer_pain", "regulation", "industry"):
-        assert cats[c] | {"by_market": None} == {"status": "ok", "attempts": 1, "found": 5, "added": 5, "skipped": 0,
+        assert cats[c] | {"by_market": None} == {"status": "ok", "attempts": 1, "found": 5, "added": 5, "skipped": 0, "merged": 0,
                                                 "error": None, "by_market": None}
         assert cats[c]["by_market"] == {m: {"found": 1, "added": 1} for m in MARKETS}
     out = cats["outage"]
@@ -129,7 +133,7 @@ async def test_a_category_that_fails_once_is_retried(run):
     doc = _sweep(run_id)
     assert [c for c, _ in calls].count("regulation") == 2
     assert doc["categories"]["regulation"] | {"by_market": None} == {
-        "status": "ok", "attempts": 2, "found": 1, "added": 1, "skipped": 0, "error": None, "by_market": None}
+        "status": "ok", "attempts": 2, "found": 1, "added": 1, "skipped": 0, "merged": 0, "error": None, "by_market": None}
     assert doc["status"] == "completed" and doc["added"] == 4
 
 

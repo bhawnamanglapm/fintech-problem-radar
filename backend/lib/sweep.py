@@ -5,12 +5,14 @@ import json
 import logging
 import os
 import re
+from dataclasses import dataclass, field
 from typing import get_args
 
 from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
 from lib.db import db
+from lib.dedupe import MAX_EXTRA_SOURCES, STORY_WINDOW, clean_url, same_story, site_of
 from lib.sources import is_official, pending_source_named, source_for, sources_for_prompt
 from models.schemas import (CATEGORIES, CategoryRun, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
                             MarketCount, SweepRun, is_iso_date, utcnow)
@@ -221,9 +223,32 @@ async def _search_category(category: str, today: str, avoid: str, run_id: str) -
     raise last
 
 
-async def _save_items(items: list[dict], category: str, run_id: str, result: CategoryRun,
-                      seen_keys: set, seen_urls: set) -> None:
-    """Check, de-duplicate and store one category's items, counting per market."""
+@dataclass
+class _Seen:
+    """What a sweep compares new items with: title keys and link keys seen so far, and the recent findings
+    (last STORY_WINDOW) for the same-story check. Findings saved during the sweep are added as it goes."""
+    title_keys: set[str] = field(default_factory=set)
+    url_keys: set[str] = field(default_factory=set)
+    pool: list[dict] = field(default_factory=list)
+
+
+async def _load_seen() -> _Seen:
+    since = utcnow() - STORY_WINDOW
+    pool = await db.findings.find(
+        {"is_demo": False, "found_at": {"$gte": since}},
+        {"_id": 0, "id": 1, "title": 1, "summary": 1, "category": 1, "companies": 1, "source_url": 1,
+         "extra_sources": 1, "found_at": 1}).sort("found_at", -1).limit(300).to_list(300)
+    for p in pool:
+        p["extra_sources"] = list(p.get("extra_sources") or [])
+    return _Seen(title_keys={_key(p["title"]) for p in pool},
+                 url_keys={clean_url(p.get("source_url")) for p in pool}
+                 | {clean_url(e.get("url")) for p in pool for e in p["extra_sources"]},
+                 pool=pool)
+
+
+async def _save_items(items: list[dict], category: str, run_id: str, result: CategoryRun, seen: _Seen) -> None:
+    """Check, de-duplicate and store one category's items, counting per market. The same story from another
+    publisher is added to the first finding's extra_sources instead of being saved twice (F3.4)."""
     for raw in items:
         market = raw.get("market") if raw.get("market") in MARKETS else "Unknown"
         counts = result.by_market.setdefault(market, MarketCount())
@@ -234,20 +259,38 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
         except (ValidationError, TypeError):
             result.skipped += 1
             continue
-        key = _key(f.title)
         reason = _source_problem(f)
         if reason:
             logger.info("Sweep %s: skipped %s item %r: %s", run_id, f.category, f.title[:80], reason)
             result.skipped += 1
             continue
-        if (f.category != category or not f.source_url.startswith("http")
-                or key in seen_keys or f.source_url in seen_urls
-                or await db.findings.find_one({"is_demo": False, "$or": [{"dedupe_key": key}, {"source_url": f.source_url}]})):
+        key, url_key = _key(f.title), clean_url(f.source_url)
+        if f.category != category or not url_key:
             result.skipped += 1
             continue
-        seen_keys.add(key)
-        seen_urls.add(f.source_url)
-        await db.findings.insert_one({**f.model_dump(), "dedupe_key": key})
+        if (key in seen.title_keys or url_key in seen.url_keys
+                or await db.findings.find_one({"is_demo": False, "$or": [
+                    {"dedupe_key": key}, {"url_key": url_key}, {"source_url": f.source_url}]})):
+            result.skipped += 1  # the same title or page as a finding already stored
+            continue
+        story = f.model_dump()
+        match = next((p for p in seen.pool if same_story(story, p)), None)
+        if match:
+            if (site_of(f.source_url) == site_of(match.get("source_url"))
+                    or len(match["extra_sources"]) >= MAX_EXTRA_SOURCES):
+                result.skipped += 1  # same story from the same website, or enough sources already
+                continue
+            link = {"name": f.source_name or site_of(f.source_url), "url": f.source_url}
+            await db.findings.update_one({"id": match["id"]}, {"$push": {"extra_sources": link}})
+            match["extra_sources"].append(link)
+            seen.url_keys.add(url_key)
+            result.merged += 1
+            logger.info("Sweep %s: %r added as another source on finding %s", run_id, f.title[:80], match["id"])
+            continue
+        seen.title_keys.add(key)
+        seen.url_keys.add(url_key)
+        await db.findings.insert_one({**story, "dedupe_key": key, "url_key": url_key})
+        seen.pool.append({**story, "extra_sources": []})
         result.added += 1
         counts.added += 1
 
@@ -272,12 +315,9 @@ async def execute_sweep(run_id: str) -> None:
     """Runs one sweep to completion: one search per category, in turn. A failed category does not stop the
     others, and its earlier findings stay on the board. Always leaves the sweep doc completed or failed."""
     try:
-        recent = await db.findings.find({"is_demo": False}, {"_id": 0, "title": 1, "source_url": 1}) \
-            .sort("found_at", -1).limit(80).to_list(80)
-        avoid = "\n".join(f"- {r['title']}" for r in recent[:50]) or "(none yet)"
+        seen = await _load_seen()
+        avoid = "\n".join(f"- {p['title']}" for p in seen.pool[:50]) or "(none yet)"
         today = utcnow().strftime("%Y-%m-%d")
-        seen_keys = {_key(r["title"]) for r in recent}
-        seen_urls = {r.get("source_url") for r in recent}
         results: dict[str, CategoryRun] = {}
         for category in CATEGORIES:
             result = results[category] = CategoryRun()
@@ -287,7 +327,7 @@ async def execute_sweep(run_id: str) -> None:
                 result.status, result.attempts = "failed", 2
                 result.error = (str(exc) or type(exc).__name__)[:200]
                 continue
-            await _save_items(items, category, run_id, result, seen_keys, seen_urls)
+            await _save_items(items, category, run_id, result, seen)
         failed = [c for c, r in results.items() if r.status == "failed"]
         found, added = sum(r.found for r in results.values()), sum(r.added for r in results.values())
         await db.sweeps.update_one({"id": run_id}, {"$set": {

@@ -25,6 +25,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("is_demo", ASCENDING), ("category", ASCENDING), ("found_at", DESCENDING)], name="demo_cat"),
         IndexModel([("dedupe_key", ASCENDING)], name="dedupe_key"),
         IndexModel([("source_url", ASCENDING)], name="source_url"),
+        IndexModel([("url_key", ASCENDING)], name="url_key"),  # cleaned link, for duplicates (F3.4)
         IndexModel([("status", ASCENDING), ("published_at", DESCENDING)], name="status_published"),
         IndexModel([("market", ASCENDING), ("found_at", DESCENDING)], name="market_found"),
     ],
