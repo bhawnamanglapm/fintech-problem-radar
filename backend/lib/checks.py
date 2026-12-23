@@ -17,6 +17,7 @@ lib/sources.py) is never opened, and every site's robots.txt is obeyed. Those it
 """
 
 import asyncio
+import hashlib
 import ipaddress
 import json
 import os
@@ -534,6 +535,13 @@ def check_model() -> str:
     return os.environ.get("CHECK_MODEL", "").strip() or "claude-haiku-5-5"
 
 
+def prompt_version() -> str:
+    """A short fingerprint of the claim-check prompt and answer shape. The quality scores (F4.4) record it, so a
+    test can tell when the prompt changed since the last score."""
+    schema = json.dumps(ClaimReport.model_json_schema(), sort_keys=True)
+    return hashlib.sha256(f"{CLAIM_SYSTEM}\n{schema}".encode("utf-8")).hexdigest()[:12]
+
+
 def claim_prompt(finding: dict, text: str, url: str) -> str:
     """The finding's checked fields and the page text, each in its own tags. The page cannot close its tag early."""
     shown = {k: finding.get(k) for k in CLAIM_FIELDS}
@@ -544,11 +552,14 @@ def claim_prompt(finding: dict, text: str, url: str) -> str:
             "Check every claim in the finding against the page text.")
 
 
-async def _ask_claims(prompt: str, model: str) -> ClaimReport:
-    """One structured-output call. Raises ClaimCheckFailed when the answer can't be used."""
+async def _ask_claims(prompt: str, model: str, usage: list | None = None) -> ClaimReport:
+    """One structured-output call. Raises ClaimCheckFailed when the answer can't be used. When `usage` is a list,
+    the call's token usage is added to it (the quality scorer reports cost from it)."""
     async with AsyncAnthropic(api_key=os.environ["ANTHROPIC_API_KEY"]) as client:
         reply = await client.messages.parse(model=model, max_tokens=CLAIM_MAX_TOKENS, system=CLAIM_SYSTEM,
                                             messages=[{"role": "user", "content": prompt}], output_format=ClaimReport)
+    if usage is not None:
+        usage.append(reply.usage)
     if reply.stop_reason != "end_turn":
         raise ClaimCheckFailed(f"the model stopped early ({reply.stop_reason})")
     if reply.parsed_output is None:
@@ -560,16 +571,19 @@ def _describe(problems: list[ClaimProblem]) -> str:
     return "; ".join(f"{p.field}: {p.claim!r} ({p.why})" for p in problems)
 
 
-async def check_claims(finding: dict, text: str, url: str) -> ClaimResult:
+async def check_claims(finding: dict, text: str, url: str, *, model: str | None = None,
+                       usage: list | None = None) -> ClaimResult:
     """Compare a finding with its page text (F4.2). passed only when the AI finds every claim supported; anything
-    else, including a check that cannot run, is review with the reason."""
-    model = check_model()
+    else, including a check that cannot run, is review with the reason. `model` and `usage` are for the quality
+    scorer (F4.4): another model to test, and a list that collects token usage."""
+    model = model or check_model()
     if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
         return ClaimResult("review", "the claim check did not run: ANTHROPIC_API_KEY is not set", model=model)
     if not text.strip():
         return ClaimResult("review", "the claim check did not run: the page has no readable text", model=model)
     try:
-        report = await _ask_claims(claim_prompt(finding, text, url), model)
+        prompt = claim_prompt(finding, text, url)
+        report = await (_ask_claims(prompt, model) if usage is None else _ask_claims(prompt, model, usage))
     except ClaimCheckFailed as exc:
         return ClaimResult("review", f"the claim check failed to run: {exc}", model=model)
     except Exception as exc:  # noqa: BLE001 - API errors, bad answers: an unchecked finding waits for an editor

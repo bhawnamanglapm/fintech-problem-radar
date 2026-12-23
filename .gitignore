@@ -89,3 +89,6 @@ android-sdk/
 .env.*
 !.env.example
 memory/test_credentials.md
+
+# Quality test set: page text belongs to its publishers and the repo is public (F4.4)
+backend/quality/pages/
