@@ -114,7 +114,6 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
 
               <div className="lg:col-span-5">
                 <div className="sticky top-24 overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 to-panel" data-testid="finding-idea">
-                  <img src="https://images.unsplash.com/photo-1543797414-a0c3ad076f7c?crop=entropy&cs=srgb&fm=jpg&q=80&w=900" alt="" className="h-28 w-full object-cover opacity-50" />
                   <div className="p-6">
                     <MonoLabel className="flex items-center gap-2"><Lightbulb className="size-3.5" /> Product opportunity</MonoLabel>
                     <p className="mt-3 font-heading text-xl font-semibold leading-snug text-white" data-testid="finding-idea-title">{f.product_idea}</p>

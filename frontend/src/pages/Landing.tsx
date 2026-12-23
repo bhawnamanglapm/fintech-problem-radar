@@ -11,8 +11,6 @@ import { useStats } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import type { FindingTeaser } from "@/lib/types";
 
-const HERO_IMG = "https://images.unsplash.com/photo-1517400508447-f8dd518b86db?crop=entropy&cs=srgb&fm=jpg&q=80&w=1800";
-
 const FAQ = [
   ["What does it cost?", "The account and the daily email are free. Pro is ₹1 a month or ₹1 a year. It renews automatically until you cancel, and you can cancel any time on your account page."],
   ["How do I sign in?", "With a link we email you, with Google, or with a password you add later. Your email address is your account."],
@@ -39,7 +37,6 @@ export default function Landing() {
     <PageShell>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-800/70">
-        <img src={HERO_IMG} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(11,15,23,0.85) 0%, rgba(11,15,23,0.98) 100%)" }} />
         <div className="absolute inset-0 bg-grid" />
         <div className="relative mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-16 lg:grid-cols-12 lg:px-8 lg:pt-24">
