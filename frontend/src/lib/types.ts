@@ -1,5 +1,5 @@
 // Hand-written mirrors of backend/models/schemas.py — keep in sync.
-export type Category = "traveler_pain" | "gov_policy" | "website_app" | "industry";
+export type Category = "customer_pain" | "regulation" | "outage" | "industry";
 
 export interface Finding {
   id: string;
@@ -90,11 +90,9 @@ export interface CountItem {
 
 export interface DailyPoint {
   date: string;
-  traveler_pain: number;
-  gov_policy: number;
-  website_app: number;
-  industry: number;
   total: number;
+  /** Every category, 0 when none that day. */
+  by_category: Record<string, number>;
 }
 
 export interface SweepPoint {

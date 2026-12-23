@@ -46,9 +46,11 @@ export function SeverityDonut({ t }: { t: Trends }) {
 }
 
 export function DailyArea({ t }: { t: Trends }) {
+  // One flat row per day ({date, total, customer_pain: n, ...}) so each category is its own area.
+  const data = t.daily.map((p) => ({ date: p.date, total: p.total, ...p.by_category }));
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={t.daily}>
+      <AreaChart data={data}>
         <CartesianGrid stroke="#1E293B" vertical={false} />
         <XAxis dataKey="date" {...axis} tickFormatter={(d: string) => d.slice(5)} minTickGap={24} />
         <YAxis {...axis} allowDecimals={false} width={28} />

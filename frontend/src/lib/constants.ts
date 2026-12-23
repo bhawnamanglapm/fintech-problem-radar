@@ -1,14 +1,14 @@
-import { Plane, Landmark, MonitorSmartphone, Factory } from "lucide-react";
+import { UserX, Landmark, ServerCrash, Building2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Category, ViewFilters } from "./types";
 
-export const CATEGORIES: Category[] = ["traveler_pain", "gov_policy", "website_app", "industry"];
+export const CATEGORIES: Category[] = ["customer_pain", "regulation", "outage", "industry"];
 
 export const CATEGORY_META: Record<Category, { label: string; blurb: string; icon: LucideIcon; cls: string; color: string }> = {
-  traveler_pain: { label: "Traveler pain", blurb: "Booking, airlines, hotels, refunds, loyalty and service failures", icon: Plane, cls: "bg-[#1E3A8A] text-[#BFDBFE]", color: "#60A5FA" },
-  gov_policy: { label: "Gov & policy", blurb: "Visa rules, entry requirements, travel bans and tourist taxes", icon: Landmark, cls: "bg-[#4C1D95] text-[#E9D5FF]", color: "#C084FC" },
-  website_app: { label: "Website & app", blurb: "Outages, bugs, broken flows and security issues on travel platforms", icon: MonitorSmartphone, cls: "bg-[#134E4A] text-[#99F6E4]", color: "#2DD4BF" },
-  industry: { label: "Industry", blurb: "Strikes, bankruptcies, capacity cuts, overtourism and pricing shocks", icon: Factory, cls: "bg-[#312E81] text-[#C7D2FE]", color: "#818CF8" },
+  customer_pain: { label: "Customer pain", blurb: "Failed payments, refund and chargeback fights, KYC lockouts, surprise fees, fraud and poor support", icon: UserX, cls: "bg-[#1E3A8A] text-[#BFDBFE]", color: "#60A5FA" },
+  regulation: { label: "Regulation", blurb: "New rules, guidelines, licences, enforcement actions and fines from regulators", icon: Landmark, cls: "bg-[#4C1D95] text-[#E9D5FF]", color: "#C084FC" },
+  outage: { label: "Outages & app failures", blurb: "Payment, banking and UPI downtime, app bugs, broken flows and data breaches", icon: ServerCrash, cls: "bg-[#134E4A] text-[#99F6E4]", color: "#2DD4BF" },
+  industry: { label: "Industry", blurb: "Shutdowns, layoffs, funding crunches, partner bank exits and pricing shocks", icon: Building2, cls: "bg-[#312E81] text-[#C7D2FE]", color: "#818CF8" },
 };
 
 export const SEVERITY_META: Record<number, { label: string; cls: string; color: string }> = {
