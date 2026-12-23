@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 import os
@@ -40,13 +41,17 @@ async def root():
 for module in (auth, findings, account, admin, billing):
     api_router.include_router(module.router)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# The deployed site and the API share one address, so browsers need no CORS. CORS_ORIGINS lists any other
+# site allowed to call the API with cookies; empty means none (never "*", which would let any site try).
+cors_origins = [o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_credentials=True,
+        allow_origins=cors_origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 logging.basicConfig(
     level=logging.INFO,
@@ -56,3 +61,21 @@ logger = logging.getLogger(__name__)
 
 # Include the router in the main app
 app.include_router(api_router)
+
+# The built React site (frontend/dist), served from the same address as /api when it exists. In local
+# development Vite serves the site on :3000 instead and this does nothing until `yarn build` has run.
+SITE_DIR = (ROOT_DIR.parent / "frontend" / "dist").resolve()
+
+if (SITE_DIR / "index.html").is_file():
+    @app.get("/{path:path}", include_in_schema=False)
+    async def site(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        if path:
+            file = (SITE_DIR / path).resolve()
+            if file.is_relative_to(SITE_DIR) and file.is_file():
+                # Files under assets/ have a content hash in their name, so they can be cached for good.
+                cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "public, max-age=3600"
+                return FileResponse(file, headers={"Cache-Control": cache})
+        # Any other path is a page of the app (/live, /auth/verify, ...): the app's router picks it up.
+        return FileResponse(SITE_DIR / "index.html", headers={"Cache-Control": "no-cache"})
