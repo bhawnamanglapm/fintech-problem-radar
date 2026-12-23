@@ -11,7 +11,8 @@ from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
 from lib.db import db
-from models.schemas import Confidence, Finding, FindingPublic, KeyDateLabel, Market, SweepRun, is_iso_date, utcnow
+from models.schemas import (CATEGORIES, CategoryRun, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
+                            MarketCount, SweepRun, is_iso_date, utcnow)
 
 logger = logging.getLogger(__name__)
 
@@ -105,25 +106,57 @@ def _clean_item(raw: dict) -> dict:
     return item
 
 
-def _parse_items(text: str) -> list[dict]:
+def _parse_items(text: str) -> list[dict] | None:
+    """The JSON array in the model's answer; None when there is no readable array (an empty [] is fine)."""
     start, end = text.find("["), text.rfind("]")
     if start == -1 or end <= start:
-        return []
+        return None
     try:
         data = json.loads(text[start:end + 1])
     except json.JSONDecodeError:
-        return []
+        return None
+    if not isinstance(data, list):
+        return None
     return [d for d in data if isinstance(d, dict)]
+
+
+# ---------- settings (F3.2d): environment values with defaults and limits ----------
+
+SETTINGS = {  # name: (default, lowest, highest)
+    "SWEEP_SEARCHES_PER_CATEGORY": (5, 1, 10),
+    "SWEEP_ITEMS_PER_CATEGORY": (6, 1, 12),
+    "SWEEP_TIMEOUT_SECONDS": (300, 60, 600),
+}
+
+
+def setting(name: str) -> int:
+    default, low, high = SETTINGS[name]
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        value = None
+    if value is None or not low <= value <= high:
+        logger.warning("%s=%r is not a whole number from %s to %s; using %s", name, raw, low, high, default)
+        return default
+    return value
+
+
+def ai_model() -> str:
+    return os.environ.get("AI_MODEL") or "claude-sonnet-5-6"
 
 
 async def _ask_model(prompt: str, session_id: str) -> str:
     """One model call with live web search; returns the text of the final answer."""
     messages: list[dict] = [{"role": "user", "content": prompt}]
+    searches = setting("SWEEP_SEARCHES_PER_CATEGORY")
     async with AsyncAnthropic(api_key=os.environ["ANTHROPIC_API_KEY"]) as client:
         for _ in range(4):  # a long search turn can pause; send it back so the model can finish
             async with client.messages.stream(
-                model=os.environ.get("AI_MODEL") or "claude-sonnet-5-6", max_tokens=8000, system=SYSTEM_PROMPT,
-                messages=messages, tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}],
+                model=ai_model(), max_tokens=8000, system=SYSTEM_PROMPT, messages=messages,
+                tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": searches}],
             ) as stream:
                 reply = await stream.get_final_message()
             if reply.stop_reason != "pause_turn":
@@ -143,38 +176,92 @@ async def start_sweep(trigger: str) -> SweepRun:
     return run
 
 
+# ---------- one search per category (F3.2a-c) ----------
+
+def _category_prompt(category: str, today: str, avoid: str) -> str:
+    return (f"Today is {today}. Search the web now and find up to {setting('SWEEP_ITEMS_PER_CATEGORY')} distinct, "
+            f"real, recent fintech problems in ONE category only: {category}. Every item's category must be "
+            f'"{category}".\n'
+            f"Aim for at least one item each from India, the US, the UK, the EU and Singapore, plus global stories, "
+            f"but only where real, recent stories exist: never pad a market to fill it. If you find nothing, "
+            f"answer with an empty array [].\n"
+            f"Skip anything already on this list (same story):\n{avoid}\n\n{ITEM_SCHEMA}")
+
+
+async def _search_category(category: str, today: str, avoid: str, run_id: str) -> tuple[list[dict], int]:
+    """Ask for one category, trying once more if the call fails or the answer can't be read.
+    Returns (items, attempts); raises the last error after the second failure."""
+    last: Exception | None = None
+    for attempt in (1, 2):
+        try:
+            text = await asyncio.wait_for(_ask_model(_category_prompt(category, today, avoid),
+                                                     f"sweep-{run_id}-{category}-{attempt}"),
+                                          timeout=setting("SWEEP_TIMEOUT_SECONDS"))
+            items = _parse_items(text)
+            if items is None:
+                raise ValueError("the answer had no readable list of findings")
+            return items, attempt
+        except Exception as exc:  # noqa: BLE001 — any failure gets one retry
+            last = exc
+            logger.warning("Sweep %s, %s, attempt %s failed: %s", run_id, category, attempt, exc)
+    assert last is not None
+    raise last
+
+
+async def _save_items(items: list[dict], category: str, run_id: str, result: CategoryRun,
+                      seen_keys: set, seen_urls: set) -> None:
+    """Check, de-duplicate and store one category's items, counting per market."""
+    for raw in items:
+        market = raw.get("market") if raw.get("market") in MARKETS else "Unknown"
+        counts = result.by_market.setdefault(market, MarketCount())
+        counts.found += 1
+        result.found += 1
+        try:
+            f = Finding(**_clean_item(raw), sweep_id=run_id, is_demo=False)
+        except (ValidationError, TypeError):
+            result.skipped += 1
+            continue
+        key = _key(f.title)
+        if (f.category != category or not f.source_url.startswith("http")
+                or key in seen_keys or f.source_url in seen_urls
+                or await db.findings.find_one({"is_demo": False, "$or": [{"dedupe_key": key}, {"source_url": f.source_url}]})):
+            result.skipped += 1
+            continue
+        seen_keys.add(key)
+        seen_urls.add(f.source_url)
+        await db.findings.insert_one({**f.model_dump(), "dedupe_key": key})
+        result.added += 1
+        counts.added += 1
+
+
 async def execute_sweep(run_id: str) -> None:
-    """Runs one sweep to completion; always leaves the sweep doc completed or failed."""
+    """Runs one sweep to completion: one search per category, in turn. A failed category does not stop the
+    others, and its earlier findings stay on the board. Always leaves the sweep doc completed or failed."""
     try:
         recent = await db.findings.find({"is_demo": False}, {"_id": 0, "title": 1, "source_url": 1}) \
             .sort("found_at", -1).limit(80).to_list(80)
         avoid = "\n".join(f"- {r['title']}" for r in recent[:50]) or "(none yet)"
         today = utcnow().strftime("%Y-%m-%d")
-        prompt = (f"Today is {today}. Search the web now and find 8 to 12 distinct, real, recent fintech problems, "
-                  f"covering all four categories, spread across India, the US, the UK, the EU and Singapore, plus global stories.\n"
-                  f"Skip anything already on this list (same story):\n{avoid}\n\n{ITEM_SCHEMA}")
-        text = await asyncio.wait_for(_ask_model(prompt, f"sweep-{run_id}"), timeout=600)
-        items = _parse_items(text)
         seen_keys = {_key(r["title"]) for r in recent}
         seen_urls = {r.get("source_url") for r in recent}
-        added = 0
-        for raw in items:
+        results: dict[str, CategoryRun] = {}
+        for category in CATEGORIES:
+            result = results[category] = CategoryRun()
             try:
-                f = Finding(**_clean_item(raw), sweep_id=run_id, is_demo=False)
-            except (ValidationError, TypeError):
+                items, result.attempts = await _search_category(category, today, avoid, run_id)
+            except Exception as exc:  # noqa: BLE001
+                result.status, result.attempts = "failed", 2
+                result.error = (str(exc) or type(exc).__name__)[:200]
                 continue
-            if not f.source_url.startswith("http") or _key(f.title) in seen_keys or f.source_url in seen_urls:
-                continue
-            if await db.findings.find_one({"is_demo": False, "$or": [{"dedupe_key": _key(f.title)}, {"source_url": f.source_url}]}):
-                continue
-            seen_keys.add(_key(f.title))
-            seen_urls.add(f.source_url)
-            await db.findings.insert_one({**f.model_dump(), "dedupe_key": _key(f.title)})
-            added += 1
+            await _save_items(items, category, run_id, result, seen_keys, seen_urls)
+        failed = [c for c, r in results.items() if r.status == "failed"]
+        found, added = sum(r.found for r in results.values()), sum(r.added for r in results.values())
         await db.sweeps.update_one({"id": run_id}, {"$set": {
-            "status": "completed", "finished_at": utcnow(), "found": len(items), "added": added,
-            "error": None if items else "The model returned no parseable findings"}})
-        logger.info("Sweep %s done: %s found, %s added", run_id, len(items), added)
+            "status": "failed" if len(failed) == len(CATEGORIES) else "completed", "finished_at": utcnow(),
+            "found": found, "added": added,
+            "categories": {c: r.model_dump() for c, r in results.items()},
+            "error": "; ".join(f"{c} failed: {results[c].error}" for c in failed)[:300] or None}})
+        logger.info("Sweep %s done: %s found, %s added, failed: %s", run_id, found, added, failed or "none")
     except Exception as exc:  # noqa: BLE001 — the sweep doc must never stay 'running'
         logger.exception("Sweep %s failed", run_id)
         await db.sweeps.update_one({"id": run_id}, {"$set": {

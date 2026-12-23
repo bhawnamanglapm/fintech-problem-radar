@@ -200,15 +200,32 @@ class Trends(BaseModel):
     regions: list[CountItem] = []
 
 
+class MarketCount(BaseModel):
+    found: int = 0
+    added: int = 0
+
+
+class CategoryRun(BaseModel):
+    """One category's search within a sweep. skipped = not valid, a duplicate, or labelled another category."""
+    status: Literal["ok", "failed"] = "ok"
+    attempts: int = 0
+    found: int = 0
+    added: int = 0
+    skipped: int = 0
+    error: Optional[str] = None
+    by_market: dict[str, MarketCount] = {}  # "Unknown" when the AI gave no market
+
+
 class SweepRun(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     status: Literal["running", "completed", "failed"] = "running"
     trigger: Literal["manual", "schedule"] = "manual"
     started_at: datetime = Field(default_factory=utcnow)
     finished_at: Optional[datetime] = None
-    found: int = 0
+    found: int = 0  # totals across categories
     added: int = 0
     error: Optional[str] = None
+    categories: dict[str, CategoryRun] = {}  # one entry per category; empty on sweeps before F3.2
 
 
 class AdminUser(BaseModel):

@@ -21,6 +21,13 @@ services:
         value: fintech_radar
       - key: AI_MODEL
         value: claude-sonnet-5-6
+      # Per-category sweep limits (see backend/.env.example); lower them to spend less
+      - key: SWEEP_SEARCHES_PER_CATEGORY
+        value: "5"
+      - key: SWEEP_ITEMS_PER_CATEGORY
+        value: "6"
+      - key: SWEEP_TIMEOUT_SECONDS
+        value: "300"
       # Atlas -> Connect -> Drivers: the mongodb+srv:// string with the database user's password
       - key: MONGO_URL
         sync: false

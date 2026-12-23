@@ -18,6 +18,9 @@ from models.schemas import CATEGORIES, Finding, Market
 
 ENV = {**dotenv_values(Path(__file__).parent.parent / ".env"), **os.environ}
 DB = MongoClient(ENV["MONGO_URL"])[ENV["DB_NAME"]]
+# The app's database client stays tied to the first event loop it ran on, so every async test that runs a
+# sweep shares one session loop (with pytest-asyncio's default, each test gets a new loop and the second fails).
+SESSION_LOOP = pytest.mark.asyncio(loop_scope="session")
 PROMPT = SYSTEM_PROMPT + "\n" + ITEM_SCHEMA
 
 
@@ -125,6 +128,7 @@ def test_ai_cannot_fill_extra_sources():
 
 # ---------- a whole sweep, with a pretend AI ----------
 
+@SESSION_LOOP
 async def test_sweep_saves_good_items_with_the_new_fields(monkeypatch):
     tag = f"prompttest{uuid.uuid4().hex[:8]}"
     good = [_ai_item(title=f"{tag} {c} story", category=c, source_url=f"https://example.com/{tag}/{c}",
@@ -133,9 +137,14 @@ async def test_sweep_saves_good_items_with_the_new_fields(monkeypatch):
                                   ["user_complaint", "official", "reported", "reported"])]
     broken = _ai_item(title=f"{tag} broken", category="travel", source_url=f"https://example.com/{tag}/broken")
 
+    calls = []
+
     async def pretend_ai(prompt: str, session_id: str) -> str:
         assert "South Asia" not in prompt and "Singapore" in prompt
-        return "Here you go:\n" + json.dumps([*good, broken])
+        category = re.search(r"ONE category only: (\w+)", prompt).group(1)
+        calls.append(category)
+        extra = [broken] if category == "outage" else []
+        return "Here you go:\n" + json.dumps([i for i in good if i["category"] == category] + extra)
 
     monkeypatch.setattr(sweep, "_ask_model", pretend_ai)
     run_id = f"sweep-{tag}"
@@ -143,6 +152,7 @@ async def test_sweep_saves_good_items_with_the_new_fields(monkeypatch):
     try:
         await sweep.execute_sweep(run_id)
         run = DB.sweeps.find_one({"id": run_id})
+        assert calls == CATEGORIES  # one search per category (F3.2)
         assert run["status"] == "completed" and run["found"] == 5 and run["added"] == 4
         saved = list(DB.findings.find({"sweep_id": run_id}, {"_id": 0}))
         assert {f["category"] for f in saved} == set(CATEGORIES)
