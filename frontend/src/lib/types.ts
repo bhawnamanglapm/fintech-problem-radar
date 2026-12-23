@@ -131,15 +131,36 @@ export interface Trends {
   regions: CountItem[];
 }
 
+export interface MarketCount {
+  found: number;
+  added: number;
+}
+
+/** One category's search within a sweep; skipped = not valid, a duplicate, or another category. */
+export interface CategoryRun {
+  status: "ok" | "failed";
+  attempts: number;
+  found: number;
+  added: number;
+  skipped: number;
+  error: string | null;
+  /** Keyed by market; "Unknown" when the AI gave none. */
+  by_market: Record<string, MarketCount>;
+}
+
 export interface SweepRun {
   id: string;
   status: "running" | "completed" | "failed";
   trigger: "manual" | "schedule";
   started_at: string;
   finished_at: string | null;
+  /** Totals across categories. */
   found: number;
   added: number;
+  /** Names the failed categories, if any. */
   error: string | null;
+  /** One entry per category; empty on sweeps before F3.2. */
+  categories: Partial<Record<Category, CategoryRun>>;
 }
 
 export interface AdminUser {
