@@ -21,7 +21,7 @@ from lib.db import db
 from models.schemas import utcnow
 
 EventName = Literal["page_viewed", "sign_up_started", "account_confirmed", "preferences_saved", "finding_clicked",
-                    "vote", "unsubscribe"]
+                    "vote", "unsubscribe", "prd_exported"]
 KEEP_DAYS = 395  # events are deleted after about 13 months: enough for a year-on-year comparison
 PATH_OK = re.compile(r"^/[A-Za-z0-9/_-]{0,150}$")
 ID_OK = re.compile(r"^[A-Za-z0-9-]{1,64}$")

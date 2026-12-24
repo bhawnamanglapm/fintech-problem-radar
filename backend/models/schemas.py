@@ -700,3 +700,11 @@ class RepeatedProblem(BaseModel):
 
 
 Trends.model_rebuild()
+
+
+class PrdDraft(BaseModel):
+    """A PRD draft made from one published finding (F14): Markdown built from its saved fields only."""
+    finding_id: str
+    title: str
+    filename: str
+    markdown: str

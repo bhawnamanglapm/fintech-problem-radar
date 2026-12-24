@@ -40,6 +40,7 @@ code in `backend/lib/metrics.py`; change both together.
 | `preferences_saved` | Preferences saved, on the account page or the first-screen email question |
 | `finding_clicked` | A finding card on the board is opened |
 | `vote` | A useful vote is saved, on the finding page or confirmed from an email |
+| `prd_exported` | A PRD draft is copied or downloaded from a finding page (F14) |
 | `unsubscribe` | The unsubscribe page stopped the email. One-click unsubscribes from mail apps don't load the site; they appear in the Unsubscribes measure, which reads the consent history. |
 
 Events are deleted after about 13 months. An account's events are deleted with the account.

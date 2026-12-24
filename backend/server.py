@@ -18,7 +18,7 @@ from lib.db import client, db, ensure_indexes
 from lib.members import pro_gate_on
 from lib.monitoring import health_report
 from lib.sweep import fail_stale_sweeps
-from routers import account, admin, auth, billing, feedback, findings, problems, review
+from routers import account, admin, auth, billing, feedback, findings, prd, problems, review
 from routers.findings import public_query
 from models.schemas import Health
 
@@ -54,7 +54,7 @@ async def health(response: Response):
     return report
 
 
-for module in (auth, findings, problems, account, admin, review, billing, feedback):
+for module in (auth, findings, problems, prd, account, admin, review, billing, feedback):
     api_router.include_router(module.router)
 
 # The deployed site and the API share one address, so browsers need no CORS. CORS_ORIGINS lists any other
