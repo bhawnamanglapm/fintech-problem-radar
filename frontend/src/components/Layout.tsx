@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { RadarDot } from "@/components/Radar";
 import { useAuth } from "@/lib/auth";
-import { useMe } from "@/lib/hooks";
+import { useMe, useReviewCount } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -17,7 +17,8 @@ const LINKS = [
 ];
 
 function NavItems({ isAdmin, onClick }: { isAdmin: boolean; onClick?: () => void }) {
-  const items = isAdmin ? [...LINKS, { to: "/admin", label: "Admin" }] : LINKS;
+  const waiting = useReviewCount(isAdmin).data?.pending ?? 0;
+  const items = isAdmin ? [...LINKS, { to: "/admin", label: "Admin" }, { to: "/admin/review", label: "Review" }] : LINKS;
   return (
     <>
       {items.map((l) => (
@@ -31,6 +32,9 @@ function NavItems({ isAdmin, onClick }: { isAdmin: boolean; onClick?: () => void
           }
         >
           {l.label}
+          {l.to === "/admin/review" && waiting > 0 && (
+            <span className="ml-1.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-slate-950" data-testid="nav-review-count">{waiting}</span>
+          )}
         </NavLink>
       ))}
     </>

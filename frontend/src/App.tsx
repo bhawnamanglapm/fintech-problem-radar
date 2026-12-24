@@ -9,6 +9,7 @@ import Trends from "@/pages/Trends";
 import Pricing from "@/pages/Pricing";
 import Account from "@/pages/Account";
 import Admin from "@/pages/Admin";
+import Review from "@/pages/Review";
 import { NotFound, Unsubscribe } from "@/pages/Misc";
 import { SignInPage, SignUpPage, VerifyPage } from "@/pages/Auth";
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/account" element={<Account />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/review" element={<Review />} />
         <Route path="/unsubscribe" element={<Unsubscribe />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />

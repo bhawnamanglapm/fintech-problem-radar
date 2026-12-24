@@ -1,8 +1,8 @@
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -47,6 +47,7 @@ export default function Admin() {
             <Button variant="outline" className="gap-2" onClick={() => testDigest.mutate()} disabled={testDigest.isPending} data-testid="admin-test-digest-button">
               <Mail className="size-4" /> Email me a test digest
             </Button>
+            <Link to="/admin/review" className={buttonVariants({ variant: "outline" })} data-testid="admin-review-link">Review findings</Link>
             <RunSweepButton />
           </div>
         </div>

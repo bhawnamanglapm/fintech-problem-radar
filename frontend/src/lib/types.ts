@@ -192,3 +192,90 @@ export interface StatusOut {
   ok: boolean;
   status: string;
 }
+
+// ---------- editor review (F5.2, F5.3): admin only ----------
+
+export type Status = "pending" | "published" | "rejected" | "withdrawn";
+export type SensitiveType = "fraud" | "breach" | "insolvency" | "misconduct";
+
+export interface SourceCheck {
+  outcome: "passed" | "review";
+  reason: string;
+  http_status: number | null;
+  page_date: string | null;
+  checked_at: string;
+}
+
+export interface ClaimProblem {
+  field: string;
+  claim: string;
+  why: string;
+}
+
+export interface ClaimCheck {
+  outcome: "passed" | "review";
+  reason: string;
+  problems: ClaimProblem[];
+  sensitive: SensitiveType[];
+  model: string | null;
+  checked_at: string;
+}
+
+export interface Sensitive {
+  types: SensitiveType[];
+  found_by: ("ai" | "words")[];
+  words: string[];
+}
+
+/** A finding as the editor sees it: the public fields plus every editor field. */
+export interface ReviewItem extends Finding {
+  status: Status;
+  check_result: string | null;
+  source_check: SourceCheck | null;
+  claim_check: ClaimCheck | null;
+  sensitive: Sensitive | null;
+  check_reasons: string[];
+  published_at: string | null;
+  reviewed_by: string | null;
+  review_reason: string | null;
+}
+
+export interface ReviewEntry {
+  id: string;
+  finding_id: string;
+  action: "approve" | "reject" | "withdraw" | "edit";
+  by: string;
+  at: string;
+  reason: string;
+  from_status: Status;
+  to_status: Status;
+  /** field -> [before, after], for edits */
+  changes: Record<string, [unknown, unknown]>;
+}
+
+export interface ReviewQueue {
+  items: ReviewItem[];
+  counts: Record<Status, number>;
+}
+
+export interface ReviewDetail {
+  finding: ReviewItem;
+  history: ReviewEntry[];
+}
+
+/** The fields an editor can change; reason is required. */
+export interface FindingEdit {
+  reason: string;
+  title?: string;
+  category?: Category;
+  severity?: number;
+  summary?: string;
+  impact?: string;
+  who_affected?: string;
+  companies?: string[];
+  product_idea?: string;
+  product_idea_detail?: string;
+  market?: Market;
+  confidence?: Confidence;
+  buyer?: string;
+}
