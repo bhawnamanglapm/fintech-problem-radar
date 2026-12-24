@@ -64,3 +64,19 @@ def offline_source_check(monkeypatch):
 
     monkeypatch.setattr(sweep, "check_source", passed)
     monkeypatch.setattr(sweep, "check_claims", claims_ok)
+
+
+@pytest.fixture(autouse=True)
+def caught_alerts(monkeypatch):
+    """Failure alerts (F11.1a) raised inside a test, such as by a sweep whose pretend AI finds nothing, are kept in
+    this list instead of being saved or emailed. tests/test_monitoring.py puts the real raise_alert back."""
+    import lib.monitoring as monitoring
+
+    caught: list[dict] = []
+
+    async def catch(key, kind, subject, lines):
+        caught.append({"key": key, "kind": kind, "subject": subject, "lines": lines})
+        return True
+
+    monkeypatch.setattr(monitoring, "raise_alert", catch)
+    return caught

@@ -17,6 +17,7 @@ from email_guard import _HOSTISH, _assert_safe_email, _host_ok, _same_site
 from emailer import EMAIL_FROM_NAME, send_email
 from lib.dates import today_iso
 from lib.db import db
+from lib import monitoring
 from lib.feedback import vote_link
 from lib.members import IN_ENV
 from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, Prefs, utcnow
@@ -377,6 +378,8 @@ async def send_daily_emails(base: str, day: str | None = None) -> dict:
     if finished and now - finished < REVIEW_TIME:
         return {"day": day, "waiting": "review time after the sweep"}
     sweep_fresh = bool(finished and now - finished < SWEEP_FRESH)
+    if not sweep_fresh:
+        await monitoring.no_sweep_alert(day, finished)  # F11.1a: the sweep schedule may have stopped
     counts = Counter()
     stopped = None
     async for member in db.users.find({**IN_ENV, "prefs.email_on": True, "email_consent.given": True,  # F9.1
@@ -392,5 +395,6 @@ async def send_daily_emails(base: str, day: str | None = None) -> dict:
     if stopped:
         summary["stopped"] = stopped
     await db.digest_runs.insert_one({**summary, "at": now, "sweep_fresh": sweep_fresh})
+    await monitoring.email_run_alert(summary, now)  # F11.1a
     logger.info("Daily email %s", summary)
     return summary

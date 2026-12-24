@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse, HTMLResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -16,9 +16,11 @@ load_dotenv(ROOT_DIR / '.env')
 from lib import share
 from lib.db import client, db, ensure_indexes
 from lib.members import pro_gate_on
+from lib.monitoring import health_report
 from lib.sweep import fail_stale_sweeps
 from routers import account, admin, auth, billing, feedback, findings, review
 from routers.findings import public_query
+from models.schemas import Health
 
 
 @asynccontextmanager
@@ -39,6 +41,17 @@ api_router = APIRouter(prefix="/api")
 @api_router.get("/")
 async def root():
     return {"message": "Fintech Problem Radar API"}
+
+
+@api_router.get("/health", response_model=Health)
+async def health(response: Response):
+    """For an uptime monitor or the host's health check (F11.1b): 503 only when the database does not answer.
+    A late or failed sweep makes the status "degraded" but still answers 200, so the server isn't restarted for it."""
+    report = await health_report()
+    response.headers["Cache-Control"] = "no-store"
+    if report.database == "down":
+        response.status_code = 503
+    return report
 
 
 for module in (auth, findings, account, admin, review, billing, feedback):

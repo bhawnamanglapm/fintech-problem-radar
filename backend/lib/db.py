@@ -72,6 +72,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     "digest_runs": [
         IndexModel([("at", DESCENDING)], name="at"),
     ],
+    # Failure alerts (F11.1a): one per key, so the same problem is never sent twice.
+    "alerts": [
+        IndexModel([("key", ASCENDING)], name="key", unique=True),
+        IndexModel([("at", DESCENDING)], name="at"),
+    ],
     "sweeps": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("status", ASCENDING), ("started_at", DESCENDING)], name="status_started"),

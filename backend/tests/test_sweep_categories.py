@@ -95,7 +95,7 @@ async def test_one_call_per_category_and_counts_per_market(run):
     assert set(cats) == set(CATEGORIES)
     for c in ("customer_pain", "regulation", "industry"):
         assert cats[c] | {"by_market": None} == {"status": "ok", "attempts": 1, "found": 5, "added": 5, "skipped": 0, "merged": 0, "rejected": 0, "published": 5,
-                                                "error": None, "by_market": None}
+                                                "error": None, "by_market": None, "usage": [], "cost_usd": 0}
         assert cats[c]["by_market"] == {m: {"found": 1, "added": 1} for m in MARKETS}
     out = cats["outage"]
     assert (out["found"], out["added"], out["skipped"]) == (9, 6, 3)
@@ -133,7 +133,8 @@ async def test_a_category_that_fails_once_is_retried(run):
     doc = _sweep(run_id)
     assert [c for c, _ in calls].count("regulation") == 2
     assert doc["categories"]["regulation"] | {"by_market": None} == {
-        "status": "ok", "attempts": 2, "found": 1, "added": 1, "skipped": 0, "merged": 0, "rejected": 0, "published": 1, "error": None, "by_market": None}
+        "status": "ok", "attempts": 2, "found": 1, "added": 1, "skipped": 0, "merged": 0, "rejected": 0, "published": 1, "error": None, "by_market": None,
+        "usage": [], "cost_usd": 0}  # the pretend AI reports no usage
     assert doc["status"] == "completed" and doc["added"] == 4
 
 

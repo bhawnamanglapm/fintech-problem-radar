@@ -355,6 +355,21 @@ class MarketCount(BaseModel):
     added: int = 0
 
 
+class AIUsage(BaseModel):
+    """What one kind of AI call used during a sweep (F11.2a): "search" is the sweep's web-search call, "claims" the
+    claim checks. cost_usd comes from the price table in lib/costs.py; estimated is true when a price had to be
+    guessed (a model not in the table, or prompt-cache tokens, which the app does not use)."""
+    purpose: Literal["search", "claims"]
+    model: str
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_tokens: int = 0
+    searches: int = 0
+    cost_usd: float = 0.0
+    estimated: bool = False
+
+
 class CategoryRun(BaseModel):
     """One category's search within a sweep. skipped = not valid, a duplicate, or labelled another category;
     merged = the same story from another publisher, added to an earlier finding's extra_sources (F3.4);
@@ -371,6 +386,8 @@ class CategoryRun(BaseModel):
     published: int = 0
     error: Optional[str] = None
     by_market: dict[str, MarketCount] = {}  # "Unknown" when the AI gave no market
+    usage: list[AIUsage] = []  # F11.2a; empty on sweeps before it
+    cost_usd: float = 0.0
 
 
 class SweepRun(BaseModel):
@@ -383,6 +400,43 @@ class SweepRun(BaseModel):
     added: int = 0
     error: Optional[str] = None
     categories: dict[str, CategoryRun] = {}  # one entry per category; empty on sweeps before F3.2
+    cost_usd: float = 0.0  # all categories (F11.2); 0 on sweeps before it
+    searches: int = 0
+    cost_estimated: bool = False
+
+
+class Spend(BaseModel):
+    """This calendar month's sweep cost against the limit (F11.2b). Months are UTC."""
+    month: str
+    spent_usd: float
+    limit_usd: float
+    sweeps: int
+    estimated: bool  # at least one sweep's cost was partly guessed
+    reached: bool
+
+
+AlertKind = Literal["sweep_failed", "sweep_problem", "email_failed", "no_sweep", "limit_reached"]
+
+
+class Alert(BaseModel):
+    """A problem the editors are told about (F11.1a), by email when it is set up and always on the admin page."""
+    key: str  # one alert per key: the same problem is never sent twice
+    kind: AlertKind
+    subject: str
+    lines: list[str]
+    at: datetime
+    emailed: bool = False
+    email_error: Optional[str] = None
+
+
+class Health(BaseModel):
+    """GET /api/health (F11.1b). The reply is 503 only when the database does not answer; a late sweep is
+    reported in the body, so a host's health check doesn't restart a working server over it."""
+    status: Literal["ok", "degraded", "down"]
+    database: Literal["ok", "down"]
+    last_sweep_at: Optional[datetime] = None
+    last_sweep_status: Optional[str] = None
+    sweep_overdue: bool = False
 
 
 class AdminUser(BaseModel):

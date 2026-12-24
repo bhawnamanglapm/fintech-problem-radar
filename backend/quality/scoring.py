@@ -22,10 +22,10 @@ LABEL_COLUMNS = ("matches_source", "wrong_fields", "sensitive", "notes")
 COLUMNS = FINDING_COLUMNS + LINK_COLUMNS + LABEL_COLUMNS
 SENSITIVE_TYPES = ("fraud", "breach", "insolvency", "misconduct")
 
-# US dollars per million tokens (input, output), from the Claude API reference, cached 2026-12-10.
+# US dollars per million tokens (input, output): the app's one price table, in lib/costs.py (F11.2).
 # Haiku 5.5's price is for prompts up to 100K tokens; a claim-check prompt is far smaller (page text <= 20,000
-# characters). A model not listed here is still scored, but its cost is shown as unknown.
-PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2.00, 10.00)}
+# characters). A model not listed there is still scored, but its cost is shown as unknown.
+from lib.costs import PRICES  # noqa: E402
 CHARS_PER_TOKEN = 4  # a rough rule for English text, used only for the estimate shown before spending
 
 

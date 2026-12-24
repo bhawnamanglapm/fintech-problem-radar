@@ -10,8 +10,11 @@ from lib.dates import today_iso
 from lib.digest import send_daily_emails, send_digest_to
 from lib.members import IN_ENV, RANK, ROLES, effective_role, is_pro, require_role
 from lib.metrics import Metrics, compute as compute_metrics
+from lib import monitoring
+from lib.costs import month_spend
 from lib.sweep import execute_sweep, running_sweep, start_sweep
-from models.schemas import AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, SweepRun, utcnow
+from models.schemas import (Alert, AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, Spend, SweepRun,
+                            utcnow)
 
 router = APIRouter()
 
@@ -34,6 +37,11 @@ def app_base(request: Request) -> str:
 async def run_sweep(background: BackgroundTasks, admin: dict = Depends(require_role("admin"))):
     if await running_sweep():
         raise HTTPException(409, "A sweep is already running")
+    spend = await month_spend()
+    if spend.reached:  # F11.2b
+        await monitoring.limit_alert(spend)
+        raise HTTPException(409, f"This month's AI limit is reached: ${spend.spent_usd:.2f} of "
+                                 f"${spend.limit_usd:.2f}. Raise MONTHLY_AI_LIMIT_USD to sweep again this month.")
     run = await start_sweep("manual")
     background.add_task(execute_sweep, run.id)
     return run
@@ -43,6 +51,18 @@ async def run_sweep(background: BackgroundTasks, admin: dict = Depends(require_r
 async def sweep_history(admin: dict = Depends(require_role("admin"))):
     docs = await db.sweeps.find({}, {"_id": 0}).sort("started_at", -1).limit(30).to_list(30)
     return [SweepRun(**d) for d in docs]
+
+
+@router.get("/admin/spend", response_model=Spend)
+async def monthly_spend(admin: dict = Depends(require_role("admin"))):
+    """This month's sweep cost against the monthly limit (F11.2)."""
+    return await month_spend()
+
+
+@router.get("/admin/alerts", response_model=list[Alert])
+async def alert_list(admin: dict = Depends(require_role("admin"))):
+    """The latest failure alerts (F11.1a), whether or not they could be emailed."""
+    return await monitoring.recent_alerts(30)
 
 
 @router.post("/admin/digest-test")
@@ -135,6 +155,10 @@ async def cron_sweep(request: Request, background: BackgroundTasks):
         return {"accepted": True, "duplicate": True}
     if await running_sweep():
         return {"accepted": True, "skipped": "sweep already running"}
+    spend = await month_spend()
+    if spend.reached:  # F11.2b: no new sweeps this month; the editors are told once
+        await monitoring.limit_alert(spend)
+        return {"accepted": True, "skipped": "monthly AI limit reached"}
     run = await start_sweep("schedule")
     background.add_task(execute_sweep, run.id)
     return {"accepted": True, "sweep_id": run.id}

@@ -36,6 +36,7 @@ import httpx
 from anthropic import AsyncAnthropic
 from pydantic import BaseModel
 
+from lib import costs
 from lib.sources import OFFICIAL_SOURCES, no_automated_access
 from models.schemas import ClaimProblem, Sensitive, SensitiveType
 
@@ -560,6 +561,7 @@ async def _ask_claims(prompt: str, model: str, usage: list | None = None) -> Cla
                                             messages=[{"role": "user", "content": prompt}], output_format=ClaimReport)
     if usage is not None:
         usage.append(reply.usage)
+    costs.record("claims", model, getattr(reply, "usage", None))  # counted with the sweep's cost (F11.2a)
     if reply.stop_reason != "end_turn":
         raise ClaimCheckFailed(f"the model stopped early ({reply.stop_reason})")
     if reply.parsed_output is None:
