@@ -22,10 +22,10 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Depends on:** F1.5
 - **Code:** New. Main files: render.yaml, .python-version, server.py
 
-- [ ] **[F1.3a](F01-project-setup/F1.3-create-the-fintech-environment/F1.3a-create-the-fintech-deployment-and-its-own.md)** Create the fintech deployment and its own database (DB_NAME) (DevOps) _(In progress)_
+- [x] **[F1.3a](F01-project-setup/F1.3-create-the-fintech-environment/F1.3a-create-the-fintech-deployment-and-its-own.md)** Create the fintech deployment and its own database (DB_NAME) (DevOps)
 - [ ] **[F1.3b](F01-project-setup/F1.3-create-the-fintech-environment/F1.3b-set-keys-for-ai-resend-google-sign-in-and-the.md)** Set keys for AI, Resend, Google sign-in and the scheduled job; keep them out of the repo (DevOps) _(In progress)_
 - [x] **[F1.3c](F01-project-setup/F1.3-create-the-fintech-environment/F1.3c-set-cors-origins-to-the-real-site-address-instead.md)** Set CORS_ORIGINS to the real site address instead of * (DevOps)
-- [ ] **[F1.3d](F01-project-setup/F1.3-create-the-fintech-environment/F1.3d-connect-the-web-address-onrender-com-for-now-a.md)** Connect the web address (onrender.com for now; a custom domain later) (DevOps) _(In progress)_
+- [x] **[F1.3d](F01-project-setup/F1.3-create-the-fintech-environment/F1.3d-connect-the-web-address-onrender-com-for-now-a.md)** Connect the web address (onrender.com for now; a custom domain later) (DevOps)
 
 ## [F1.4 Run the app locally for real](F01-project-setup/F1.4-run-the-app-locally-for-real/README.md)
 
