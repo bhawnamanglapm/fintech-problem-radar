@@ -1,6 +1,6 @@
 import { UserX, Landmark, ServerCrash, Building2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { Category, ViewFilters } from "./types";
+import type { Category, Confidence, KeyDateLabel, ViewFilters } from "./types";
 
 export const CATEGORIES: Category[] = ["customer_pain", "regulation", "outage", "industry"];
 
@@ -54,3 +54,16 @@ export function timeAgo(iso: string | null): string {
   if (h < 48) return `${h} h ago`;
   return `${Math.round(h / 24)} days ago`;
 }
+
+/** How sure a finding is, from the kind of source (F6.3b). */
+export const CONFIDENCE_META: Record<Confidence, { label: string; help: string; className: string }> = {
+  official: { label: "Official source", help: "From a regulator, court or the company itself", className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200" },
+  reported: { label: "Reported", help: "Reported by a news or trade publication", className: "border-sky-500/40 bg-sky-500/10 text-sky-200" },
+  user_complaint: { label: "User complaints", help: "From customers' complaints or posts; not confirmed by the company", className: "border-amber-500/40 bg-amber-500/10 text-amber-200" },
+};
+
+export const KEY_DATE_LABELS: Record<KeyDateLabel, string> = {
+  takes_effect: "Takes effect",
+  comments_close: "Comments close",
+  other: "Key date",
+};

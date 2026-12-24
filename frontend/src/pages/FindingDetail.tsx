@@ -1,26 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Building2, CalendarDays, Copy, ExternalLink, Flag, Lightbulb, MapPin, PencilLine, Share2, Users, AlertTriangle } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CalendarClock, CalendarDays, Copy, ExternalLink, Flag, Lightbulb, MapPin, PencilLine, Share2, Sparkles, Users, AlertTriangle, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
 import { CategoryBadge, MonoLabel, SeverityBadge } from "@/components/Radar";
 import { ProGate } from "@/components/ProGate";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
-import { SEVERITY_META } from "@/lib/constants";
+import { CONFIDENCE_META, KEY_DATE_LABELS, SEVERITY_META } from "@/lib/constants";
 import { useBoardAccess } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import type { Finding } from "@/lib/types";
 
-function Section({ icon: Icon, title, children, testId }: { icon: typeof Users; title: string; children: React.ReactNode; testId: string }) {
+/** Marks text written by the AI model, not taken from the source (F6.3c). */
+function AiLabel({ what, testId }: { what: string; testId?: string }) {
+  return (
+    <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-slate-700 px-2 py-0.5 font-sans text-[11px] normal-case tracking-normal text-slate-400" data-testid={testId}>
+      <Sparkles className="size-3" /> {what}
+    </span>
+  );
+}
+
+function Section({ icon: Icon, title, children, testId, ai }: { icon: typeof Users; title: string; children: React.ReactNode; testId: string; ai?: string }) {
   return (
     <div className="rounded-lg border border-slate-800 bg-panel p-5" data-testid={testId}>
-      <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-slate-400"><Icon className="size-3.5" />{title}</p>
+      <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-slate-400"><Icon className="size-3.5" />{title}{ai && <AiLabel what={ai} />}</p>
       <div className="mt-3 text-[15px] leading-relaxed text-slate-300">{children}</div>
     </div>
   );
@@ -83,6 +92,13 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
   const f = q.isError ? undefined : q.data;
   const back = demo ? "/demo" : "/live";
 
+  useEffect(() => {  // the tab title names the finding (F6.3d); the server writes it into share previews too
+    if (!f) return;
+    const before = document.title;
+    document.title = `${demo ? "Sample: " : ""}${f.title} — Fintech Problem Radar`;
+    return () => { document.title = before; };
+  }, [f, demo]);
+
   const copyIdea = async () => {
     if (!f) return;
     await navigator.clipboard.writeText(`${f.product_idea}\n\n${f.product_idea_detail}`);
@@ -118,10 +134,37 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
             <div className="flex flex-wrap items-center gap-2">
               <CategoryBadge category={f.category} testId="finding-category" />
               <SeverityBadge severity={f.severity} testId="finding-severity" />
-              <span className="inline-flex items-center gap-1 text-sm text-slate-400" data-testid="finding-region"><MapPin className="size-3.5" />{f.region}</span>
+              <span className="inline-flex items-center gap-1 text-sm text-slate-400" data-testid="finding-region"><MapPin className="size-3.5" />{f.market ?? f.region}</span>
+              {f.confidence && (
+                <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs", CONFIDENCE_META[f.confidence].className)}
+                      title={CONFIDENCE_META[f.confidence].help} data-testid="finding-confidence">
+                  <BadgeCheck className="size-3.5" />{CONFIDENCE_META[f.confidence].label}
+                </span>
+              )}
               <span className="inline-flex items-center gap-1 text-sm text-slate-500"><CalendarDays className="size-3.5" />Found {new Date(f.found_at).toLocaleString()}</span>
             </div>
             <h1 className="mt-4 max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl" data-testid="finding-title">{f.title}</h1>
+            <p className="mt-3 flex max-w-4xl flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400" data-testid="finding-byline">
+              <span>Source:</span>
+              <a href={f.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300" data-testid="finding-byline-source">
+                {f.source_name || new URL(f.source_url, window.location.href).hostname} <ExternalLink className="size-3.5" />
+              </a>
+              <span>· {f.published_date ? `published ${f.published_date}` : "publication date not given"}</span>
+              {f.extra_sources.length > 0 && (
+                <span data-testid="finding-extra-sources">
+                  · also covered by{" "}
+                  {f.extra_sources.map((s, i) => (
+                    <span key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:text-sky-300">{s.name || s.url}</a></span>
+                  ))}
+                </span>
+              )}
+            </p>
+            {f.key_date && (
+              <p className="mt-3 inline-flex items-center gap-2 rounded-md border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-sm text-violet-100" data-testid="finding-key-date">
+                <CalendarClock className="size-4" />
+                {KEY_DATE_LABELS[f.key_date_label ?? "other"]}: {new Date(`${f.key_date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}
+              </p>
+            )}
             {f.correction_note && (
               <div className="mt-4 max-w-4xl rounded-lg border border-sky-500/30 bg-sky-500/5 p-4 text-sm text-slate-300" data-testid="finding-correction">
                 <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-sky-300">
@@ -134,8 +177,8 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
 
             <div className="mt-8 grid gap-6 lg:grid-cols-12">
               <div className="flex flex-col gap-4 lg:col-span-7">
-                <Section icon={AlertTriangle} title="The problem" testId="finding-summary"><p>{f.summary}</p></Section>
-                <Section icon={Users} title="Impact analysis" testId="finding-impact">
+                <Section icon={AlertTriangle} title="The problem" testId="finding-summary" ai="AI-written summary"><p>{f.summary}</p></Section>
+                <Section icon={Users} title="Impact analysis" testId="finding-impact" ai="AI-written">
                   {f.impact && <p>{f.impact}</p>}
                   {f.who_affected && <p className="mt-3 text-slate-400"><span className="text-slate-200">Who it hits: </span>{f.who_affected}</p>}
                   <div className="mt-4">
@@ -170,9 +213,25 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
               <div className="lg:col-span-5">
                 <div className="sticky top-24 overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 to-panel" data-testid="finding-idea">
                   <div className="p-6">
-                    <MonoLabel className="flex items-center gap-2"><Lightbulb className="size-3.5" /> Product opportunity</MonoLabel>
+                    <MonoLabel className="flex items-center gap-2"><Lightbulb className="size-3.5" /> Product opportunity<AiLabel what="AI-generated idea" testId="finding-idea-ai-label" /></MonoLabel>
                     <p className="mt-3 font-heading text-xl font-semibold leading-snug text-white" data-testid="finding-idea-title">{f.product_idea}</p>
                     {f.product_idea_detail && <p className="mt-3 text-[15px] leading-relaxed text-slate-300" data-testid="finding-idea-detail">{f.product_idea_detail}</p>}
+                    {f.buyer && (
+                      <p className="mt-4 text-sm text-slate-300" data-testid="finding-buyer">
+                        <span className="text-slate-400">Who might pay (a suggestion): </span>{f.buyer}
+                      </p>
+                    )}
+                    <div className="mt-4 border-t border-emerald-500/20 pt-4" data-testid="finding-existing-solutions">
+                      <p className="flex items-center gap-2 text-sm text-slate-400"><Wrench className="size-3.5" /> Existing solutions</p>
+                      {f.existing_solutions.length ? (
+                        <ul className="mt-2 space-y-1 text-sm">
+                          {f.existing_solutions.map((s) => (
+                            <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300">{s.name || s.url} <ExternalLink className="size-3" /></a></li>
+                          ))}
+                        </ul>
+                      ) : <p className="mt-1 text-sm text-slate-500">Not checked: look for existing products before you build.</p>}
+                    </div>
+                    <p className="mt-4 text-xs text-slate-500">The idea, buyer and solutions are suggestions from the AI model, not research.</p>
                     <div className="mt-6 flex flex-wrap gap-2">
                       <Button onClick={copyIdea} className="gap-2" data-testid="finding-copy-idea-button"><Copy className="size-4" />{copied ? "Copied" : "Copy idea"}</Button>
                       <Button variant="outline" onClick={share} className="gap-2" data-testid="finding-share-button"><Share2 className="size-4" />Share</Button>

@@ -1,7 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI, APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 import os
@@ -13,9 +13,12 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
-from lib.db import client, ensure_indexes
+from lib import share
+from lib.db import client, db, ensure_indexes
+from lib.members import pro_gate_on
 from lib.sweep import fail_stale_sweeps
 from routers import account, admin, auth, billing, findings, review
+from routers.findings import public_query
 
 
 @asynccontextmanager
@@ -77,5 +80,16 @@ if (SITE_DIR / "index.html").is_file():
                 # Files under assets/ have a content hash in their name, so they can be cached for good.
                 cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "public, max-age=3600"
                 return FileResponse(file, headers={"Cache-Control": cache})
+        # A finding page gets its own title and share preview (F6.3d); the app takes over in the browser.
+        found = share.finding_path(path)
+        if found:
+            is_demo, finding_id = found
+            doc = await db.findings.find_one({"id": finding_id, **public_query(is_demo)},
+                                             {"_id": 0, "title": 1, "summary": 1, "is_demo": 1})
+            if doc:
+                base = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+                url = f"{os.environ.get('APP_URL', '').rstrip('/')}/{path}" if os.environ.get("APP_URL") else ""
+                return HTMLResponse(share.finding_page(base, doc, url, show_summary=is_demo or not pro_gate_on()),
+                                    headers={"Cache-Control": "no-cache"})
         # Any other path is a page of the app (/live, /auth/verify, ...): the app's router picks it up.
         return FileResponse(SITE_DIR / "index.html", headers={"Cache-Control": "no-cache"})
