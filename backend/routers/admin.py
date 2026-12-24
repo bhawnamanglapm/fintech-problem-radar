@@ -9,6 +9,7 @@ from lib.db import db
 from lib.dates import today_iso
 from lib.digest import send_daily_emails, send_digest_to
 from lib.members import IN_ENV, RANK, ROLES, effective_role, is_pro, require_role
+from lib.metrics import Metrics, compute as compute_metrics
 from lib.sweep import execute_sweep, running_sweep, start_sweep
 from models.schemas import AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, SweepRun, utcnow
 
@@ -54,6 +55,12 @@ async def digest_test(request: Request, admin: dict = Depends(require_role("admi
     await db.users.update_one({"user_id": admin["user_id"]}, {"$set": {"last_test_digest_at": utcnow()}})
     sent = await send_digest_to(admin, app_base(request), today_iso(), record=False)
     return {"sent": sent, "to": admin.get("email", "")}
+
+
+@router.get("/admin/metrics", response_model=Metrics)
+async def metrics(admin: dict = Depends(require_role("admin"))):
+    """The last 8 weeks of each measure, with its definition (F10.3)."""
+    return await compute_metrics(8)
 
 
 @router.get("/admin/email-runs", response_model=EmailReport)

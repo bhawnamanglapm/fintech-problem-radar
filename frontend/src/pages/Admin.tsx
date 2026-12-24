@@ -11,9 +11,65 @@ import { MonoLabel } from "@/components/Radar";
 import { RunSweepButton, useSweeps } from "@/components/RunSweep";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
-import type { AdminUsers, EmailReport } from "@/lib/types";
+import type { AdminUsers, EmailReport, MetricRow, Metrics } from "@/lib/types";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
+
+const show = (v: number | null, unit: MetricRow["unit"]) => (v == null ? "—" : unit === "percent" ? `${v}%` : String(v));
+const weekLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The last complete week against the one before it. */
+function Trend({ row }: { row: MetricRow }) {
+  const [before, last] = row.values.slice(-3, -1);
+  if (last == null || before == null || last === before) return <span className="text-slate-500">—</span>;
+  const up = last > before;
+  const diff = row.unit === "percent" ? `${Math.abs(last - before).toFixed(1)} pts` : String(Math.abs(last - before));
+  return <span className={up ? "text-emerald-400" : "text-amber-300"}>{up ? "▲" : "▼"} {diff}</span>;
+}
+
+/** Each measure by week, with its definition (F10.3b). */
+function MetricsTable({ m }: { m: Metrics }) {
+  return (
+    <section className="mt-6 rounded-lg border border-slate-800 bg-panel" data-testid="admin-metrics">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Metrics by week (Monday to Sunday, UTC)</p>
+        <p className="text-sm text-slate-400" data-testid="admin-metrics-now">
+          Now: {m.accounts} account{m.accounts === 1 ? "" : "s"}, {m.subscribers} getting the daily email
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="min-w-64">Measure</TableHead>
+              {m.weeks.map((w, i) => (
+                <TableHead key={w} className="text-right">{i === m.weeks.length - 1 ? "This week so far" : weekLabel(w)}</TableHead>
+              ))}
+              <TableHead className="text-right">Last week vs before</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {m.rows.map((r) => (
+              <TableRow key={r.key} data-testid={`admin-metric-${r.key}`}>
+                <TableCell className="whitespace-normal align-top">
+                  <p className="font-medium text-slate-200">{r.label}</p>
+                  <p className="mt-0.5 max-w-sm text-xs text-slate-500">{r.definition}</p>
+                </TableCell>
+                {r.values.map((v, i) => (
+                  <TableCell key={m.weeks[i]} className="text-right align-top font-mono text-sm">{show(v, r.unit)}</TableCell>
+                ))}
+                <TableCell className="text-right align-top text-sm"><Trend row={r} /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <p className="px-5 pb-5 pt-2 text-xs text-slate-500">
+        Readers and return rate count only browsers that allowed analytics. Targets for each measure are in docs/metrics.md.
+      </p>
+    </section>
+  );
+}
 
 export default function Admin() {
   const me = useMe();
@@ -21,6 +77,7 @@ export default function Admin() {
   const isAdmin = me.data?.role === "admin";
   const sweeps = useSweeps();
   const users = useQuery({ queryKey: ["admin-users"], queryFn: () => apiGet<AdminUsers>("/users"), enabled: isAdmin });
+  const metrics = useQuery({ queryKey: ["admin-metrics"], queryFn: () => apiGet<Metrics>("/admin/metrics"), enabled: isAdmin });
   const email = useQuery({ queryKey: ["admin-email-runs"], queryFn: () => apiGet<EmailReport>("/admin/email-runs"), enabled: isAdmin });
   const setRole = useMutation({
     mutationFn: ({ id, role }: { id: string; role: string }) => apiPatch(`/users/${id}/role`, { role }),
@@ -77,6 +134,8 @@ export default function Admin() {
             </TableBody>
           </Table>
         </section>
+
+        {metrics.data && <MetricsTable m={metrics.data} />}
 
         <section className="mt-6 rounded-lg border border-slate-800 bg-panel" data-testid="admin-email-runs">
           <p className="px-5 pt-5 font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Daily email</p>

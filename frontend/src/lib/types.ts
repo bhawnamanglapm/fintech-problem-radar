@@ -134,6 +134,22 @@ export interface EmailProblem {
   attempts: number;
 }
 
+/** The admin metrics (F10.3): one value per week, oldest first; the last week is still running. */
+export interface MetricRow {
+  key: string;
+  label: string;
+  unit: "count" | "percent";
+  definition: string;
+  values: (number | null)[];
+}
+
+export interface Metrics {
+  weeks: string[];
+  rows: MetricRow[];
+  accounts: number;
+  subscribers: number;
+}
+
 export interface EmailReport {
   runs: EmailRun[];
   problems: EmailProblem[];
