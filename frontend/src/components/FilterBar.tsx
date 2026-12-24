@@ -52,10 +52,10 @@ export function FilterBar({ value, onChange, facets }: { value: ViewFilters; onC
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_auto]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
-          <Input data-testid="filter-search-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problems, brands, ideas…" className="pl-9 bg-[#0B0F17]" />
+          <Input aria-label="Search findings" data-testid="filter-search-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problems, brands, ideas…" className="pl-9 bg-[#0B0F17]" />
         </div>
         <Select value={value.severity_min ? String(value.severity_min) : ALL} onValueChange={(v: string) => set({ severity_min: v === ALL ? 0 : Number(v) })}>
-          <SelectTrigger data-testid="filter-severity-select" className="w-full bg-[#0B0F17]">
+          <SelectTrigger aria-label="Minimum severity" data-testid="filter-severity-select" className="w-full bg-[#0B0F17]">
             <SelectValue>{(v) => (v === ALL || !v ? "Any severity" : `${v}+ · ${SEVERITY_META[Number(v)].label}`)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -66,7 +66,7 @@ export function FilterBar({ value, onChange, facets }: { value: ViewFilters; onC
           </SelectContent>
         </Select>
         <Select value={value.region || ALL} onValueChange={(v: string) => set({ region: v === ALL ? "" : v })}>
-          <SelectTrigger data-testid="filter-region-select" className="w-full bg-[#0B0F17]">
+          <SelectTrigger aria-label="Region" data-testid="filter-region-select" className="w-full bg-[#0B0F17]">
             <SelectValue>{(v) => (v === ALL || !v ? "Any region" : String(v))}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -75,7 +75,7 @@ export function FilterBar({ value, onChange, facets }: { value: ViewFilters; onC
           </SelectContent>
         </Select>
         <Select value={value.brand || ALL} onValueChange={(v: string) => set({ brand: v === ALL ? "" : v })}>
-          <SelectTrigger data-testid="filter-brand-select" className="w-full bg-[#0B0F17]">
+          <SelectTrigger aria-label="Brand" data-testid="filter-brand-select" className="w-full bg-[#0B0F17]">
             <SelectValue>{(v) => (v === ALL || !v ? "Any brand" : String(v))}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -84,7 +84,7 @@ export function FilterBar({ value, onChange, facets }: { value: ViewFilters; onC
           </SelectContent>
         </Select>
         <Select value={value.sort} onValueChange={(v: string) => set({ sort: v === "severity" ? "severity" : "newest" })}>
-          <SelectTrigger data-testid="filter-sort-select" className="w-full bg-[#0B0F17]">
+          <SelectTrigger aria-label="Sort order" data-testid="filter-sort-select" className="w-full bg-[#0B0F17]">
             <SelectValue>{(v) => (v === "severity" ? "Most severe" : "Newest first")}</SelectValue>
           </SelectTrigger>
           <SelectContent>

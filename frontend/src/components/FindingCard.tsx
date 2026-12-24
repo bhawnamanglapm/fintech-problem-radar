@@ -17,9 +17,9 @@ export function FindingCard({ f, demo }: { f: Finding; demo: boolean }) {
         <SeverityBadge severity={f.severity} />
         <span className="ml-auto font-mono text-[11px] text-slate-500">{timeAgo(f.found_at)}</span>
       </div>
-      <h3 className="mt-3 font-heading text-[17px] font-semibold leading-snug text-slate-100 group-hover:text-white" data-testid="finding-card-title">
+      <h2 className="mt-3 font-heading text-[17px] font-semibold leading-snug text-slate-100 group-hover:text-white" data-testid="finding-card-title">
         {f.title}
-      </h3>
+      </h2>
       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">{f.summary}</p>
       <div className="mt-4 flex items-start gap-2 rounded-md border border-emerald-500/15 bg-emerald-500/5 p-3 text-sm text-emerald-100">
         <Lightbulb className="mt-0.5 size-4 shrink-0 text-emerald-400" />

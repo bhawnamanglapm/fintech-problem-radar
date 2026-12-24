@@ -65,9 +65,9 @@ function ReportError({ findingId }: { findingId: string }) {
             <DialogTitle>Report an error</DialogTitle>
             <DialogDescription>Tell us what is wrong. An editor checks every report and corrects the finding publicly if needed.</DialogDescription>
           </DialogHeader>
-          <Textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000}
+          <Textarea aria-label="What is wrong" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000}
                     placeholder="What is wrong, and where did you see the right information?" data-testid="finding-report-message" />
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email (optional, only if you want a reply)" data-testid="finding-report-email" />
+          <Input type="email" aria-label="Your email (optional)" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email (optional, only if you want a reply)" data-testid="finding-report-email" />
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
             <Button disabled={!ok || send.isPending} onClick={() => send.mutate()} data-testid="finding-report-send">Send report</Button>

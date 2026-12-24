@@ -182,7 +182,7 @@ function ReasonDialog({ action, onClose, onConfirm, busy }: { action: Action | n
             {needed ? "Say why. The reason is kept in the history and is never shown publicly." : "Optionally note what you checked."}
           </DialogDescription>
         </DialogHeader>
-        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={needed ? "Reason (required)" : "Note (optional)"} data-testid="review-reason-input" />
+        <Textarea aria-label={needed ? "Reason (required)" : "Note (optional)"} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={needed ? "Reason (required)" : "Note (optional)"} data-testid="review-reason-input" />
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button variant={action === "approve" ? "default" : "destructive"} disabled={!ok || busy} onClick={() => onConfirm(reason.trim())} data-testid="review-reason-confirm">

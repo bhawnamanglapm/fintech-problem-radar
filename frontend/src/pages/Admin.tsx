@@ -43,7 +43,7 @@ export default function Admin() {
         <MonoLabel>Admin</MonoLabel>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-4xl font-bold tracking-tight">Radar control</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="gap-2" onClick={() => testDigest.mutate()} disabled={testDigest.isPending} data-testid="admin-test-digest-button">
               <Mail className="size-4" /> Email me a test digest
             </Button>
@@ -89,7 +89,7 @@ export default function Admin() {
                   <TableCell className="font-mono text-xs">{fmt(u.created_at)}</TableCell>
                   <TableCell>
                     <Select value={u.role} onValueChange={(role: string) => setRole.mutate({ id: u.user_id, role })}>
-                      <SelectTrigger size="sm" className="w-28" data-testid={`admin-role-select-${u.user_id}`}><SelectValue>{(v) => String(v)}</SelectValue></SelectTrigger>
+                      <SelectTrigger size="sm" className="w-28" aria-label={`Role for ${u.email || u.user_id}`} data-testid={`admin-role-select-${u.user_id}`}><SelectValue>{(v) => String(v)}</SelectValue></SelectTrigger>
                       <SelectContent>
                         {users.data.roles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       </SelectContent>
