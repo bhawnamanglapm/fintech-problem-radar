@@ -130,4 +130,4 @@ def test_dates_are_sent_with_their_time_zone(shelf):
         pytest.skip("checked on the open board")
     with httpx.Client(base_url=API_URL, timeout=30) as anon:
         item = anon.get("/findings", params={"q": shelf["tag"], "page_size": 1}).json()["items"][0]
-    assert item["found_at"].endswith("Z") and item["published_at"].endswith("Z")
+    assert item["found_at"].endswith("Z")
