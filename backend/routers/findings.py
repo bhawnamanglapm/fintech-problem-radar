@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from lib import auth
+from lib import auth, problems
 from lib.db import db
 from lib.dates import today_iso
 from lib.members import board_access, current_member, has_pro_access, pro_gate_on
@@ -171,8 +171,8 @@ async def trends(request: Request):
     """Open to everyone while the Pro gate is off (F6.2). With it on: signed-in members get the summary, Pro the rest."""
     full = not pro_gate_on() or has_pro_access(await current_member(await auth.require_user(request)))
     live = public_query(False)
-    docs = await db.findings.find(live, {"_id": 0, "category": 1, "severity": 1, "market": 1, "companies": 1,
-                                         "found_at": 1}).to_list(20000)
+    docs = await db.findings.find(live, {"_id": 0, "id": 1, "title": 1, "category": 1, "severity": 1, "market": 1,
+                                         "companies": 1, "found_at": 1, "group_id": 1}).to_list(20000)
     by_cat = Counter(d["category"] for d in docs)
     sev = Counter(d["severity"] for d in docs)
     out = Trends(
@@ -195,6 +195,7 @@ async def trends(request: Request):
     out.sweeps_daily = [SweepPoint(date=d, count=sweeps.get(d, 0)) for d in days]
     out.top_brands = [CountItem(name=b, count=n) for b, n in brands.most_common(10)]
     out.markets = [CountItem(name=m, count=n) for m, n in markets.most_common()]
+    out.repeated, out.repeated_by_market, out.repeated_by_category = await problems.repeated_problems(docs)
     return out
 
 

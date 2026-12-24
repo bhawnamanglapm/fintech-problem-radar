@@ -11,13 +11,13 @@ from typing import get_args
 from anthropic import AsyncAnthropic
 from pydantic import ValidationError
 
-from lib import costs, monitoring
+from lib import costs, monitoring, problems
 from lib.checks import ClaimResult, SourceResult, check_claims, check_source, publish_decision
 from lib.db import db
 from lib.dedupe import MAX_EXTRA_SOURCES, STORY_WINDOW, clean_url, same_story, site_of
 from lib.sources import is_official, pending_source_named, source_for, sources_for_prompt
 from models.schemas import (CATEGORIES, CategoryRun, ClaimCheck, Confidence, Finding, FindingPublic, KeyDateLabel, Market,
-                            MarketCount, SourceCheck, SweepRun, is_iso_date, utcnow)
+                            GroupingRun, MarketCount, SourceCheck, SweepRun, is_iso_date, utcnow)
 
 logger = logging.getLogger(__name__)
 
@@ -393,8 +393,8 @@ def _add_usage(result: CategoryRun, used: dict) -> None:
     result.cost_usd = round(sum(u.cost_usd for u in result.usage), 6)
 
 
-def _cost_fields(results: dict[str, CategoryRun]) -> dict:
-    usage = [u for r in results.values() for u in r.usage]
+def _cost_fields(results: dict[str, CategoryRun], grouping: GroupingRun | None = None) -> dict:
+    usage = [u for r in results.values() for u in r.usage] + (grouping.usage if grouping else [])
     return {"cost_usd": round(sum(u.cost_usd for u in usage), 6), "searches": sum(u.searches for u in usage),
             "cost_estimated": any(u.estimated for u in usage)}
 
@@ -403,6 +403,15 @@ async def _alert(run_id: str) -> None:
     run = await db.sweeps.find_one({"id": run_id}, {"_id": 0})
     if run:
         await monitoring.sweep_alert(run)
+
+
+async def _group(run_id: str) -> GroupingRun:
+    """Link the new findings to earlier ones about the same problem (F13.1a), with what the call cost."""
+    with costs.collecting() as used:
+        grouping = await problems.group_sweep(run_id)
+    grouping.usage = sorted(used.values(), key=lambda u: (u.purpose, u.model))
+    grouping.cost_usd = round(sum(u.cost_usd for u in grouping.usage), 6)
+    return grouping
 
 
 async def execute_sweep(run_id: str) -> None:
@@ -427,12 +436,13 @@ async def execute_sweep(run_id: str) -> None:
                     await _save_items(items, category, run_id, result, seen)
                 finally:
                     _add_usage(result, used)
+        grouping = await _group(run_id)
         failed = [c for c, r in results.items() if r.status == "failed"]
         found, added = sum(r.found for r in results.values()), sum(r.added for r in results.values())
         await db.sweeps.update_one({"id": run_id}, {"$set": {
             "status": "failed" if len(failed) == len(CATEGORIES) else "completed", "finished_at": utcnow(),
-            "found": found, "added": added,
-            "categories": {c: r.model_dump() for c, r in results.items()}, **_cost_fields(results),
+            "found": found, "added": added, "grouping": grouping.model_dump(),
+            "categories": {c: r.model_dump() for c, r in results.items()}, **_cost_fields(results, grouping),
             "error": "; ".join(f"{c} failed: {results[c].error}" for c in failed)[:300] or None}})
         logger.info("Sweep %s done: %s found, %s added, failed: %s", run_id, found, added, failed or "none")
     except Exception as exc:  # noqa: BLE001 — the sweep doc must never stay 'running'

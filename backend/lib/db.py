@@ -32,6 +32,12 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("status", ASCENDING), ("published_at", DESCENDING)], name="status_published"),
         IndexModel([("is_demo", ASCENDING), ("status", ASCENDING), ("found_at", DESCENDING)], name="public_found"),
         IndexModel([("market", ASCENDING), ("found_at", DESCENDING)], name="market_found"),
+        IndexModel([("group_id", ASCENDING)], name="group_id", sparse=True),  # problem history (F13)
+    ],
+    # Findings about the same underlying problem (F13); members point here with findings.group_id.
+    "problem_groups": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("is_demo", ASCENDING)], name="is_demo"),
     ],
     # Every editor change to a finding (F5.2c): who, what, when and why.
     "finding_reviews": [

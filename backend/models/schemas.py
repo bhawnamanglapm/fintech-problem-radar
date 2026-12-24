@@ -155,6 +155,7 @@ class Finding(FindingPublic):
     published_at: Optional[datetime] = None
     reviewed_by: Optional[str] = None
     review_reason: Optional[str] = None
+    group_id: Optional[str] = None  # the problem group this finding belongs to (F13); None when it stands alone
 
     @model_validator(mode="after")
     def _status_rules(self):
@@ -348,6 +349,9 @@ class Trends(BaseModel):
     sweeps_daily: list[SweepPoint] = []
     top_brands: list[CountItem] = []
     markets: list[CountItem] = []  # "Unknown" when a finding has no market
+    repeated: list["RepeatedProblem"] = []           # F13.2: problems seen more than once, most often first
+    repeated_by_market: list[CountItem] = []         # how many repeated problems touched each market
+    repeated_by_category: list[CountItem] = []       # ... and each category
 
 
 class MarketCount(BaseModel):
@@ -357,9 +361,9 @@ class MarketCount(BaseModel):
 
 class AIUsage(BaseModel):
     """What one kind of AI call used during a sweep (F11.2a): "search" is the sweep's web-search call, "claims" the
-    claim checks. cost_usd comes from the price table in lib/costs.py; estimated is true when a price had to be
+    claim checks, "grouping" the call that links new findings to earlier problems (F13.1a). cost_usd comes from the price table in lib/costs.py; estimated is true when a price had to be
     guessed (a model not in the table, or prompt-cache tokens, which the app does not use)."""
-    purpose: Literal["search", "claims"]
+    purpose: Literal["search", "claims", "grouping"]
     model: str
     calls: int = 0
     input_tokens: int = 0
@@ -390,6 +394,17 @@ class CategoryRun(BaseModel):
     cost_usd: float = 0.0
 
 
+class GroupingRun(BaseModel):
+    """Linking a sweep's new findings to earlier findings about the same underlying problem (F13.1a).
+    skipped: nothing to compare, or no AI key; failed: the AI call or its answer failed, and nothing was linked."""
+    status: Literal["done", "skipped", "failed"] = "skipped"
+    reason: str = ""
+    linked: int = 0          # new findings put in a group
+    groups_created: int = 0
+    usage: list[AIUsage] = []
+    cost_usd: float = 0.0
+
+
 class SweepRun(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     status: Literal["running", "completed", "failed"] = "running"
@@ -400,9 +415,10 @@ class SweepRun(BaseModel):
     added: int = 0
     error: Optional[str] = None
     categories: dict[str, CategoryRun] = {}  # one entry per category; empty on sweeps before F3.2
-    cost_usd: float = 0.0  # all categories (F11.2); 0 on sweeps before it
+    cost_usd: float = 0.0  # all categories and the grouping call (F11.2, F13.1a); 0 on sweeps before F11.2
     searches: int = 0
     cost_estimated: bool = False
+    grouping: Optional[GroupingRun] = None  # None on sweeps before F13
 
 
 class Spend(BaseModel):
@@ -458,7 +474,7 @@ class RoleIn(BaseModel):
 
 # ---------- editor review (F5.2) ----------
 
-ReviewActionName = Literal["approve", "reject", "withdraw", "edit"]
+ReviewActionName = Literal["approve", "reject", "withdraw", "edit", "link", "unlink", "rename"]
 
 
 class ReviewIn(BaseModel):
@@ -603,3 +619,84 @@ class AuthSession(BaseModel):
     signed_in: bool
     email: Optional[str] = None
     google_enabled: bool = False
+
+
+# ---------- problem history (F13) ----------
+
+PROBLEM_MAX = 80  # characters in a problem group's name
+
+
+class ProblemGroup(BaseModel):
+    """Findings that describe the same underlying problem (F13.1). Members point to it with Finding.group_id.
+    created_by is "ai" when the sweep made it (F13.1a), or the editor who did (F13.1b)."""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    problem: str = Field(min_length=1, max_length=PROBLEM_MAX)
+    is_demo: bool = False
+    created_by: str = "ai"
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class RelatedFinding(BaseModel):
+    """Another finding about the same problem, as a reader sees it in "Seen before" (F13.1c)."""
+    id: str
+    title: str
+    category: Category
+    market: Optional[Market] = None
+    found_at: datetime
+    published_date: Optional[str] = None
+
+
+class SeenBefore(BaseModel):
+    """The published findings that share a finding's problem (F13.1c). problem is None when it has none."""
+    problem: Optional[str] = None
+    total: int = 0                                  # published findings in the group, this one included
+    markets: list[Market] = []                      # every market they affected, in MARKETS order
+    earlier: list[RelatedFinding] = []              # found before this one, newest first
+    later: list[RelatedFinding] = []                # found after it, oldest first
+
+
+class GroupMember(RelatedFinding):
+    """A finding in the editor's group panel (F13.1b): any status."""
+    status: Status
+
+
+class FindingGroup(BaseModel):
+    """The editor's view of a finding's group: its members (this finding included) and findings that look
+    similar but are not in it, to link."""
+    group: Optional[ProblemGroup] = None
+    members: list[GroupMember] = []
+    suggestions: list[GroupMember] = []
+
+
+class GroupLinkIn(BaseModel):
+    """Put two findings in one group (F13.1b). problem names the group when a new one is made; when both are in
+    groups already, the other finding's group joins this one's."""
+    other_id: str = Field(min_length=1, max_length=100)
+    reason: str = Field(min_length=3, max_length=1000)
+    problem: Optional[str] = Field(None, max_length=PROBLEM_MAX)
+
+
+class GroupReasonIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class RenameGroupIn(BaseModel):
+    problem: str = Field(min_length=3, max_length=PROBLEM_MAX)
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class RepeatedProblem(BaseModel):
+    """A problem seen in more than one published finding (F13.2)."""
+    group_id: str
+    problem: str
+    count: int
+    markets: list[str]      # in MARKETS order, "Unknown" last
+    categories: list[Category]
+    first_seen: datetime
+    last_seen: datetime
+    latest_id: str
+    latest_title: str
+
+
+Trends.model_rebuild()

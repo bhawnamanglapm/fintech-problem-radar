@@ -1,4 +1,4 @@
-"""Seeds the public sample demo board (is_demo=True). Idempotent: replaces only demo findings.
+"""Seeds the public sample demo board (is_demo=True). Idempotent: replaces only demo findings and demo problem groups.
 Run: cd backend && python seed.py
 
 The stories are made-up examples of common fintech problems. Every company and regulator is a
@@ -9,7 +9,7 @@ import asyncio
 from datetime import datetime, timedelta
 
 from lib.db import db, ensure_indexes
-from models.schemas import Finding, utcnow
+from models.schemas import Finding, ProblemGroup, utcnow
 
 # key_in_days: a regulation's key date, counted from the day the seed runs, so it never goes stale.
 DEMO = [
@@ -119,8 +119,18 @@ DEMO = [
 ]
 
 
+# Samples about the same underlying problem, so the demo shows "Seen before" (F13.1c): (group id, name, DEMO indexes).
+DEMO_GROUPS = [("demo-failed-payments", "Failed payments that take money without completing", [0, 6])]
+
+
+def build_groups(now: datetime) -> list[ProblemGroup]:
+    return [ProblemGroup(id=gid, problem=name, is_demo=True, created_by="seed", created_at=now, updated_at=now)
+            for gid, name, _ in DEMO_GROUPS]
+
+
 def build_samples(now: datetime) -> list[Finding]:
     """The demo findings as they will be stored; no database needed."""
+    group_of = {i: gid for gid, _, members in DEMO_GROUPS for i in members}
     out = []
     for i, raw in enumerate(DEMO):
         d = dict(raw)
@@ -131,15 +141,18 @@ def build_samples(now: datetime) -> list[Finding]:
         # Published, so the public demo board shows them (F5.1); they are our own made-up samples.
         out.append(Finding(**d, source_url="https://example.com/demo/", source_name="Sample sweep (demo data)",
                            published_date=None, found_at=found, is_demo=True,
-                           status="published", published_at=found, check_result="passed"))
+                           status="published", published_at=found, check_result="passed", group_id=group_of.get(i)))
     return out
 
 
 async def main() -> None:
     await ensure_indexes()
     await db.findings.delete_many({"is_demo": True})  # demo replay only; live findings untouched
-    docs = [f.model_dump() for f in build_samples(utcnow())]
+    await db.problem_groups.delete_many({"is_demo": True})
+    now = utcnow()
+    docs = [f.model_dump() for f in build_samples(now)]
     await db.findings.insert_many(docs)
+    await db.problem_groups.insert_many([g.model_dump() for g in build_groups(now)])
     print(f"Seeded {len(docs)} demo findings")
 
 
