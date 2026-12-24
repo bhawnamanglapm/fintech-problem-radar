@@ -295,6 +295,15 @@ class SavedView(BaseModel):
     name: str
     filters: ViewFilters
     created_at: datetime = Field(default_factory=utcnow)
+    alert: bool = False  # F15.2: new published findings that match go in the daily email
+
+
+class ViewAlertIn(BaseModel):
+    alert: bool
+
+
+class AlertsOff(BaseModel):
+    turned_off: int
 
 
 class EmailRun(BaseModel):
@@ -708,3 +717,19 @@ class PrdDraft(BaseModel):
     title: str
     filename: str
     markdown: str
+
+
+class SavedItem(BaseModel):
+    """A finding someone saved (F15.1), as their saved list shows it."""
+    finding: FindingPublic
+    saved_at: datetime
+
+
+class SavedList(BaseModel):
+    items: list[SavedItem] = []
+    unavailable: int = 0  # saved findings no longer published, or on the live board while it is Pro-only
+
+
+class SavedState(BaseModel):
+    finding_id: str
+    saved: bool

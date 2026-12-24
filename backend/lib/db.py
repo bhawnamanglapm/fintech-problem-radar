@@ -118,6 +118,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created"),
     ],
+    "saved_findings": [  # F15.1
+        IndexModel([("user_id", ASCENDING), ("finding_id", ASCENDING)], name="user_finding", unique=True),
+        IndexModel([("user_id", ASCENDING), ("saved_at", DESCENDING)], name="user_saved"),
+    ],
     "subscriptions": [
         IndexModel([("subscription_id", ASCENDING)], name="subscription_id", unique=True),
         IndexModel([("user_id", ASCENDING)], name="user_id"),

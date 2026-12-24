@@ -3,6 +3,7 @@ import logging
 import os
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from emailer import EMAIL_FROM_NAME, send_email
@@ -14,8 +15,8 @@ from lib.db import db
 from lib.digest import render_welcome
 from lib.email_events import block_addresses, block_reason, signature_ok
 from lib.members import current_member, has_pro_access, pro_gate_on, require_pro
-from models.schemas import (DeleteAccountIn, EmailConsent, Me, Prefs, PrefsIn, SavedView, SavedViewIn, UnsubscribeIn,
-                            utcnow)
+from models.schemas import (AlertsOff, DeleteAccountIn, EmailConsent, FindingPublic, Me, Prefs, PrefsIn, SavedItem,
+                            SavedList, SavedState, SavedView, SavedViewIn, UnsubscribeIn, ViewAlertIn, utcnow)
 from routers.admin import app_base
 
 logger = logging.getLogger(__name__)
@@ -173,3 +174,94 @@ async def delete_view(view_id: str, member: dict = Depends(require_pro)):
     if not res.deleted_count:
         raise HTTPException(404, "Not found")
     return {"ok": True}
+
+
+# ---------- alerts on saved views (F15.2) ----------
+# An alert puts new published findings that match the view into the person's daily email (lib/digest.py), within
+# its 8 places, so an alert never sends an email of its own.
+
+@router.post("/views/alerts/off", response_model=AlertsOff)
+async def all_alerts_off(member: dict = Depends(current_member)):
+    """The off switch (F15.2c): every alert off at once. Open to any signed-in person, so someone whose Pro plan
+    ended can still turn off what they set up."""
+    res = await db.saved_views.update_many({"user_id": member["user_id"], "alert": True}, {"$set": {"alert": False}})
+    return AlertsOff(turned_off=res.modified_count)
+
+
+@router.put("/views/{view_id}/alert", response_model=SavedView)
+async def set_view_alert(view_id: str, body: ViewAlertIn, member: dict = Depends(current_member)):
+    if body.alert and not has_pro_access(member):  # turning one on needs the saved views feature; off never does
+        raise HTTPException(402, "Pro membership required")
+    doc = await db.saved_views.find_one_and_update({"id": view_id, "user_id": member["user_id"]},
+                                                   {"$set": {"alert": body.alert}}, projection={"_id": 0},
+                                                   return_document=ReturnDocument.AFTER)
+    if doc is None:
+        raise HTTPException(404, "Not found")
+    return SavedView(**doc)
+
+
+# ---------- saved findings (F15.1) ----------
+
+SAVED_MAX = 500
+
+
+async def _savable(finding_id: str, member: dict) -> dict:
+    """A published finding this person may open: any demo finding, and live ones while they can see the board."""
+    doc = await db.findings.find_one({"id": finding_id, "status": "published"}, {"_id": 0})
+    if doc is None:
+        raise HTTPException(404, "Finding not found")
+    if not doc.get("is_demo") and not has_pro_access(member):
+        raise HTTPException(402, "Pro membership required")
+    return doc
+
+
+@router.get("/saved", response_model=SavedList)
+async def list_saved(member: dict = Depends(current_member)):
+    """This person's saved findings, the most recently saved first. A finding that was withdrawn, or is on the live
+    board while that is Pro-only and they are not Pro, is counted in `unavailable` and not shown."""
+    rows = await db.saved_findings.find({"user_id": member["user_id"]}, {"_id": 0}) \
+        .sort("saved_at", -1).to_list(SAVED_MAX)
+    docs = {d["id"]: d async for d in db.findings.find(
+        {"id": {"$in": [r["finding_id"] for r in rows]}, "status": "published"}, {"_id": 0})}
+    live_ok = has_pro_access(member)
+    items = [SavedItem(finding=FindingPublic(**docs[r["finding_id"]]), saved_at=r["saved_at"]) for r in rows
+             if r["finding_id"] in docs and (docs[r["finding_id"]].get("is_demo") or live_ok)]
+    return SavedList(items=items, unavailable=len(rows) - len(items))
+
+
+@router.post("/saved/clear-withdrawn")
+async def clear_withdrawn(member: dict = Depends(current_member)):
+    """Remove saved findings that are no longer published (withdrawn by an editor, or gone). Ones hidden only by the
+    Pro gate stay: they come back when the person has Pro."""
+    uid = member["user_id"]
+    ids = await db.saved_findings.distinct("finding_id", {"user_id": uid})
+    published = await db.findings.distinct("id", {"id": {"$in": ids}, "status": "published"})
+    res = await db.saved_findings.delete_many({"user_id": uid, "finding_id": {"$nin": published}})
+    return {"removed": res.deleted_count}
+
+
+@router.get("/saved/{finding_id}", response_model=SavedState)
+async def saved_state(finding_id: str, member: dict = Depends(current_member)):
+    row = await db.saved_findings.find_one({"user_id": member["user_id"], "finding_id": finding_id}, {"_id": 1})
+    return SavedState(finding_id=finding_id, saved=row is not None)
+
+
+@router.put("/saved/{finding_id}", response_model=SavedState)
+async def save_finding(finding_id: str, member: dict = Depends(current_member)):
+    await _savable(finding_id, member)
+    uid = member["user_id"]
+    if await db.saved_findings.find_one({"user_id": uid, "finding_id": finding_id}, {"_id": 1}) is None:
+        if await db.saved_findings.count_documents({"user_id": uid}) >= SAVED_MAX:
+            raise HTTPException(400, f"You can keep up to {SAVED_MAX} saved findings. Remove some first.")
+        try:
+            await db.saved_findings.insert_one({"user_id": uid, "finding_id": finding_id, "saved_at": utcnow()})
+        except DuplicateKeyError:  # saved twice at once: one row is enough
+            pass
+    return SavedState(finding_id=finding_id, saved=True)
+
+
+@router.delete("/saved/{finding_id}", response_model=SavedState)
+async def remove_saved(finding_id: str, member: dict = Depends(current_member)):
+    """Removing works for any saved finding, even one that is no longer published, and twice is fine."""
+    await db.saved_findings.delete_one({"user_id": member["user_id"], "finding_id": finding_id})
+    return SavedState(finding_id=finding_id, saved=False)

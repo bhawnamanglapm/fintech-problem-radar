@@ -1,12 +1,16 @@
 """The daily email (F8): up to 8 published findings a member hasn't been sent before, picked by severity with a
 mix of markets, each with a two-line problem, its source and the product idea. Fewer than 3 make a short
-quiet-day email instead."""
+quiet-day email instead.
+
+Alerts (F15.2): new published findings that match a saved view with its alert on come first, under the view's
+name, in up to ALERT_MAX of the 8 places. Alerts never send an email of their own, so a person gets at most one
+email a day however many alerts match (F15.2b), and the email consent and unsubscribe cover them."""
 
 import logging
 from collections import Counter
 from datetime import timedelta
 from html import escape
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlencode, urlparse
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -19,8 +23,9 @@ from lib.dates import today_iso
 from lib.db import db
 from lib import monitoring
 from lib.feedback import vote_link
-from lib.members import IN_ENV
-from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, Prefs, utcnow
+from lib.members import IN_ENV, effective_role, is_pro, pro_gate_on
+from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, MARKETS, Prefs, ViewFilters, utcnow
+from routers.findings import build_query
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +37,9 @@ PER_MARKET = 3        # at most this many from one market while others are waiti
 LOOKBACK_DAYS = 3     # findings published this recently can go in, if that person hasn't had them
 PROBLEM_CHARS = 220   # about two lines of the problem
 IDEA_CHARS = 160
+ALERT_MAX = 5         # places in one email that alert matches can take (F15.2b)
+ALERT_PER_VIEW = 2    # at most this many from one alert while other alerts have matches waiting
+ALERT_VIEWS_MAX = 30  # as many as anyone can save
 
 # Plain colours on a light card: they read the same in Gmail and Outlook, in light and dark mode.
 FONT = "font-family:Arial,Helvetica,sans-serif"
@@ -88,13 +96,83 @@ async def already_sent(user_id: str, finding_ids: list[str]) -> set[str]:
     return {d["finding_id"] async for d in docs}
 
 
-async def choose_for(member: dict, now=None) -> list[dict]:
-    """What this person's email would hold now: recent findings in their choices, minus any they were already
-    sent (F8.1b), picked by severity with a mix of markets."""
+# ---------- alerts (F15.2) ----------
+
+def alerts_allowed(member: dict) -> bool:
+    """Alerts belong to saved views, a Pro feature: everyone has them while the Pro gate is off."""
+    return not pro_gate_on() or is_pro(member) or effective_role(member.get("role")) == "admin"
+
+
+def view_link(base: str, filters: dict) -> str:
+    """The live board with the view's filters, as the board's own address holds them."""
+    shown = {k: v for k, v in filters.items() if v and not (k == "sort" and v == "newest")}
+    return f"{base}/live" + (f"?{urlencode(shown)}" if shown else "")
+
+
+def _alert_query(filters: ViewFilters, since) -> dict:
+    """The board's own query for the view (so an alert matches exactly what the view shows), published since."""
+    def listed(v: str) -> list[str]:
+        return [x for x in v.split(",") if x]
+    q = build_query(False, filters.q, listed(filters.category), filters.severity_min,
+                    [m for m in listed(filters.market) if m in MARKETS], filters.brand)
+    return {**q, "published_at": {"$gt": since}}
+
+
+async def alert_matches(member: dict, since) -> list[tuple[dict, list[dict]]]:
+    """(view, its matches newest first) for each of this person's views with the alert on, oldest view first."""
+    if not alerts_allowed(member):
+        return []
+    views = await db.saved_views.find({"user_id": member["user_id"], "alert": True}, {"_id": 0}) \
+        .sort("created_at", 1).to_list(ALERT_VIEWS_MAX)
+    out = []
+    for view in views:
+        try:
+            filters = ViewFilters(**(view.get("filters") or {}))
+        except ValidationError:  # a damaged view must not stop the email
+            continue
+        docs = await db.findings.find(_alert_query(filters, since), {"_id": 0}) \
+            .sort("published_at", -1).limit(50).to_list(50)
+        out.append((view, docs))
+    return out
+
+
+def pick_alerts(matches: list[tuple[dict, list[dict]]], sent: set[str], base: str,
+                limit: int = ALERT_MAX) -> list[dict]:
+    """Up to `limit` alert findings, newest first within each view; each view gets ALERT_PER_VIEW places while
+    others have matches waiting, and places left over go back round. A finding that matches several views
+    appears once, under the first. Each chosen finding is a copy carrying the view's name and board link."""
+    chosen: list[dict] = []
+    taken = set(sent)
+    queues = [(v, [d for d in docs if d["id"] not in sent]) for v, docs in matches]
+    for per_view in (ALERT_PER_VIEW, limit):
+        for view, docs in queues:
+            mine = sum(1 for c in chosen if c["alert_view"] == view["id"])
+            for d in docs:
+                if len(chosen) >= limit or mine >= per_view:
+                    break
+                if d["id"] in taken:
+                    continue
+                chosen.append({**d, "alert": view["name"], "alert_view": view["id"],
+                               "alert_link": view_link(base, view.get("filters") or {})})
+                taken.add(d["id"])
+                mine += 1
+    order = {v["id"]: i for i, (v, _) in enumerate(queues)}
+    return sorted(chosen, key=lambda c: (order[c["alert_view"]], _rank(c)))
+
+
+async def choose_for(member: dict, now=None, base: str = "") -> list[dict]:
+    """What this person's email would hold now: first new findings matching their alerts (F15.2), then recent
+    findings in their choices, minus any they were already sent (F8.1b), picked by severity with a mix of
+    markets, MAX_ITEMS in all."""
     now = now or utcnow()
-    recent = await findings_for(member, now - timedelta(days=LOOKBACK_DAYS))
-    sent = await already_sent(member["user_id"], [f["id"] for f in recent])
-    return pick([f for f in recent if f["id"] not in sent])
+    since = now - timedelta(days=LOOKBACK_DAYS)
+    recent = await findings_for(member, since)
+    matches = await alert_matches(member, since)
+    ids = {f["id"] for f in recent} | {d["id"] for _, docs in matches for d in docs}
+    sent = await already_sent(member["user_id"], list(ids))
+    alerts = pick_alerts(matches, sent, base)
+    skip = sent | {a["id"] for a in alerts}
+    return alerts + pick([f for f in recent if f["id"] not in skip], MAX_ITEMS - len(alerts))
 
 
 async def record_sent(user_id: str, findings: list[dict], day: str) -> None:
@@ -190,11 +268,40 @@ def safe_items(findings: list[dict], base: str) -> list[dict]:
     return kept
 
 
+def alert_name(name: str) -> str:
+    """A saved view's name as the email shows it. People type these, so a name the email guard would refuse (one
+    asking for a password, say) becomes "your saved view" rather than stopping the whole email."""
+    name = " ".join((name or "").split())[:60]
+    try:
+        _assert_safe_email(name, f"<p>{escape(name)}</p>")
+    except ValueError:
+        return "your saved view"
+    return name or "your saved view"
+
+
+def _alert_groups(findings: list[dict]) -> list[tuple[str, str, list[dict]]]:
+    """(name, board link, findings) for each alert, in the order the findings come."""
+    groups: dict[str, tuple[str, str, list[dict]]] = {}
+    for f in findings:
+        if f.get("alert"):
+            groups.setdefault(f["alert_view"], (alert_name(f["alert"]), f["alert_link"], []))[2].append(f)
+    return list(groups.values())
+
+
+def _section_html(title: str, link: str | None = None) -> str:
+    more = f' &nbsp;·&nbsp; {_anchor(link, "See all matches", "See all matches")}' if link and _https_ok(link) else ""
+    return (f'<tr><td style="padding:20px 0 0"><p style="{FONT};font-size:13px;font-weight:bold;color:#047857;'
+            f'margin:0">{escape(title)}{more}</p></td></tr>')
+
+
 def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, str, str]:
     """(subject, html, text) for one person's email. With fewer than QUIET_BELOW findings it is a short
-    quiet-day note (F8.1c)."""
+    quiet-day note (F8.1c). Alert matches (F15.2) come first, under each alert's name."""
     b = escape(base)
     n = len(findings)
+    groups = _alert_groups(findings)
+    rest = [f for f in findings if not f.get("alert")]
+    k = n - len(rest)
     quiet = n < QUIET_BELOW
     if quiet:
         subject = f"{EMAIL_FROM_NAME}: a quiet day"
@@ -202,11 +309,19 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         lead = ("No new fintech problems passed our checks since your last email." if n == 0 else
                 f"Only {n} new fintech problem{'' if n == 1 else 's'} passed our checks since your last email.")
     else:
-        subject = f"{EMAIL_FROM_NAME}: {n} fintech problems today"
+        subject = f"{EMAIL_FROM_NAME}: {n} fintech problems today" + (f", {k} from your alerts" if k else "")
         heading = f"{n} fintech problems today"
         lead = "Picked by severity across your markets and categories. Each one links to its source."
+    if k:
+        lead += f" {k} match{'es' if k > 1 else ''} your alerts."
     unsub = f"{base}/unsubscribe?token={member.get('unsub_token', '')}"
-    rows = "".join(_item_html(f, base, member) for f in findings)
+    rows = "".join(_section_html(f"Alert: {name}", link) + "".join(_item_html(f, base, member) for f in fs)
+                   for name, link, fs in groups)
+    if groups and rest:
+        rows += _section_html("More fintech problems")
+    rows += "".join(_item_html(f, base, member) for f in rest)
+    alerts_note = (f'Alerts come from your saved views: <a href="{b}/live" style="color:#64748b">change or turn them '
+                   'off on the live board</a>.<br>' if k else "")
     html = (
         f'<div style="display:none;max-height:0;overflow:hidden">{escape(lead)}</div>'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9">'
@@ -223,13 +338,22 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         f'<p style="{FONT};font-size:12px;line-height:1.5;color:#64748b;margin:22px 0 0">Summaries and product ideas are '
         'written by an AI model and may contain errors. Check each source before you act. '
         'This is not legal or investment advice.<br>'
-        f'Sent by {escape(EMAIL_FROM_NAME)} because you asked for the daily email. We never ask for your password '
-        f'or card details by email. <a href="{b}/account" style="color:#64748b">Change what you get</a> &nbsp;·&nbsp; '
+        f'{alerts_note}Sent by {escape(EMAIL_FROM_NAME)} because you asked for the daily email. We never ask for your '
+        f'password or card details by email. <a href="{b}/account" style="color:#64748b">Change what you get</a> '
+        '&nbsp;·&nbsp; '
         f'<a href="{escape(unsub)}" style="color:#64748b">Unsubscribe</a></p>'
         '</td></tr></table></td></tr></table>')
+    parts = []
+    for name, link, fs in groups:
+        parts.append(f"ALERT: {name}\nSee all matches: {link}")
+        parts += [_item_text(f, base, member) for f in fs]
+    if groups and rest:
+        parts.append("MORE FINTECH PROBLEMS")
+    parts += [_item_text(f, base, member) for f in rest]
     text = "\n\n".join([
-        heading, lead, *(_item_text(f, base, member) for f in findings),
+        heading, lead, *parts,
         f"Open the live board: {base}/live",
+        *([f"Alerts come from your saved views. Change or turn them off on the live board: {base}/live"] if k else []),
         "Summaries and product ideas are written by an AI model and may contain errors. Check each source before you act. "
         "This is not legal or investment advice.",
         f"Change what you get: {base}/account",
@@ -284,7 +408,7 @@ async def send_digest_to(member: dict, base: str, day: str, record: bool = True)
     record=False, so their real email still holds the same findings."""
     if not member.get("email"):
         return False
-    findings, subject, html, text = build(member, base, await choose_for(member))
+    findings, subject, html, text = build(member, base, await choose_for(member, base=base))
     key = f"daily-{member['user_id']}-{day}" if record else f"test-{member['user_id']}-{utcnow():%Y%m%d%H%M}"
     await send_email(to=[member["email"]], subject=subject, html=html, text=text,
                      email_headers=unsubscribe_headers(member, base), idempotency_key=key)
@@ -311,15 +435,23 @@ async def _claim(user_id: str, day: str) -> dict | None:
             projection={"_id": 0}, return_document=ReturnDocument.AFTER)
 
 
-async def _planned(member: dict, row: dict) -> list[dict]:
-    """The findings for this send. A retry uses the ones the first attempt planned, so if that attempt did
-    reach Resend, the same idempotency key and the same email make sure it isn't sent twice."""
+ALERT_KEYS = ("alert", "alert_view", "alert_link")
+
+
+async def _planned(member: dict, row: dict, base: str) -> list[dict]:
+    """The findings for this send. A retry uses the ones the first attempt planned, in the same order and with the
+    same alert labels, so if that attempt did reach Resend, the same idempotency key and the same email make sure
+    it isn't sent twice."""
     if row.get("planned"):
-        docs = await db.findings.find({"id": {"$in": row["planned"]}, "status": "published"}, {"_id": 0}).to_list(50)
-        return sorted(docs, key=_rank)
-    findings = await choose_for(member)
-    await db.digest_sends.update_one({"user_id": member["user_id"], "day": row["day"]},
-                                     {"$set": {"planned": [f["id"] for f in findings]}})
+        docs = {d["id"]: d for d in await db.findings.find(
+            {"id": {"$in": row["planned"]}, "status": "published"}, {"_id": 0}).to_list(50)}
+        labels = row.get("planned_alerts") or {}
+        planned = [{**docs[i], **labels.get(i, {})} for i in row["planned"] if i in docs]
+        return [f for f in planned if f.get("alert")] + sorted((f for f in planned if not f.get("alert")), key=_rank)
+    findings = await choose_for(member, base=base)
+    await db.digest_sends.update_one({"user_id": member["user_id"], "day": row["day"]}, {"$set": {
+        "planned": [f["id"] for f in findings],
+        "planned_alerts": {f["id"]: {k: f[k] for k in ALERT_KEYS} for f in findings if f.get("alert")}}})
     return findings
 
 
@@ -336,7 +468,7 @@ async def send_daily_email(member: dict, base: str, day: str, sweep_fresh: bool 
     if row is None:
         return "already"
     try:
-        findings, subject, html, text = build(member, base, await _planned(member, row))
+        findings, subject, html, text = build(member, base, await _planned(member, row, base))
         if len(findings) < QUIET_BELOW and not sweep_fresh:
             await _finish(uid, day, "skipped", reason="no recent sweep")
             return "skipped"
