@@ -91,16 +91,21 @@ Render only asks for these values when the Blueprint is first created. A value a
 
 Every push to `main` redeploys the app.
 
-## Scheduled sweeps (GitHub Actions)
+## Scheduled sweep and daily email (GitHub Actions)
 
-`.github/workflows/scheduled-sweep.yml` asks the backend to run a sweep at 00:30, 05:30, 10:30, 15:30 and 20:30 UTC. It needs the app's public address, so it does nothing until the app is online (see above). Then, in the GitHub repository, go to **Settings > Secrets and variables > Actions** and add:
+Two workflows drive the app:
+
+- `.github/workflows/scheduled-sweep.yml` asks the backend to run one sweep a day, at 00:30 UTC (06:00 in India).
+- `.github/workflows/daily-email.yml` asks it to send the daily email at 03:30 UTC (09:00 in India, 11:30 in Singapore). The three hours between them give editors time to review the findings the sweep held back. A catch-up run at 05:30 UTC sends only to people the first run missed, for example after a temporary email failure. Nobody gets more than one email a day, even if a run repeats.
+
+Both need the app's public address, so they do nothing until the app is online (see above). Then, in the GitHub repository, go to **Settings > Secrets and variables > Actions** and add:
 
 | Kind | Name | Value |
 | --- | --- | --- |
 | Variable | `RADAR_URL` | The app's address, for example `https://fintech-problem-radar.onrender.com` |
 | Secret | `WEBHOOK_CRON_SECRET` | The same value as on the server |
 
-To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start scheduled runs some minutes late, and in a public repository it turns schedules off after 60 days with no activity in the repository; turn it back on from the Actions tab.
+To test them, open **Actions > Scheduled sweep** or **Actions > Daily email**, then **Run workflow**. GitHub may start scheduled runs some minutes late, and in a public repository it turns schedules off after 60 days with no activity in the repository; turn it back on from the Actions tab.
 
 ## Folders
 
@@ -157,6 +162,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - The board filters by several markets and categories at once (a market choice includes Global findings), every filter is kept in the page address so a filtered board can be shared by link, and market replaces region everywhere.
 - Every member, free or Pro, chooses the markets and categories their email covers (all five markets at first); more than one email a day stays Pro.
 - The daily email holds up to 8 published findings by severity with a mix of markets, each with a two-line problem, source link, product idea and a link to its page; it never repeats a finding, and a quiet day gets a short note.
+- One sweep a day at 00:30 UTC and one email a day at 03:30 UTC, leaving time for review; a repeated email run sends nobody a second email, and the emails-per-day setting is gone.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

@@ -21,11 +21,11 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Each subscriber gets no more than one email per day, even if the job runs twice
 - **Depends on:** F8.1, F1.5
-- **Code:** Change. Main files: digest.py, the GitHub Actions schedule from F1.5
+- **Code:** Change. Main files: backend/lib/digest.py, routers/admin.py, .github/workflows/scheduled-sweep.yml, .github/workflows/daily-email.yml
 
-- [ ] **[F8.2a](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2a-set-one-sweep-a-day.md)** Set one sweep a day (DevOps)
-- [ ] **[F8.2b](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2b-update-the-send-slot-logic-today-free-users-get.md)** Update the send-slot logic: today free users get email only from the first UTC slot, so a new job time could send nothing (Backend)
-- [ ] **[F8.2c](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2c-leave-review-time-between-the-sweep-and-the-email.md)** Leave review time between the sweep and the email (Backend)
+- [x] **[F8.2a](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2a-set-one-sweep-a-day.md)** Set one sweep a day (DevOps)
+- [x] **[F8.2b](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2b-update-the-send-slot-logic-today-free-users-get.md)** Update the send-slot logic: today free users get email only from the first UTC slot, so a new job time could send nothing (Backend)
+- [x] **[F8.2c](F08-daily-email/F8.2-fix-the-sending-schedule/F8.2c-leave-review-time-between-the-sweep-and-the-email.md)** Leave review time between the sweep and the email (Backend)
 
 ## [F8.3 Handle email failures](F08-daily-email/F8.3-handle-email-failures/README.md)
 
