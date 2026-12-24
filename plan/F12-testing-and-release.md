@@ -41,7 +41,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - [ ] **[F12.4a](F12-testing-and-release/F12.4-release/F12.4a-run-three-scheduled-sweeps-in-a-row-with-no.md)** Run three scheduled sweeps in a row with no unnoticed failure (QA)
 - [x] **[F12.4b](F12-testing-and-release/F12.4-release/F12.4b-confirm-a-bad-finding-can-be-withdrawn-within.md)** Confirm a bad finding can be withdrawn within five minutes (QA)
-- [ ] **[F12.4c](F12-testing-and-release/F12.4-release/F12.4c-write-and-test-the-steps-to-restore-the-previous.md)** Write and test the steps to restore the previous version (DevOps)
+- [x] **[F12.4c](F12-testing-and-release/F12.4-release/F12.4c-write-and-test-the-steps-to-restore-the-previous.md)** Write and test the steps to restore the previous version (DevOps)
 - [ ] **[F12.4d](F12-testing-and-release/F12.4-release/F12.4d-release-to-beta-users-first.md)** Release to beta users first (DevOps)
 - [ ] **[F12.4e](F12-testing-and-release/F12.4-release/F12.4e-update-the-readme-s-current-state-once-f1-to-f3.md)** Update the README's current state once F1 to F3 are done (Content)
 
