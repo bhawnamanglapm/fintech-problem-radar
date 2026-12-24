@@ -31,9 +31,9 @@ jobs:
           file=$(ls decisions | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}\.json$' | sort | tail -n 1)
           echo "Sending decisions/$file"
           jq '{approve: (.approve // []), reject: (.reject // []), edits: (.edits // []), reviews: (.reviews // [])}' "decisions/$file" > "$RUNNER_TEMP/body.json"
-          # A sleeping free server takes about a minute to wake. Sending the same file twice changes nothing.
+          # A sleeping free server answers 502 while it wakes, which took over a minute on 2026-12-25; keep trying for a few. Sending the same file twice changes nothing.
           curl --fail-with-body --silent --show-error \
-            --retry 5 --retry-all-errors --max-time 90 \
+            --retry 14 --retry-delay 15 --retry-all-errors --max-time 90 \
             -X POST "${RADAR_URL%/}/api/cron/decisions" \
             -H "Authorization: Bearer $CRON_SECRET" \
             -H "Content-Type: application/json" \

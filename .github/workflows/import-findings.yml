@@ -35,9 +35,9 @@ jobs:
           file=$(ls research | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | sort | tail -n 1)
           echo "Sending research/$file"
           jq --arg run "$RUN_ID" '{run_id: $run, items: .}' "research/$file" > "$RUNNER_TEMP/body.json"
-          # A sleeping free server takes about a minute to wake.
+          # A sleeping free server answers 502 while it wakes, which took over a minute on 2026-12-25; keep trying for a few.
           curl --fail-with-body --silent --show-error \
-            --retry 5 --retry-all-errors --max-time 90 \
+            --retry 14 --retry-delay 15 --retry-all-errors --max-time 90 \
             -X POST "${RADAR_URL%/}/api/cron/findings" \
             -H "Authorization: Bearer $CRON_SECRET" \
             -H "Content-Type: application/json" \
