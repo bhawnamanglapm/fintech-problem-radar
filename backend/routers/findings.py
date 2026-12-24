@@ -127,10 +127,18 @@ async def facets(demo: bool = False):
     return Facets(brands=[b for b, _ in brands.most_common(40)])
 
 
+SEARCHES_PER_MINUTE = 120  # board pages and searches from one address (F11.3a); a person filtering makes a few
+
+
+async def search_limit(request: Request) -> None:
+    await auth.rate_limit(f"search-ip:{auth.client_ip(request)}", SEARCHES_PER_MINUTE, 60)
+
+
 @router.get("/demo/findings", response_model=FindingList)
 async def demo_findings(q: str = FilterQ["q"], category: str = FilterQ["category"], severity_min: int = FilterQ["severity_min"],
                         market: str = FilterQ["market"], brand: str = FilterQ["brand"], sort: str = FilterQ["sort"],
-                        page: int = FilterQ["page"], page_size: int = FilterQ["page_size"]):
+                        page: int = FilterQ["page"], page_size: int = FilterQ["page_size"],
+                        _: None = Depends(search_limit)):
     return await list_findings(True, q, category, severity_min, market, brand, sort, page, page_size)
 
 
@@ -146,7 +154,7 @@ async def demo_finding(finding_id: str):
 async def live_findings(q: str = FilterQ["q"], category: str = FilterQ["category"], severity_min: int = FilterQ["severity_min"],
                         market: str = FilterQ["market"], brand: str = FilterQ["brand"], sort: str = FilterQ["sort"],
                         page: int = FilterQ["page"], page_size: int = FilterQ["page_size"],
-                        _: None = Depends(board_access)):
+                        _: None = Depends(board_access), _limit: None = Depends(search_limit)):
     return await list_findings(False, q, category, severity_min, market, brand, sort, page, page_size)
 
 

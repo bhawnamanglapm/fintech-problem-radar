@@ -102,17 +102,23 @@ async def delete_account(body: DeleteAccountIn, request: Request, response: Resp
     return {"ok": True}
 
 
+UNSUBSCRIBES_PER_HOUR = 30   # from the unsubscribe page, per address (F11.3a)
+ONE_CLICKS_PER_HOUR = 300    # mail providers send one-click unsubscribes from shared servers, so this is higher
+
+
 @router.post("/unsubscribe")
-async def unsubscribe(body: UnsubscribeIn):
+async def unsubscribe(body: UnsubscribeIn, request: Request):
+    await auth.rate_limit(f"unsub-ip:{auth.client_ip(request)}", UNSUBSCRIBES_PER_HOUR, 3600)
     if not await withdraw_by_token(body.token, "unsubscribe link"):
         raise HTTPException(404, "This unsubscribe link is not valid")
     return {"ok": True}
 
 
 @router.post("/unsubscribe/one-click")
-async def unsubscribe_one_click(token: str = Query(min_length=8)):
+async def unsubscribe_one_click(request: Request, token: str = Query(min_length=8)):
     """The List-Unsubscribe-Post target (RFC 8058, F8.3c): Gmail and others post here, with no cookie, when the
     person presses their own Unsubscribe button. The token is in the address the header gives."""
+    await auth.rate_limit(f"one-click-ip:{auth.client_ip(request)}", ONE_CLICKS_PER_HOUR, 3600)
     if not await withdraw_by_token(token, "one-click unsubscribe"):
         raise HTTPException(404, "This unsubscribe link is not valid")
     return {"ok": True}
