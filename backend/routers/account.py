@@ -9,7 +9,7 @@ from routers.admin import app_base
 
 logger = logging.getLogger(__name__)
 from lib.members import current_member, has_pro_access, pro_gate_on, require_pro
-from models.schemas import CATEGORIES, Me, Prefs, SavedView, SavedViewIn, UnsubscribeIn
+from models.schemas import Me, Prefs, SavedView, SavedViewIn, UnsubscribeIn
 
 router = APIRouter()
 
@@ -42,10 +42,13 @@ async def me(request: Request, background: BackgroundTasks, member: dict = Depen
 
 @router.put("/me/prefs", response_model=Me)
 async def update_prefs(prefs: Prefs, member: dict = Depends(current_member)):
+    """Anyone signed in chooses their categories and markets (F7.2b); more than one email a day is Pro."""
     if not prefs.categories:
         raise HTTPException(422, "Pick at least one category")
-    if not has_pro_access(member) and (prefs.digest_per_day != 1 or sorted(prefs.categories) != sorted(CATEGORIES)):
-        raise HTTPException(402, "Digest frequency and categories are Pro features")
+    if not prefs.markets:
+        raise HTTPException(422, "Pick at least one market")
+    if not has_pro_access(member) and prefs.digest_per_day != 1:
+        raise HTTPException(402, "More than one email a day is a Pro feature")
     await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"prefs": prefs.model_dump()}})
     return to_me({**member, "prefs": prefs.model_dump()})
 

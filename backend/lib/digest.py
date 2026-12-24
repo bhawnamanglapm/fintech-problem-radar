@@ -5,11 +5,12 @@ from datetime import timedelta
 from html import escape
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from emailer import EMAIL_FROM_NAME, send_email
 from lib.db import db
 from lib.members import IN_ENV, has_pro_access
-from models.schemas import CATEGORIES, utcnow
+from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, Prefs, utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -83,10 +84,17 @@ def render_welcome(member: dict, base: str) -> str:
 async def findings_for(member: dict, since) -> list[dict]:
     # Published findings only, by when they went public (F5.1b): one an editor approves days after the sweep
     # found it still reaches the next digest.
+    # The member's categories and markets choose what goes in, free or Pro (F7.2). A Global finding spans
+    # several markets, so it goes to everyone with any market; with all five chosen nothing is left out.
     q: dict = {"is_demo": False, "status": "published", "published_at": {"$gt": since}}
-    cats = (member.get("prefs") or {}).get("categories") or CATEGORIES
-    if has_pro_access(member):
-        q["category"] = {"$in": cats}
+    try:
+        prefs = Prefs(**(member.get("prefs") or {}))
+    except ValidationError:  # an old or damaged setting must not stop everyone's email
+        prefs = Prefs()
+    if set(prefs.categories) != set(CATEGORIES):
+        q["category"] = {"$in": prefs.categories or CATEGORIES}
+    if prefs.markets and set(prefs.markets) != set(CHOOSABLE_MARKETS):
+        q["market"] = {"$in": [*prefs.markets, "Global"]}
     return await db.findings.find(q, {"_id": 0}).sort("published_at", -1).limit(200).to_list(200)
 
 

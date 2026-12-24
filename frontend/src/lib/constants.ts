@@ -5,7 +5,7 @@ import type { Category, Confidence, KeyDateLabel, Market, ViewFilters } from "./
 export const CATEGORIES: Category[] = ["customer_pain", "regulation", "outage", "industry"];
 
 /** The markets a person chooses from (F7). A Global finding spans several, so every choice includes it. */
-export const MARKETS: Market[] = ["India", "US", "UK", "EU", "Singapore"];
+export const MARKETS: Exclude<Market, "Global">[] = ["India", "US", "UK", "EU", "Singapore"];
 const ALL_MARKETS: Market[] = [...MARKETS, "Global"];
 
 /** The items of a comma-separated filter. */

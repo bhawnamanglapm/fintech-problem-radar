@@ -15,6 +15,7 @@ MARKETS: list[str] = ["India", "US", "UK", "EU", "Singapore", "Global"]
 # The markets a person chooses from (F7). A Global finding spans several markets, so every market choice
 # includes it.
 CHOOSABLE_MARKETS: list[str] = ["India", "US", "UK", "EU", "Singapore"]
+ChoosableMarket = Literal["India", "US", "UK", "EU", "Singapore"]
 Confidence = Literal["official", "reported", "user_complaint"]
 KeyDateLabel = Literal["takes_effect", "comments_close", "other"]
 Status = Literal["pending", "published", "rejected", "withdrawn"]
@@ -207,9 +208,22 @@ class PublicStats(BaseModel):
 
 
 class Prefs(BaseModel):
+    """What a member's email holds. Everyone starts with every category and all five markets (F7.2a); an
+    account saved before F7.2 has no markets and gets all five."""
     digest_per_day: int = Field(1, ge=1, le=5)
     categories: list[Category] = Field(default_factory=lambda: list(CATEGORIES))
+    markets: list[ChoosableMarket] = Field(default_factory=lambda: list(CHOOSABLE_MARKETS))
     email_on: bool = True
+
+    @field_validator("categories")
+    @classmethod
+    def _tidy_categories(cls, v: list[str]) -> list[str]:
+        return [c for c in CATEGORIES if c in v]
+
+    @field_validator("markets")
+    @classmethod
+    def _tidy_markets(cls, v: list[str]) -> list[str]:
+        return [m for m in CHOOSABLE_MARKETS if m in v]
 
 
 class Me(BaseModel):

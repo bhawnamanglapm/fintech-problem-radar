@@ -12,10 +12,12 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { PageShell } from "@/components/Layout";
 import { MonoLabel } from "@/components/Radar";
 import { ApiError, apiPost, apiPut } from "@/lib/api";
-import { CATEGORIES, CATEGORY_META } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_META, MARKETS } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import type { Category, Me, Prefs, StatusOut } from "@/lib/types";
+
+type ChoosableMarket = Prefs["markets"][number];
 
 export default function Account() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -32,7 +34,7 @@ export default function Account() {
       qc.setQueryData(["me"], data);
       toast.success("Preferences saved");
     },
-    onError: (e) => toast.error(e instanceof ApiError && e.status === 402 ? "That setting is a Pro feature" : "Could not save preferences"),
+    onError: (e) => toast.error(e instanceof ApiError && e.status === 402 ? "That setting is a Pro feature" : errorDetail(e, "Could not save preferences")),
   });
   const cancel = useMutation({
     mutationFn: () => apiPost<StatusOut>("/billing/cancel"),
@@ -61,7 +63,12 @@ export default function Account() {
   const toggleCat = (c: Category) => {
     if (!prefs) return;
     const has = prefs.categories.includes(c);
-    setPrefs({ ...prefs, categories: has ? prefs.categories.filter((x) => x !== c) : [...prefs.categories, c] });
+    setPrefs({ ...prefs, categories: has ? prefs.categories.filter((x) => x !== c) : CATEGORIES.filter((x) => x === c || prefs.categories.includes(x)) });
+  };
+  const toggleMarket = (mk: ChoosableMarket) => {
+    if (!prefs) return;
+    const has = prefs.markets.includes(mk);
+    setPrefs({ ...prefs, markets: has ? prefs.markets.filter((x) => x !== mk) : MARKETS.filter((x) => x === mk || prefs.markets.includes(x)) });
   };
 
   return (
@@ -130,19 +137,34 @@ export default function Account() {
               <p className="mt-1.5 text-xs text-slate-500">Sent after the scheduled sweeps (UTC 00:30, 05:30, 10:30, 15:30, 20:30). Only sent when there's something new.</p>
             </div>
 
-            <div className={cn("mt-6", !pro && "opacity-60")}>
-              <Label className="text-slate-200">Categories {!pro && <span className="ml-2 text-xs text-emerald-300">Pro</span>}</Label>
+            <fieldset className="mt-6">
+              <legend className="text-sm font-medium text-slate-200">Categories</legend>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {CATEGORIES.map((c) => (
                   <label key={c} className="flex items-center gap-3 rounded-md border border-slate-800 px-3 py-2.5">
-                    <Checkbox checked={prefs.categories.includes(c)} disabled={!pro} onCheckedChange={() => toggleCat(c)} data-testid={`account-category-${c}`} />
+                    <Checkbox checked={prefs.categories.includes(c)} onCheckedChange={() => toggleCat(c)} data-testid={`account-category-${c}`} />
                     <span className="text-sm text-slate-200">{CATEGORY_META[c].label}</span>
                   </label>
                 ))}
               </div>
-            </div>
+              {prefs.categories.length === 0 && <p className="mt-1.5 text-xs text-amber-300" data-testid="account-categories-empty">Pick at least one category.</p>}
+            </fieldset>
 
-            <Button className="mt-6" onClick={() => save.mutate(prefs)} disabled={save.isPending || prefs.categories.length === 0} data-testid="account-save-prefs-button">
+            <fieldset className="mt-6">
+              <legend className="text-sm font-medium text-slate-200">Markets</legend>
+              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                {MARKETS.map((mk) => (
+                  <label key={mk} className="flex items-center gap-3 rounded-md border border-slate-800 px-3 py-2.5">
+                    <Checkbox checked={prefs.markets.includes(mk)} onCheckedChange={() => toggleMarket(mk)} data-testid={`account-market-${mk}`} />
+                    <span className="text-sm text-slate-200">{mk}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500">Findings that span several markets (Global) come with any choice.</p>
+              {prefs.markets.length === 0 && <p className="mt-1 text-xs text-amber-300" data-testid="account-markets-empty">Pick at least one market.</p>}
+            </fieldset>
+
+            <Button className="mt-6" onClick={() => save.mutate(prefs)} disabled={save.isPending || prefs.categories.length === 0 || prefs.markets.length === 0} data-testid="account-save-prefs-button">
               {save.isPending && <Loader2 className="size-4 animate-spin" />} Save preferences
             </Button>
           </section>
