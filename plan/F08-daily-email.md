@@ -31,8 +31,8 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** A failed send is retried without sending twice
 - **Depends on:** F8.2
-- **Code:** Change. Main files: digest.py, emailer.py
+- **Code:** Change. Main files: backend/lib/digest.py, backend/lib/email_events.py, backend/routers/account.py, backend/routers/admin.py, backend/tests/test_email_failures.py
 
-- [ ] **[F8.3a](F08-daily-email/F8.3-handle-email-failures/F8.3a-record-sent-failed-and-skipped-for-each-person.md)** Record sent, failed and skipped for each person (Backend)
-- [ ] **[F8.3b](F08-daily-email/F8.3-handle-email-failures/F8.3b-retry-temporary-failures-stop-sending-to.md)** Retry temporary failures; stop sending to addresses that bounce (Backend)
-- [ ] **[F8.3c](F08-daily-email/F8.3-handle-email-failures/F8.3c-check-that-resend-emails-carry-the-standard-one.md)** Check that Resend emails carry the standard one-click unsubscribe header (Backend)
+- [x] **[F8.3a](F08-daily-email/F8.3-handle-email-failures/F8.3a-record-sent-failed-and-skipped-for-each-person.md)** Record sent, failed and skipped for each person (Backend)
+- [x] **[F8.3b](F08-daily-email/F8.3-handle-email-failures/F8.3b-retry-temporary-failures-stop-sending-to.md)** Retry temporary failures; stop sending to addresses that bounce (Backend)
+- [x] **[F8.3c](F08-daily-email/F8.3-handle-email-failures/F8.3c-check-that-resend-emails-carry-the-standard-one.md)** Check that Resend emails carry the standard one-click unsubscribe header (Backend)
