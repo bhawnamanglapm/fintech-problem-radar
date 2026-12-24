@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageShell } from "@/components/Layout";
 import { MonoLabel } from "@/components/Radar";
+import { PushToggle } from "@/components/PushToggle";
 import { RunSweepButton, useSweeps } from "@/components/RunSweep";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
@@ -194,6 +195,8 @@ export default function Admin() {
             </TableBody>
           </Table>
         </section>
+
+        <PushToggle />
 
         {alerts.data && <Alerts alerts={alerts.data.slice(0, 10)} />}
 

@@ -20,6 +20,9 @@ cryptography>=42.0.8
 # The sweep
 anthropic>=2.25,<3
 
+# Phone notifications for editors
+pywebpush==2.5.0
+
 # Email through Resend
 httpx>=0.27.0
 

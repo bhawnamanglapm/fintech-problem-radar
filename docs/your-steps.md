@@ -117,7 +117,13 @@ A scheduled Claude task researches new findings every morning. It uses your Clau
 3. **You approve, from your phone if you like.** When a batch adds findings, each address in `ADMIN_EMAIL` that has an
    account gets one email with everything waiting. **Approve** and **Reject** open a page that asks you to confirm; no
    sign-in needed. The links work for 7 days, so don't forward the email. The same findings wait in
-   **Admin > Review**. There is nothing to merge and no redeploy. The automatic claim
+   **Admin > Review**. There is nothing to merge and no redeploy.
+   - **On a notification:** turn it on once per phone at **Admin > Notifications on this device**. On Android and
+     computers, Approve and Reject on the notification act at once. iPhones show no buttons: tap it to open the
+     finding. On iPhone, first add the site to the Home Screen from Safari and open it from there.
+   - **In the Claude app:** open the daily task's chat and reply, for example, "approve 1, 3, reject 2". Claude pushes
+     your choices to `findings-inbox`, and the "Apply decisions" workflow sends them to the site. They are recorded as
+     "reply in the Claude app", and the choices are visible in the public repo. The automatic claim
    check has not run on them, so compare each claim with its source page first, as was done for Avant.
 4. **To pause it,** turn the task off in Claude's scheduled tasks. It keeps working after the first paid sweep, so turn
    it off then if you don't want both.

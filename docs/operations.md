@@ -84,7 +84,7 @@ python backup.py restore FOLDER --into NEW  # restore into an empty database, th
 - never in this repository (`backups/` is ignored by git);
 - never as a CI artifact of this public repository.
 
-**What it leaves out:** short-lived sign-in data (`auth_hits`, `login_tokens`, `oauth_states` and `review_links`).
+**What it leaves out:** short-lived sign-in data (`auth_hits`, `login_tokens`, `oauth_states` and `review_links`) and `push_subscriptions` (turn notifications on again after a restore).
 
 **What it doesn't copy:** indexes. The app creates them when it starts.
 

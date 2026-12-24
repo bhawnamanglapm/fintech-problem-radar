@@ -14,10 +14,12 @@ from lib.metrics import Metrics, compute as compute_metrics
 from lib import monitoring
 from lib.costs import month_spend
 from lib.sweep import execute_sweep, running_sweep, start_sweep
+from routers.review import apply_decisions
 from models.schemas import (Alert, AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, Spend, SweepRun,
                             utcnow)
 
 router = APIRouter()
+MAX_DECISIONS = 50
 
 
 def app_base(request: Request) -> str:
@@ -73,6 +75,22 @@ async def cron_findings(request: Request, background: BackgroundTasks):
         raise HTTPException(400, "items must be a list of findings")
     background.add_task(queue_and_email, items, f"research-{today_iso()}", app_base(request), run_key)
     return {"accepted": True, "items": len(items)}
+
+
+@router.post("/cron/decisions")
+async def cron_decisions(request: Request):
+    """The editor's choices from the Claude app, sent by apply-decisions.yml. Answers what happened to each one.
+    Not deduplicated by run id: only a pending finding can be decided, so a repeat changes nothing."""
+    _check_cron_secret(request)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    lists = [body.get(k, []) for k in ("approve", "reject")] if isinstance(body, dict) else []
+    if (not lists or not all(isinstance(x, list) and all(isinstance(u, str) for u in x) for x in lists)
+            or not 1 <= sum(map(len, lists)) <= MAX_DECISIONS):
+        raise HTTPException(400, f"Send approve and reject lists of source addresses, up to {MAX_DECISIONS} in all")
+    return {"results": await apply_decisions(*lists)}
 
 
 @router.get("/admin/alerts", response_model=list[Alert])
@@ -142,13 +160,17 @@ async def set_role(user_id: str, body: RoleIn, admin: dict = Depends(require_rol
 
 # ---------- schedules (GitHub Actions: .github/workflows/scheduled-sweep.yml and daily-email.yml) ----------
 
-async def _cron_run_key(request: Request, kind: str) -> str | None:
-    """Checks the shared secret and records the run; None when this run was already received."""
+def _check_cron_secret(request: Request) -> None:
     secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
     auth = request.headers.get("authorization", "")
     token = auth[7:] if auth.lower().startswith("bearer ") else ""
     if not secret or not token or not hmac.compare_digest(token, secret):
         raise HTTPException(401, "Unauthorized")
+
+
+async def _cron_run_key(request: Request, kind: str) -> str | None:
+    """Checks the shared secret and records the run; None when this run was already received."""
+    _check_cron_secret(request)
     try:
         envelope = await request.json()
     except ValueError:

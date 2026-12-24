@@ -21,6 +21,7 @@ from lib.db import db
 from lib.digest import CATEGORY_LABELS, FONT, INK, LINK, MUTED, RULE, _anchor, _cut, _https_ok
 from lib.members import effective_role
 from models.schemas import utcnow
+from lib.push import push_new_findings
 from research import queue_findings
 
 logger = logging.getLogger(__name__)
@@ -148,5 +149,12 @@ async def send_review_email(base: str, run_key: str) -> int:
 
 async def queue_and_email(items: list, batch_id: str, base: str, run_key: str) -> None:
     """What /cron/findings runs in the background: save the batch, then ask for approval if it added anything."""
-    if await queue_findings(items, batch_id):
+    started = utcnow()
+    if not await queue_findings(items, batch_id):
+        return
+    try:
         await send_review_email(base, run_key)
+    finally:  # an email problem must not stop the notifications
+        new = await db.findings.find({"is_demo": False, "status": "pending", "sweep_id": batch_id,
+                                      "found_at": {"$gte": started}}, {"_id": 0}).sort("severity", -1).to_list(50)
+        await push_new_findings(new, base)
