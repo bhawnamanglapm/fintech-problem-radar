@@ -2,6 +2,7 @@
 
 import logging
 import os
+from datetime import timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -11,7 +12,9 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 mongo_url = os.environ["MONGO_URL"]
-client = AsyncIOMotorClient(mongo_url)
+# Mongo stores UTC; reading it back as timezone-aware UTC makes the API send times with their zone, so a
+# browser outside UTC doesn't read them as local time (they showed 5.5 hours off in India).
+client = AsyncIOMotorClient(mongo_url, tz_aware=True, tzinfo=timezone.utc)
 db = client[os.environ["DB_NAME"]]
 
 logger = logging.getLogger(__name__)

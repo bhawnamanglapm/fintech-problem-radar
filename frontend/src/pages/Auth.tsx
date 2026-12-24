@@ -11,6 +11,7 @@ import { ApiError, apiPost } from "@/lib/api";
 import { errorDetail, useAuth } from "@/lib/auth";
 import { beginSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { usePublicConfig } from "@/lib/hooks";
 
 interface OkMessage {
   ok: boolean;
@@ -20,13 +21,18 @@ interface OkMessage {
 const IS_LOCAL = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
 function AuthLayout({ children }: { children: React.ReactNode }) {
+  const gate = !!usePublicConfig().data?.pro_gate;
   return (
     <PageShell>
       <div className="mx-auto grid min-h-[70vh] max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:px-8">
         <div className="hidden lg:block">
           <MonoLabel>Fintech Problem Radar</MonoLabel>
           <h1 className="mt-3 text-4xl font-bold tracking-tight">Real fintech problems, sourced and scored — every day.</h1>
-          <p className="mt-3 text-slate-400">Free account: one digest email a day. Pro: the live board, finding pages, trends and up to five digests a day.</p>
+          <p className="mt-3 text-slate-400">
+            {gate
+              ? "Free account: one digest email a day. Pro: the live board, finding pages, trends and up to five digests a day."
+              : "The board is open to everyone. An account adds the daily email, saved views and your preferences."}
+          </p>
           <RadarScope className="mt-10 w-64" />
         </div>
         <div className="flex items-center justify-center" data-testid="auth-form-container">

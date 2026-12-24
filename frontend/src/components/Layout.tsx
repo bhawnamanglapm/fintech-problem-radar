@@ -28,6 +28,7 @@ function NavItems({ isAdmin, onClick }: { isAdmin: boolean; onClick?: () => void
         <NavLink
           key={l.to}
           to={l.to}
+          end={l.to === "/admin"}
           onClick={onClick}
           data-testid={`nav-${l.label.toLowerCase().replace(/\s+/g, "-")}-link`}
           className={({ isActive }) =>

@@ -122,3 +122,12 @@ def test_page_size_is_capped():
         assert anon.get("/demo/findings", params={"page": 0}).status_code == 422
         first = anon.get("/demo/findings").json()
         assert first["page"] == 1 and first["page_size"] == 50
+
+
+def test_dates_are_sent_with_their_time_zone(shelf):
+    """Mongo returns UTC; without a zone a browser in India read every time 5.5 hours off (found in the browser check)."""
+    if shelf["gate"]:
+        pytest.skip("checked on the open board")
+    with httpx.Client(base_url=API_URL, timeout=30) as anon:
+        item = anon.get("/findings", params={"q": shelf["tag"], "page_size": 1}).json()["items"][0]
+    assert item["found_at"].endswith("Z") and item["published_at"].endswith("Z")
