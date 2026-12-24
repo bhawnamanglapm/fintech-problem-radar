@@ -31,12 +31,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Every field on the Finding fields tab marked as shown to readers is visible
 - **Depends on:** F2.2, F6.2
-- **Code:** Change. Main files: FindingDetail.tsx, FindingCard.tsx
+- **Code:** Change. Main files: frontend/src/pages/FindingDetail.tsx, frontend/src/lib/constants.ts, backend/lib/share.py, backend/server.py, backend/tests/test_share.py
 
-- [ ] **[F6.3a](F06-public-pages/F6.3-update-the-finding-page/F6.3a-show-source-publisher-and-date-near-the-title.md)** Show source, publisher and date near the title (Frontend)
-- [ ] **[F6.3b](F06-public-pages/F6.3-update-the-finding-page/F6.3b-add-confidence-label-key-date-buyer-and-existing.md)** Add confidence label, key date, buyer and existing solutions (Frontend)
-- [ ] **[F6.3c](F06-public-pages/F6.3-update-the-finding-page/F6.3c-label-the-summary-and-product-idea-as-ai-generated.md)** Label the summary and product idea as AI-generated (Frontend)
-- [ ] **[F6.3d](F06-public-pages/F6.3-update-the-finding-page/F6.3d-add-a-page-title-and-share-preview-for-each.md)** Add a page title and share preview for each finding (Frontend)
+- [x] **[F6.3a](F06-public-pages/F6.3-update-the-finding-page/F6.3a-show-source-publisher-and-date-near-the-title.md)** Show source, publisher and date near the title (Frontend)
+- [x] **[F6.3b](F06-public-pages/F6.3-update-the-finding-page/F6.3b-add-confidence-label-key-date-buyer-and-existing.md)** Add confidence label, key date, buyer and existing solutions (Frontend)
+- [x] **[F6.3c](F06-public-pages/F6.3-update-the-finding-page/F6.3c-label-the-summary-and-product-idea-as-ai-generated.md)** Label the summary and product idea as AI-generated (Frontend)
+- [x] **[F6.3d](F06-public-pages/F6.3-update-the-finding-page/F6.3d-add-a-page-title-and-share-preview-for-each.md)** Add a page title and share preview for each finding (Frontend)
 
 ## [F6.4 Make pages accessible](F06-public-pages/F6.4-make-pages-accessible/README.md)
 
