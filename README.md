@@ -155,6 +155,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - Finding page (F6.3): every reader field from the plan (market, confidence, publisher and date, other sources, key date, buyer, existing solutions), AI-written text labelled, and a per-finding tab title and link preview written by the server.
 - Accessibility checked with axe-core on every page (no problems found), with readable contrast, named form fields, a visible focus outline, a skip link and layouts that fit a 360-pixel phone; a screen-reader pass is still to do (docs/accessibility-check.md).
 - The board filters by several markets and categories at once (a market choice includes Global findings), every filter is kept in the page address so a filtered board can be shared by link, and market replaces region everywhere.
+- Every member, free or Pro, chooses the markets and categories their email covers (all five markets at first); more than one email a day stays Pro.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
