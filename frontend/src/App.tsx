@@ -8,6 +8,7 @@ import Live from "@/pages/Live";
 import FindingDetail from "@/pages/FindingDetail";
 import Trends from "@/pages/Trends";
 import Corrections from "@/pages/Corrections";
+import Saved from "@/pages/Saved";
 import Pricing from "@/pages/Pricing";
 import Account from "@/pages/Account";
 import Admin from "@/pages/Admin";
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/finding/:id" element={<FindingDetail demo={false} />} />
         <Route path="/trends" element={<Trends />} />
         <Route path="/corrections" element={<Corrections />} />
+        <Route path="/saved" element={<Saved />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/account" element={<Account />} />
         <Route path="/admin" element={<Admin />} />

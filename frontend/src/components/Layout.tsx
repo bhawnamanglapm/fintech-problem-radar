@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { CircleUser, LogOut, Menu, Radar as RadarIcon } from "lucide-react";
+import { Bookmark, CircleUser, LogOut, Menu, Radar as RadarIcon } from "lucide-react";
 import { Show } from "@/components/auth/AuthProvider";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
@@ -62,6 +62,9 @@ function UserMenu() {
         <DropdownMenuItem render={<Link to="/account" />} data-testid="nav-user-account">
           <CircleUser className="size-4" /> Account
         </DropdownMenuItem>
+        <DropdownMenuItem render={<Link to="/saved" />} data-testid="nav-user-saved">
+          <Bookmark className="size-4" /> Saved findings
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => signOut()} data-testid="nav-sign-out">
           <LogOut className="size-4" /> Sign out
         </DropdownMenuItem>
@@ -121,6 +124,7 @@ export function Navbar() {
                 <NavItems isAdmin={isAdmin} />
                 <Link to="/account" className="text-sm text-slate-400" data-testid="nav-mobile-account-link">Account</Link>
                 <Show when="signed-in">
+                  <Link to="/saved" className="text-sm text-slate-400" data-testid="nav-mobile-saved-link">Saved findings</Link>
                   <button onClick={() => signOut()} className="text-left text-sm text-slate-400" data-testid="nav-mobile-sign-out">Sign out</button>
                 </Show>
                 <Show when="signed-out">

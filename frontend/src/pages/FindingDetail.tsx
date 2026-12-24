@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { VoteBox } from "@/components/VoteBox";
+import { SaveFindingButton } from "@/components/SaveFindingButton";
 import { useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -322,6 +323,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                     <div className="mt-6 flex flex-wrap gap-2">
                       <Button onClick={copyIdea} className="gap-2" data-testid="finding-copy-idea-button"><Copy className="size-4" />{copied ? "Copied" : "Copy idea"}</Button>
                       <Button variant="outline" onClick={share} className="gap-2" data-testid="finding-share-button"><Share2 className="size-4" />Share</Button>
+                      <SaveFindingButton findingId={f.id} />
                     </div>
                     <PrdDraftBox id={f.id} demo={demo} />
                   </div>

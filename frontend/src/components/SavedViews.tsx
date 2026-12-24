@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Trash2, Plus } from "lucide-react";
+import { Bell, BellOff, Bookmark, Trash2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiDelete, apiGet, apiPost } from "@/lib/api";
+import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import { errorDetail } from "@/lib/auth";
+import { useMe } from "@/lib/hooks";
 import { CATEGORY_META, filtersToQuery, listOf } from "@/lib/constants";
 import type { Category, SavedView, ViewFilters } from "@/lib/types";
 
@@ -34,6 +37,26 @@ export function SavedViews({ current, apply }: { current: ViewFilters; apply: (f
     mutationFn: (id: string) => apiDelete(`/views/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["views"] }),
   });
+  // F15.2c: an alert puts new matching findings in the daily email; one switch turns every alert off
+  const setAlert = useMutation({
+    mutationFn: ({ id, alert }: { id: string; alert: boolean }) => apiPut<SavedView>(`/views/${id}/alert`, { alert }),
+    onSuccess: (v) => {
+      qc.setQueryData<SavedView[]>(["views"], (old) => old?.map((o) => (o.id === v.id ? v : o)));
+      toast.success(v.alert ? `Alert on: new matches for "${v.name}" come in your daily email` : `Alert off for "${v.name}"`);
+    },
+    onError: (e) => toast.error(errorDetail(e, "Could not change the alert")),
+  });
+  const allOff = useMutation({
+    mutationFn: () => apiPost<{ turned_off: number }>("/views/alerts/off"),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["views"] });
+      toast.success("All alerts are off");
+    },
+    onError: (e) => toast.error(errorDetail(e, "Could not turn the alerts off")),
+  });
+  const me = useMe();
+  const anyAlert = !!views.data?.some((v) => v.alert);
+  const emailOff = anyAlert && me.data && !me.data.prefs.email_on;
   const currentQs = filtersToQuery(current);
 
   return (
@@ -67,6 +90,18 @@ export function SavedViews({ current, apply }: { current: ViewFilters; apply: (f
                 <span className="block text-sm font-medium">{v.name}</span>
                 <span className="block truncate text-[11px] text-slate-500">{describe(v.filters)}</span>
               </button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-pressed={v.alert}
+                disabled={setAlert.isPending}
+                onClick={() => setAlert.mutate({ id: v.id, alert: !v.alert })}
+                data-testid={`saved-view-alert-${v.id}`}
+                aria-label={v.alert ? `Turn off the alert for ${v.name}` : `Alert me about new findings in ${v.name}`}
+                title={v.alert ? "Alert on: new matches come in your daily email" : "Turn on an alert"}
+              >
+                {v.alert ? <Bell className="size-3.5 text-emerald-400" /> : <BellOff className="size-3.5 text-slate-500" />}
+              </Button>
               <Button variant="ghost" size="icon-sm" onClick={() => remove.mutate(v.id)} data-testid={`saved-view-delete-${v.id}`} aria-label={`Delete ${v.name}`}>
                 <Trash2 className="size-3.5 text-slate-500" />
               </Button>
@@ -74,6 +109,24 @@ export function SavedViews({ current, apply }: { current: ViewFilters; apply: (f
           );
         })}
       </ul>
+      {!!views.data?.length && (
+        <p className="mt-3 text-[11px] leading-relaxed text-slate-500" data-testid="saved-views-alert-help">
+          The bell turns on an alert: new published findings that match come in your daily email, up to 5 a day across all alerts.
+          {anyAlert && (
+            <>
+              {" "}
+              <button type="button" onClick={() => allOff.mutate()} disabled={allOff.isPending} className="text-sky-400 underline underline-offset-2 hover:text-sky-300" data-testid="saved-views-alerts-off">
+                Turn all alerts off
+              </button>
+            </>
+          )}
+        </p>
+      )}
+      {emailOff && (
+        <p className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-100" data-testid="saved-views-email-off">
+          Your daily email is off, so alerts can't reach you. <Link to="/account" className="underline underline-offset-2">Turn it on in Account</Link>.
+        </p>
+      )}
     </div>
   );
 }

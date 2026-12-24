@@ -217,3 +217,46 @@ def test_reader_downloads_and_copies_a_prd_draft(page: Page, findings, tmp_path)
     assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == markdown
     wait_until(lambda: len([e for e in sent if e.get("name") == "prd_exported"]) == 2 or None, what="two events")
     assert all(e.get("finding_id") == f.id for e in sent if e.get("name") == "prd_exported")
+
+
+# ---------- F15: a reader saves findings and sets an alert ----------
+
+def test_reader_saves_a_finding_and_turns_an_alert_on_and_off(page: Page, people, findings):
+    f = findings("outage")
+    email = new_email("reader")
+    people.append(email)
+    follow_link(page, email)
+    uid = DB.users.find_one({"email": email})["user_id"]
+
+    # save from the finding page, find it on the saved page, open it, then remove it
+    page.goto(f"/finding/{f.id}")
+    save = page.get_by_test_id("finding-save-button")
+    save.click()
+    expect(save).to_have_attribute("aria-pressed", "true")
+    wait_until(lambda: DB.saved_findings.find_one({"user_id": uid, "finding_id": f.id}), what="the save")
+    page.goto("/saved")
+    expect(page.get_by_test_id(f"saved-item-{f.id}")).to_contain_text(f.title)
+    page.get_by_test_id(f"saved-link-{f.id}").click()
+    page.wait_for_url(f"**/finding/{f.id}")
+    expect(page.get_by_test_id("finding-save-button")).to_have_attribute("aria-pressed", "true")
+    page.goto("/saved")
+    page.get_by_test_id(f"saved-remove-{f.id}").click()
+    expect(page.get_by_test_id("saved-empty")).to_be_visible()
+    wait_until(lambda: DB.saved_findings.count_documents({"user_id": uid}) == 0 or None, what="the removal")
+
+    # save a view of the board, turn its alert on, then use the off switch
+    page.goto(f"/live?q={findings.tag}")
+    page.get_by_test_id("saved-view-name-input").fill("Tagged outages")
+    page.get_by_test_id("saved-view-save-button").click()
+    view = wait_until(lambda: DB.saved_views.find_one({"user_id": uid, "name": "Tagged outages"}), what="the view")
+    assert view["alert"] is False and view["filters"]["q"] == findings.tag
+    bell = page.get_by_test_id(f"saved-view-alert-{view['id']}")
+    bell.click()
+    expect(bell).to_have_attribute("aria-pressed", "true")
+    wait_until(lambda: DB.saved_views.find_one({"id": view["id"], "alert": True}), what="the alert")
+    # this new account hasn't agreed to the daily email, so the panel says alerts can't arrive yet
+    expect(page.get_by_test_id("saved-views-email-off")).to_be_visible()
+    page.get_by_test_id("saved-views-alerts-off").click()
+    expect(bell).to_have_attribute("aria-pressed", "false")
+    wait_until(lambda: DB.saved_views.find_one({"id": view["id"], "alert": False}), what="the off switch")
+    expect(page.get_by_test_id("saved-views-email-off")).to_be_hidden()

@@ -19,6 +19,8 @@ const ROWS: [string, boolean, boolean][] = [
   ["Trends summary (categories & severity)", true, true],
   ["Live board with every sweep's findings", false, true],
   ["Full-text search, filters and saved views", false, true],
+  ["Alerts: new matches for a saved view come in your daily email", false, true],
+  ["Save findings to come back to", false, true],
   ["Finding pages: impact, brands, source, product idea", false, true],
   ["Full trends dashboard (over time, brands, markets)", false, true],
 ];

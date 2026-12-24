@@ -33,7 +33,7 @@ function AuthLayout({ children }: { children: React.ReactNode }) {
           <p className="mt-3 text-slate-400">
             {gate
               ? "Free account: the daily email, with your choice of markets and categories. Pro: the live board, finding pages and trends."
-              : "The board is open to everyone. An account adds the daily email, saved views and your preferences."}
+              : "The board is open to everyone. An account adds the daily email, saved views with alerts, saved findings and your preferences."}
           </p>
           <RadarScope className="mt-10 w-64" />
         </div>

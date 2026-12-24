@@ -172,6 +172,7 @@ export interface SavedView {
   name: string;
   filters: ViewFilters;
   created_at: string;
+  alert: boolean; // F15.2: matches go in the daily email
 }
 
 export interface CountItem {
@@ -499,4 +500,20 @@ export interface PrdDraft {
   title: string;
   filename: string;
   markdown: string;
+}
+
+/** F15.1: a finding someone saved, and their list. */
+export interface SavedItem {
+  finding: Finding;
+  saved_at: string;
+}
+
+export interface SavedList {
+  items: SavedItem[];
+  unavailable: number; // saved findings no longer published, or on the live board while it is Pro-only
+}
+
+export interface SavedState {
+  finding_id: string;
+  saved: boolean;
 }

@@ -212,7 +212,7 @@ export default function Account() {
         <section className="mt-5 rounded-lg border border-red-500/30 bg-panel p-6" data-testid="account-delete-section">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Delete account</p>
           <p className="mt-3 text-sm text-slate-400">
-            Deletes your account, preferences, saved views, password and email history, and signs you out on every device.
+            Deletes your account, preferences, saved views and alerts, saved findings, password and email history, and signs you out on every device.
             It can't be undone. See the <Link to="/privacy" className="text-sky-400 underline underline-offset-2">privacy page</Link> for what is kept.
           </p>
           {paidPro && <p className="mt-2 text-sm text-amber-300" data-testid="account-delete-cancel-first">Cancel Pro above first, so it can't renew.</p>}

@@ -143,7 +143,8 @@ def people():
         user = DB.users.find_one({"email": email})
         if user:
             uid = user["user_id"]
-            for name in ("sessions", "saved_views", "sent_findings", "digest_sends", "votes", "events"):
+            for name in ("sessions", "saved_views", "saved_findings", "sent_findings", "digest_sends", "votes",
+                         "events"):
                 DB[name].delete_many({"user_id": uid})
             DB.auth_hits.delete_many({"id": {"$regex": uid}})
             DB.users.delete_one({"_id": user["_id"]})

@@ -55,7 +55,7 @@ export function Privacy() {
         <li><strong>Your email address.</strong> It is your account. We use it to sign you in and, only if you ask, to send the daily email.</li>
         <li><strong>A password, if you add one.</strong> We keep only a scrambled form of it (a scrypt hash), never the password itself.</li>
         <li><strong>Google sign-in, if you use it.</strong> We keep only your verified email address from Google: not your name, picture or Google account id.</li>
-        <li><strong>Your choices.</strong> The categories and markets you pick, saved views of the board, and whether you want the daily email.</li>
+        <li><strong>Your choices.</strong> The categories and markets you pick, saved views of the board and whether each has an alert on, the findings you save, and whether you want the daily email. Alerts only change what your daily email holds; they never send an email of their own.</li>
         <li><strong>Your consent to the daily email.</strong> When you tick or untick the box, or unsubscribe, we record the choice, the time, the wording you saw and where you made it, so we can show that you asked for it.</li>
         <li><strong>Daily email records.</strong> Which findings each email held, so you never get the same one twice, and whether each day's email was sent, skipped or failed. If our email provider tells us an email bounced or was marked as spam, we stop the email and note why.</li>
         <li><strong>Your "useful" votes.</strong> Which findings you said were useful or not, and whether you voted on the site or from an email.</li>
@@ -110,7 +110,7 @@ export function Privacy() {
       <ul>
         <li><strong>Stop the email</strong> with the unsubscribe link in any email (no sign-in needed), or untick the box on your <Link to="/account" className="text-sky-400 underline underline-offset-2">account page</Link>.</li>
         <li>
-          <strong>Delete your account</strong> on your account page. It removes your account, choices, consent history, password, saved views, email
+          <strong>Delete your account</strong> on your account page. It removes your account, choices, consent history, password, saved views and alerts, saved findings, email
           records, votes, the visit counts tied to your account and sign-in records at once, and signs you out on every device. We keep: error reports you sent, with your email and account
           removed; editors' records of changes to findings; and payment records, which may have to be kept for accounting. If you have Pro, cancel
           it first so it can't renew.
