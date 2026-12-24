@@ -63,6 +63,9 @@ def site():
         httpx.get(f"{API_URL}/", timeout=5).raise_for_status()
     except httpx.HTTPError:
         pytest.exit("Start the backend on 8001 first (see tests/e2e/README.md)", returncode=2)
+    # sign-in and unsubscribe limits count per network address in the database, so earlier runs from this
+    # computer would add up: start the local addresses' counts from zero
+    DB.auth_hits.delete_many({"id": {"$regex": r"^(link|verify|pw|unsub|one-click)-ip:(127\.0\.0\.1|::1):"}})
     started = None
     if "E2E_BASE_URL" not in os.environ and not _listening(3000):
         yarn = "yarn.cmd" if os.name == "nt" else "yarn"

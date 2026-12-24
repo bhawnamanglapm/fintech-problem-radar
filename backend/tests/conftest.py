@@ -46,6 +46,24 @@ async def aclient():
 
 # --- app-specific fixtures below this line ---
 
+LOCAL_LIMITS = r"^(link|verify|pw|unsub|one-click)-ip:(127\.0\.0\.1|::1):"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def fresh_local_rate_limits():
+    """Limits per network address (sign-in, unsubscribe) are counted in the database for up to an hour, so test runs
+    from this computer would add up and hit them. Each run starts the counts for the local addresses from zero;
+    other addresses, and the limits per email or per account, are left alone."""
+    from pathlib import Path
+
+    from dotenv import dotenv_values
+    from pymongo import MongoClient
+
+    env = {**dotenv_values(Path(__file__).parent.parent / ".env"), **os.environ}
+    with MongoClient(env["MONGO_URL"]) as mongo:
+        mongo[env["DB_NAME"]].auth_hits.delete_many({"id": {"$regex": LOCAL_LIMITS}})
+    yield
+
 
 @pytest.fixture(autouse=True)
 def offline_source_check(monkeypatch):
