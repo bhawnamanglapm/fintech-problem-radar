@@ -11,9 +11,56 @@ import { MonoLabel } from "@/components/Radar";
 import { RunSweepButton, useSweeps } from "@/components/RunSweep";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
-import type { AdminUsers, EmailReport, MetricRow, Metrics } from "@/lib/types";
+import type { AdminUsers, Alert, EmailReport, MetricRow, Metrics, Spend, SweepRun } from "@/lib/types";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
+
+/** US dollars: cents above a dollar, more places below one so a cheap sweep doesn't show as $0.00. */
+const usd = (v: number) => `$${v >= 1 || v === 0 ? v.toFixed(2) : v.toFixed(4)}`;
+
+function SweepCost({ s }: { s: SweepRun }) {
+  if (!s.cost_usd && !s.searches) return <span className="text-slate-500">—</span>;
+  const detail = `${s.searches} web search${s.searches === 1 ? "" : "es"}${s.cost_estimated ? "; partly estimated" : ""}`;
+  return <span title={detail}>{s.cost_estimated ? "~" : ""}{usd(s.cost_usd)}</span>;
+}
+
+/** This month's AI spend against the limit (F11.2b). */
+function SpendLine({ spend }: { spend: Spend }) {
+  return (
+    <p className={`px-5 pt-2 text-sm ${spend.reached ? "text-amber-300" : "text-slate-400"}`} data-testid="admin-spend">
+      This month: {spend.estimated ? "~" : ""}{usd(spend.spent_usd)} of the {usd(spend.limit_usd)} AI limit on {spend.sweeps} sweep{spend.sweeps === 1 ? "" : "s"}.
+      {spend.reached && " The limit is reached, so new sweeps are stopped until next month or until MONTHLY_AI_LIMIT_USD is raised."}
+    </p>
+  );
+}
+
+/** The latest failure alerts (F11.1a), also emailed when email is set up. */
+function Alerts({ alerts }: { alerts: Alert[] }) {
+  return (
+    <section className="mt-6 rounded-lg border border-slate-800 bg-panel px-5 py-5" data-testid="admin-alerts">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Alerts</p>
+      {alerts.length === 0 ? (
+        <p className="mt-2 text-sm text-slate-500">No alerts. A failed or empty sweep, a failed email run or the AI limit shows here.</p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {alerts.map((a) => (
+            <li key={a.key} className="text-sm" data-testid="admin-alert">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-xs text-slate-400">{fmt(a.at)}</span>
+                <span className="font-medium text-slate-100">{a.subject}</span>
+                <Badge variant={a.emailed ? "outline" : "secondary"}>{a.emailed ? "Emailed" : "Not emailed"}</Badge>
+              </div>
+              <ul className="mt-1 list-disc pl-5 text-xs text-slate-400">
+                {a.lines.map((line, i) => <li key={i}>{line}</li>)}
+                {!a.emailed && a.email_error && <li>Not emailed: {a.email_error}</li>}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 const show = (v: number | null, unit: MetricRow["unit"]) => (v == null ? "—" : unit === "percent" ? `${v}%` : String(v));
 const weekLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
@@ -79,6 +126,8 @@ export default function Admin() {
   const users = useQuery({ queryKey: ["admin-users"], queryFn: () => apiGet<AdminUsers>("/users"), enabled: isAdmin });
   const metrics = useQuery({ queryKey: ["admin-metrics"], queryFn: () => apiGet<Metrics>("/admin/metrics"), enabled: isAdmin });
   const email = useQuery({ queryKey: ["admin-email-runs"], queryFn: () => apiGet<EmailReport>("/admin/email-runs"), enabled: isAdmin });
+  const spend = useQuery({ queryKey: ["admin-spend"], queryFn: () => apiGet<Spend>("/admin/spend"), enabled: isAdmin });
+  const alerts = useQuery({ queryKey: ["admin-alerts"], queryFn: () => apiGet<Alert[]>("/admin/alerts"), enabled: isAdmin });
   const setRole = useMutation({
     mutationFn: ({ id, role }: { id: string; role: string }) => apiPatch(`/users/${id}/role`, { role }),
     onSuccess: () => {
@@ -113,9 +162,10 @@ export default function Admin() {
 
         <section className="mt-8 rounded-lg border border-slate-800 bg-panel" data-testid="admin-sweeps-table">
           <p className="px-5 pt-5 font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Sweep history</p>
+          {spend.data && <SpendLine spend={spend.data} />}
           <Table>
             <TableHeader>
-              <TableRow><TableHead>Started</TableHead><TableHead>Trigger</TableHead><TableHead>Status</TableHead><TableHead>Found</TableHead><TableHead>New</TableHead><TableHead>Note</TableHead></TableRow>
+              <TableRow><TableHead>Started</TableHead><TableHead>Trigger</TableHead><TableHead>Status</TableHead><TableHead>Found</TableHead><TableHead>New</TableHead><TableHead>AI cost</TableHead><TableHead>Note</TableHead></TableRow>
             </TableHeader>
             <TableBody>
               {sweeps.data?.map((s) => (
@@ -127,13 +177,16 @@ export default function Admin() {
                   </TableCell>
                   <TableCell>{s.found}</TableCell>
                   <TableCell>{s.added}</TableCell>
+                  <TableCell className="font-mono text-xs" data-testid="admin-sweep-cost"><SweepCost s={s} /></TableCell>
                   <TableCell className="max-w-xs truncate text-xs text-slate-500">{s.error ?? ""}</TableCell>
                 </TableRow>
               ))}
-              {sweeps.data?.length === 0 && <TableRow><TableCell colSpan={6} className="text-slate-500">No sweeps yet.</TableCell></TableRow>}
+              {sweeps.data?.length === 0 && <TableRow><TableCell colSpan={7} className="text-slate-500">No sweeps yet.</TableCell></TableRow>}
             </TableBody>
           </Table>
         </section>
+
+        {alerts.data && <Alerts alerts={alerts.data.slice(0, 10)} />}
 
         {metrics.data && <MetricsTable m={metrics.data} />}
 

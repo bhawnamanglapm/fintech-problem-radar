@@ -13,6 +13,11 @@ export function useSweeps() {
   });
 }
 
+function conflictText(e: ApiError): string {
+  const detail = (e.body as { detail?: unknown } | null)?.detail;
+  return typeof detail === "string" ? detail : "A sweep is already running";
+}
+
 export function RunSweepButton() {
   const qc = useQueryClient();
   const sweeps = useSweeps();
@@ -22,8 +27,14 @@ export function RunSweepButton() {
     onSuccess: () => {
       toast.success("Sweep started — this takes 1 to 3 minutes");
       qc.invalidateQueries({ queryKey: ["sweeps"] });
+      qc.invalidateQueries({ queryKey: ["admin-spend"] });
     },
-    onError: (e) => toast.error(e instanceof ApiError && e.status === 409 ? "A sweep is already running" : "Could not start the sweep"),
+    // 409: a sweep is already running, or this month's AI limit is reached (the reply says which)
+    onError: (e) => {
+      toast.error(e instanceof ApiError && e.status === 409 ? conflictText(e) : "Could not start the sweep");
+      qc.invalidateQueries({ queryKey: ["admin-spend"] });  // a refusal at the limit also raised an alert
+      qc.invalidateQueries({ queryKey: ["admin-alerts"] });
+    },
   });
   return (
     <Button onClick={() => run.mutate()} disabled={running || run.isPending} data-testid="run-sweep-button" className="gap-2">

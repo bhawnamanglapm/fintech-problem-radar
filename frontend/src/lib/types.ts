@@ -224,6 +224,44 @@ export interface CategoryRun {
   error: string | null;
   /** Keyed by market; "Unknown" when the AI gave none. */
   by_market: Record<string, MarketCount>;
+  /** The AI calls this category made, with their cost (F11.2a); empty on older sweeps. */
+  usage: AIUsage[];
+  cost_usd: number;
+}
+
+/** What one kind of AI call used: "search" is the web-search call, "claims" the claim checks. estimated is true
+ *  when a price had to be guessed (a model not in the price table, or prompt-cache tokens). */
+export interface AIUsage {
+  purpose: "search" | "claims";
+  model: string;
+  calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cache_tokens: number;
+  searches: number;
+  cost_usd: number;
+  estimated: boolean;
+}
+
+/** This UTC month's sweep cost against the monthly limit (F11.2b). */
+export interface Spend {
+  month: string;
+  spent_usd: number;
+  limit_usd: number;
+  sweeps: number;
+  estimated: boolean;
+  reached: boolean;
+}
+
+/** A problem the editors were told about (F11.1a). */
+export interface Alert {
+  key: string;
+  kind: "sweep_failed" | "sweep_problem" | "email_failed" | "no_sweep" | "limit_reached";
+  subject: string;
+  lines: string[];
+  at: string;
+  emailed: boolean;
+  email_error: string | null;
 }
 
 export interface SweepRun {
@@ -239,6 +277,10 @@ export interface SweepRun {
   error: string | null;
   /** One entry per category; empty on sweeps before F3.2. */
   categories: Partial<Record<Category, CategoryRun>>;
+  /** All categories' AI cost in US dollars (F11.2); 0 on sweeps before it. */
+  cost_usd: number;
+  searches: number;
+  cost_estimated: boolean;
 }
 
 export interface AdminUser {
