@@ -73,3 +73,29 @@ def test_companies_are_placeholders_not_real_brands():
 def test_seed_list_is_not_changed_by_building():
     build_samples(NOW)
     assert sum("key_in_days" in d for d in DEMO) == 3
+
+
+async def test_an_empty_live_demo_board_is_seeded_once(monkeypatch):
+    """At startup the live server loads the samples only when the demo board has none."""
+    import seed
+
+    runs = []
+
+    class Findings:
+        found = None
+
+        async def find_one(self, *_):
+            return self.found
+
+    class Db:
+        findings = Findings()
+
+    async def fake_main():
+        runs.append(1)
+        Findings.found = {"_id": 1}
+
+    monkeypatch.setattr(seed, "db", Db())
+    monkeypatch.setattr(seed, "main", fake_main)
+    await seed.seed_if_empty()
+    await seed.seed_if_empty()
+    assert runs == [1]

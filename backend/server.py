@@ -20,17 +20,23 @@ from lib.monitoring import health_report
 from lib.sweep import fail_stale_sweeps
 from routers import account, admin, auth, billing, feedback, findings, prd, problems, review
 from routers.findings import public_query
+from seed import seed_if_empty
+from starter import add_if_empty
 from models.schemas import Health
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+    tasks = [app.state.index_task]
+    if os.environ.get("APP_URL", "").startswith("https://"):  # only online: local and test databases seed by hand
+        tasks += [asyncio.create_task(seed_if_empty()), asyncio.create_task(add_if_empty())]
     await fail_stale_sweeps()
     yield
-    app.state.index_task.cancel()
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
+    for task in tasks:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
     client.close()
 
 
