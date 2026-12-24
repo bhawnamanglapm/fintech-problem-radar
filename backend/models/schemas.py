@@ -73,7 +73,8 @@ class FindingPublic(BaseModel):
     buyer: Optional[str] = None
     existing_solutions: list[Link] = []
     extra_sources: list[Link] = []
-    correction_note: Optional[str] = None
+    correction_note: Optional[str] = None  # public: what an editor corrected after publishing (F5.4)
+    corrected_at: Optional[datetime] = None
 
     @field_validator("published_date", "key_date")
     @classmethod
@@ -327,6 +328,8 @@ class FindingEdit(BaseModel):
     key_date_label: Optional[KeyDateLabel] = None
     existing_solutions: Optional[list[Link]] = None
     clear_key_date: bool = False  # remove the key date and its label
+    # Required when the finding has been public: shown to readers on the finding and the corrections page (F5.4a)
+    correction: Optional[str] = Field(None, max_length=1000)
 
 
 class ReviewEntry(BaseModel):
@@ -351,9 +354,46 @@ class ReviewQueue(BaseModel):
     counts: dict[str, int]  # findings per status, live only
 
 
+class ErrorReportIn(BaseModel):
+    """A reader's "Report an error" (F5.4c). The email is optional, only for a reply, and never shown publicly."""
+    message: str = Field(min_length=10, max_length=2000)
+    email: Optional[EmailStr] = None
+
+
+class ErrorReport(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    finding_id: str
+    is_demo: bool = False
+    message: str
+    email: Optional[str] = None
+    user_id: Optional[str] = None
+    at: datetime = Field(default_factory=utcnow)
+    status: Literal["open", "resolved"] = "open"
+    resolved_by: Optional[str] = None
+    resolved_note: Optional[str] = None
+    resolved_at: Optional[datetime] = None
+
+
+class ReportItem(ErrorReport):
+    finding_title: str = ""
+
+
+class ResolveIn(BaseModel):
+    note: str = Field("", max_length=1000)
+
+
+class CorrectionItem(BaseModel):
+    """One corrected finding on the public corrections page (F5.4b)."""
+    id: str
+    title: str
+    correction_note: str
+    corrected_at: datetime
+
+
 class ReviewDetail(BaseModel):
     finding: ReviewItem
     history: list[ReviewEntry]
+    reports: list[ErrorReport] = []
 
 
 class SubscribeIn(BaseModel):

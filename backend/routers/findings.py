@@ -2,13 +2,14 @@ import re
 from collections import Counter
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
+from lib import auth
 from lib.db import db
 from lib.dates import today_iso
 from lib.members import current_member, has_pro_access, require_pro
-from models.schemas import (CATEGORIES, CountItem, DailyPoint, Facets, FindingList, FindingPublic, FindingTeaser,
-                            PublicStats, SweepPoint, Trends, utcnow)
+from models.schemas import (CATEGORIES, CorrectionItem, CountItem, DailyPoint, ErrorReport, ErrorReportIn, Facets,
+                            FindingList, FindingPublic, FindingTeaser, PublicStats, SweepPoint, Trends, utcnow)
 
 router = APIRouter()
 
@@ -156,3 +157,31 @@ async def trends(member: dict = Depends(current_member)):
     out.top_brands = [CountItem(name=b, count=n) for b, n in brands.most_common(10)]
     out.regions = [CountItem(name=r, count=n) for r, n in regions.most_common(8)]
     return out
+
+
+# ---------- corrections and error reports (F5.4) ----------
+
+@router.get("/public/corrections", response_model=list[CorrectionItem])
+async def corrections():
+    """Published live findings an editor corrected after publishing, newest correction first."""
+    docs = await db.findings.find({**public_query(False), "corrected_at": {"$ne": None}},
+                                  {"_id": 0, "id": 1, "title": 1, "correction_note": 1, "corrected_at": 1}) \
+        .sort("corrected_at", -1).limit(100).to_list(100)
+    return [CorrectionItem(**d) for d in docs if d.get("correction_note")]
+
+
+REPORTS_PER_HOUR = 5
+
+
+@router.post("/findings/{finding_id}/report", status_code=201)
+async def report_error(finding_id: str, body: ErrorReportIn, request: Request):
+    """A reader reports an error in a published finding (F5.4c). Open to everyone, signed in or not."""
+    auth.check_origin(request)
+    await auth.rate_limit(f"report-ip:{auth.client_ip(request)}", REPORTS_PER_HOUR, 3600)
+    doc = await db.findings.find_one({"id": finding_id, "status": "published"}, {"_id": 0, "is_demo": 1})
+    if doc is None:
+        raise HTTPException(404, "Finding not found")
+    report = ErrorReport(finding_id=finding_id, is_demo=doc.get("is_demo", False), message=body.message.strip(),
+                         email=body.email, user_id=await auth.session_user_id(request))
+    await db.error_reports.insert_one(report.model_dump())
+    return {"received": True}

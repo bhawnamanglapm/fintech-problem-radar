@@ -12,7 +12,7 @@ export function useMe() {
 export function useReviewCount(enabled: boolean) {
   return useQuery({
     queryKey: ["review-count"],
-    queryFn: () => apiGet<{ pending: number }>("/admin/review/count"),
+    queryFn: () => apiGet<{ pending: number; reports: number }>("/admin/review/count"),
     enabled,
     refetchInterval: 60_000,
   });

@@ -17,7 +17,8 @@ const LINKS = [
 ];
 
 function NavItems({ isAdmin, onClick }: { isAdmin: boolean; onClick?: () => void }) {
-  const waiting = useReviewCount(isAdmin).data?.pending ?? 0;
+  const counts = useReviewCount(isAdmin).data;
+  const waiting = (counts?.pending ?? 0) + (counts?.reports ?? 0);
   const items = isAdmin ? [...LINKS, { to: "/admin", label: "Admin" }, { to: "/admin/review", label: "Review" }] : LINKS;
   return (
     <>
@@ -142,6 +143,7 @@ export function Footer() {
           <Link to="/demo" data-testid="footer-demo-link" className="hover:text-white">Sample demo</Link>
           <Link to="/live" data-testid="footer-live-link" className="hover:text-white">Live board</Link>
           <Link to="/trends" data-testid="footer-trends-link" className="hover:text-white">Trends</Link>
+          <Link to="/corrections" data-testid="footer-corrections-link" className="hover:text-white">Corrections</Link>
         </div>
         <div className="flex flex-col gap-2">
           <Link to="/pricing" data-testid="footer-pricing-link" className="hover:text-white">Pricing</Link>

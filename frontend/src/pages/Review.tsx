@@ -13,12 +13,13 @@ import { MonoLabel } from "@/components/Radar";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { CATEGORIES, CATEGORY_META } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
-import type { Confidence, FindingEdit, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
+import type { Confidence, ErrorReport, FindingEdit, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
 
 const STATUSES: Status[] = ["pending", "published", "rejected", "withdrawn"];
 const MARKETS: Market[] = ["India", "US", "UK", "EU", "Singapore", "Global"];
 const CONFIDENCES: Confidence[] = ["official", "reported", "user_complaint"];
 const MIN_REASON = 3;
+const MIN_CORRECTION = 10;
 type Action = "approve" | "reject" | "withdraw";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
@@ -62,7 +63,9 @@ function EditForm({ f, onSaved }: { f: ReviewItem; onSaved: () => void }) {
   useEffect(() => setDraft({ reason: "" }), [f.id]);
   const value = <K extends keyof FindingEdit>(k: K, fallback: FindingEdit[K]) => (draft[k] ?? fallback) as FindingEdit[K];
   const set = (patch: Partial<FindingEdit>) => setDraft((d) => ({ ...d, ...patch }));
-  const changed = Object.keys(draft).some((k) => k !== "reason");
+  const changed = Object.keys(draft).some((k) => k !== "reason" && k !== "correction");
+  const wasPublic = !!f.published_at;  // readers may have seen it: the API asks for a public correction note (F5.4a)
+  const noteOk = !wasPublic || (draft.correction ?? "").trim().length >= MIN_CORRECTION;
   const save = useMutation({
     mutationFn: () => apiPatch<ReviewItem>(`/admin/findings/${f.id}`, draft),
     onSuccess: () => {
@@ -124,10 +127,43 @@ function EditForm({ f, onSaved }: { f: ReviewItem; onSaved: () => void }) {
       <label className="block text-sm text-slate-400">Why you're changing it (kept in the history)
         <Input value={draft.reason} onChange={(e) => set({ reason: e.target.value })} data-testid="review-edit-reason" />
       </label>
-      <Button type="submit" variant="outline" disabled={!changed || draft.reason.trim().length < MIN_REASON || save.isPending} data-testid="review-edit-save">
+      {wasPublic && (
+        <label className="block text-sm text-slate-400">Public correction note: readers see this on the finding and on the corrections page
+          <Textarea value={draft.correction ?? ""} onChange={(e) => set({ correction: e.target.value })}
+                    placeholder="e.g. The summary said one day; the source says two days." data-testid="review-edit-correction" />
+        </label>
+      )}
+      <Button type="submit" variant="outline" disabled={!changed || !noteOk || draft.reason.trim().length < MIN_REASON || save.isPending} data-testid="review-edit-save">
         Save changes
       </Button>
     </form>
+  );
+}
+
+function Reports({ reports, onResolved }: { reports: ErrorReport[]; onResolved: () => void }) {
+  const resolve = useMutation({
+    mutationFn: (id: string) => apiPost<ErrorReport>(`/admin/reports/${id}/resolve`, { note: "" }),
+    onSuccess: () => { toast.success("Report resolved"); onResolved(); },
+    onError: (e) => { toast.error(errorText(e)); onResolved(); },
+  });
+  if (reports.length === 0) return null;
+  return (
+    <section data-testid="review-reports">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Readers' error reports</p>
+      <ul className="mt-2 space-y-2">
+        {reports.map((r) => (
+          <li key={r.id} className="rounded-md border border-slate-800 p-3 text-sm" data-testid={`review-report-${r.id}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs text-slate-500">{fmt(r.at)}{r.email ? ` · ${r.email}` : ""}</span>
+              {r.status === "open"
+                ? <Button size="sm" variant="outline" disabled={resolve.isPending} onClick={() => resolve.mutate(r.id)} data-testid="review-report-resolve">Mark resolved</Button>
+                : <Badge variant="outline">resolved by {r.resolved_by}</Badge>}
+            </div>
+            <p className="mt-1 whitespace-pre-wrap text-slate-300">{r.message}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -180,6 +216,7 @@ function Detail({ id, onChanged }: { id: string; onChanged: () => void }) {
   });
   const f = detail.data?.finding;
   const history = detail.data?.history ?? [];
+  const reports = detail.data?.reports ?? [];
   if (!f) return <p className="p-6 text-slate-500">{detail.isError ? "Could not load this finding." : "Loading…"}</p>;
   return (
     <div className="space-y-6 p-6" data-testid="review-detail">
@@ -205,6 +242,12 @@ function Detail({ id, onChanged }: { id: string; onChanged: () => void }) {
         </section>
         <section><EditForm f={f} onSaved={refresh} /></section>
       </div>
+      {f.correction_note && (
+        <p className="rounded-md border border-sky-500/30 bg-sky-500/5 p-3 text-sm text-slate-300" data-testid="review-correction-note">
+          <span className="text-sky-300">Public correction{f.corrected_at ? ` (${fmt(f.corrected_at)})` : ""}: </span>{f.correction_note}
+        </p>
+      )}
+      <Reports reports={reports} onResolved={refresh} />
       <section>
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">History</p>
         {history.length === 0 ? <p className="mt-2 text-sm text-slate-500">No changes yet.</p> : (

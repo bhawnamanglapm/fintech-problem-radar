@@ -39,6 +39,7 @@ export interface Finding {
   existing_solutions: Link[];
   extra_sources: Link[];
   correction_note: string | null;
+  corrected_at: string | null;
 }
 
 export interface FindingTeaser {
@@ -258,9 +259,30 @@ export interface ReviewQueue {
   counts: Record<Status, number>;
 }
 
+export interface ErrorReport {
+  id: string;
+  finding_id: string;
+  is_demo: boolean;
+  message: string;
+  email: string | null;
+  at: string;
+  status: "open" | "resolved";
+  resolved_by: string | null;
+  resolved_note: string | null;
+  resolved_at: string | null;
+}
+
+export interface CorrectionItem {
+  id: string;
+  title: string;
+  correction_note: string;
+  corrected_at: string;
+}
+
 export interface ReviewDetail {
   finding: ReviewItem;
   history: ReviewEntry[];
+  reports: ErrorReport[];
 }
 
 /** The fields an editor can change; reason is required. */
@@ -278,4 +300,5 @@ export interface FindingEdit {
   market?: Market;
   confidence?: Confidence;
   buyer?: string;
+  correction?: string;
 }

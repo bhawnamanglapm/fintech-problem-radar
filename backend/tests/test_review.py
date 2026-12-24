@@ -201,3 +201,78 @@ async def test_a_change_made_meanwhile_is_not_overwritten(item):
     with pytest.raises(HTTPException) as exc:
         await _apply(fid, "pending", {"status": "published"})
     assert exc.value.status_code == 409 and DB.findings.find_one({"id": fid})["status"] == "rejected"
+
+
+# ---------- public corrections (F5.4a) ----------
+
+def test_editing_a_public_finding_needs_a_public_correction_note(people, item):
+    fid = item("published")
+    admin = people["admin"]
+    r = admin.patch(f"/admin/findings/{fid}", json={"reason": "wrong figure", "summary": "Transfers were stuck for two days."})
+    assert r.status_code == 422 and "correction note" in r.json()["detail"]
+    note = "The summary said one day; the page says two days."
+    r = admin.patch(f"/admin/findings/{fid}", json={"reason": "wrong figure", "summary": "Transfers were stuck for two days.",
+                                                    "correction": note})
+    assert r.status_code == 200, r.text
+    assert r.json()["correction_note"] == note and r.json()["corrected_at"]
+    [entry] = _history(fid)
+    assert entry["changes"]["correction_note"] == [None, note] and "summary" in entry["changes"]
+    public = admin.get(f"/findings/{fid}").json()
+    assert public["correction_note"] == note and public["corrected_at"]
+    with httpx.Client(base_url=API_URL, timeout=30) as anon:
+        listed = [c for c in anon.get("/public/corrections").json() if c["id"] == fid]
+    assert listed and listed[0]["correction_note"] == note and set(listed[0]) == {"id", "title", "correction_note", "corrected_at"}
+
+
+def test_a_withdrawn_finding_was_public_so_it_needs_a_note_too(people, item):
+    fid = item("published")
+    admin = people["admin"]
+    admin.post(f"/admin/findings/{fid}/withdraw", json={"reason": "disputed"})
+    assert admin.patch(f"/admin/findings/{fid}", json={"reason": "fix", "title": "Sample Ledger transfers delayed"}).status_code == 422
+    with httpx.Client(base_url=API_URL, timeout=30) as anon:
+        assert fid not in [c["id"] for c in anon.get("/public/corrections").json()]  # withdrawn: never public
+
+
+# ---------- reporting an error (F5.4c) ----------
+
+@pytest.fixture
+def no_report_limits():
+    DB.auth_hits.delete_many({"id": {"$regex": "^report-ip:"}})
+    yield
+    DB.auth_hits.delete_many({"id": {"$regex": "^report-ip:"}})
+
+
+def test_readers_can_report_an_error_and_editors_resolve_it(people, item, no_report_limits):
+    fid = item("published")
+    pending = item()
+    with httpx.Client(base_url=API_URL, timeout=30) as anon:
+        assert anon.post(f"/findings/{fid}/report", json={"message": "short"}).status_code == 422
+        assert anon.post(f"/findings/{pending}/report", json={"message": "This is not what the page says."}).status_code == 404
+        r = anon.post(f"/findings/{fid}/report", json={"message": "The page says two days, not one.", "email": "reader@example.com"})
+        assert r.status_code == 201 and r.json() == {"received": True}
+    try:
+        admin = people["admin"]
+        assert admin.get("/admin/review/count").json()["reports"] >= 1
+        mine = [x for x in admin.get("/admin/reports").json() if x["finding_id"] == fid]
+        assert len(mine) == 1 and mine[0]["finding_title"].endswith("Sample Ledger transfers stuck")
+        assert mine[0]["email"] == "reader@example.com" and mine[0]["status"] == "open"
+        assert admin.get(f"/admin/findings/{fid}").json()["reports"][0]["message"] == "The page says two days, not one."
+        assert people["member"].get("/admin/reports").status_code == 403
+        done = admin.post(f"/admin/reports/{mine[0]['id']}/resolve", json={"note": "corrected the summary"})
+        assert done.status_code == 200 and done.json()["status"] == "resolved" and done.json()["resolved_by"] == people["admin_email"]
+        assert admin.post(f"/admin/reports/{mine[0]['id']}/resolve", json={}).status_code == 409
+        assert admin.post("/admin/reports/no-such-report/resolve", json={}).status_code == 404
+        assert fid in [x["finding_id"] for x in admin.get("/admin/reports", params={"status": "resolved"}).json()]
+    finally:
+        DB.error_reports.delete_many({"finding_id": fid})
+
+
+def test_error_reports_are_rate_limited(item, no_report_limits):
+    fid = item("published")
+    try:
+        with httpx.Client(base_url=API_URL, timeout=30) as anon:
+            codes = [anon.post(f"/findings/{fid}/report", json={"message": f"Report number {i} about this."}).status_code
+                     for i in range(6)]
+        assert codes == [201] * 5 + [429]
+    finally:
+        DB.error_reports.delete_many({"finding_id": fid})

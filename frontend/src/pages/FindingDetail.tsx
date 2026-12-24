@@ -1,14 +1,18 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
-import { ArrowLeft, Building2, CalendarDays, Copy, ExternalLink, Lightbulb, MapPin, Share2, Users, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, Copy, ExternalLink, Flag, Lightbulb, MapPin, PencilLine, Share2, Users, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
 import { CategoryBadge, MonoLabel, SeverityBadge } from "@/components/Radar";
 import { ProGate } from "@/components/ProGate";
-import { ApiError, apiGet } from "@/lib/api";
+import { ApiError, apiGet, apiPost } from "@/lib/api";
 import { SEVERITY_META } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -20,6 +24,49 @@ function Section({ icon: Icon, title, children, testId }: { icon: typeof Users; 
       <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-slate-400"><Icon className="size-3.5" />{title}</p>
       <div className="mt-3 text-[15px] leading-relaxed text-slate-300">{children}</div>
     </div>
+  );
+}
+
+/** "Report an error" (F5.4c): anyone can tell the editors a finding is wrong. */
+function ReportError({ findingId }: { findingId: string }) {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const send = useMutation({
+    mutationFn: () => apiPost<{ received: boolean }>(`/findings/${findingId}/report`, { message: message.trim(), email: email.trim() || null }),
+    onSuccess: () => {
+      toast.success("Thanks: an editor will check it");
+      setOpen(false);
+      setMessage("");
+      setEmail("");
+    },
+    onError: (e) => {
+      const detail = e instanceof ApiError ? (e.body as { detail?: unknown } | null)?.detail : null;
+      toast.error(typeof detail === "string" ? detail : "Could not send the report. Check the email address and try again.");
+    },
+  });
+  const ok = message.trim().length >= 10;
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white" data-testid="finding-report-button">
+        <Flag className="size-3.5" /> Report an error
+      </button>
+      <Dialog open={open} onOpenChange={(o: boolean) => setOpen(o)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report an error</DialogTitle>
+            <DialogDescription>Tell us what is wrong. An editor checks every report and corrects the finding publicly if needed.</DialogDescription>
+          </DialogHeader>
+          <Textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000}
+                    placeholder="What is wrong, and where did you see the right information?" data-testid="finding-report-message" />
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email (optional, only if you want a reply)" data-testid="finding-report-email" />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button disabled={!ok || send.isPending} onClick={() => send.mutate()} data-testid="finding-report-send">Send report</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -77,6 +124,15 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
               <span className="inline-flex items-center gap-1 text-sm text-slate-500"><CalendarDays className="size-3.5" />Found {new Date(f.found_at).toLocaleString()}</span>
             </div>
             <h1 className="mt-4 max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl" data-testid="finding-title">{f.title}</h1>
+            {f.correction_note && (
+              <div className="mt-4 max-w-4xl rounded-lg border border-sky-500/30 bg-sky-500/5 p-4 text-sm text-slate-300" data-testid="finding-correction">
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-sky-300">
+                  <PencilLine className="size-3.5" /> Corrected{f.corrected_at ? ` on ${new Date(f.corrected_at).toLocaleDateString()}` : ""}
+                </p>
+                <p className="mt-2">{f.correction_note}</p>
+                <Link to="/corrections" className="mt-2 inline-block text-xs text-sky-400 hover:text-sky-300">All corrections</Link>
+              </div>
+            )}
 
             <div className="mt-8 grid gap-6 lg:grid-cols-12">
               <div className="flex flex-col gap-4 lg:col-span-7">
@@ -109,6 +165,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                   </a>
                   {f.published_date && <p className="mt-1 text-xs text-slate-500">Published {f.published_date}</p>}
                   <p className="mt-3 text-xs text-amber-200/70">Not verified — gathered by an AI model with web search. Check the source before you act.</p>
+                  <ReportError findingId={f.id} />
                 </div>
               </div>
 

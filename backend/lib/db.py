@@ -35,6 +35,12 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("finding_id", ASCENDING), ("at", DESCENDING)], name="finding_at"),
     ],
+    # Readers' "Report an error" messages (F5.4c).
+    "error_reports": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("status", ASCENDING), ("at", DESCENDING)], name="status_at"),
+        IndexModel([("finding_id", ASCENDING)], name="finding_id"),
+    ],
     "sweeps": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("status", ASCENDING), ("started_at", DESCENDING)], name="status_started"),

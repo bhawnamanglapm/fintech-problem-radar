@@ -75,7 +75,8 @@ def _key(title: str) -> str:
 
 # What the AI may fill in. Anything else in its answer is ignored: the id, the review fields (status,
 # published_at, reviewed_by, ...) and the correction note are set by the app, never taken from a web page.
-AI_FIELDS = set(FindingPublic.model_fields) - {"id", "found_at", "sweep_id", "is_demo", "correction_note"}
+AI_FIELDS = set(FindingPublic.model_fields) - {"id", "found_at", "sweep_id", "is_demo", "correction_note",
+                                                   "corrected_at"}  # editor-only (F5.4)
 
 
 def _clean_item(raw: dict) -> dict:
