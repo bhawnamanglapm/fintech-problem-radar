@@ -105,29 +105,28 @@ email choices, consent records, votes and saved findings can't be recreated.
 
 Every step here spends money on the Claude API, so none of it runs until you buy credits.
 
-### Until then: keep the board fresh without credits (decided 2026-12-25)
+### Until then: a daily research task fills the review queue (changed 2026-12-25)
 
-While there are no beta readers, there is no daily promise to keep yet, so the board doesn't need a paid sweep.
+A scheduled Claude task researches new findings every morning. It uses your Claude plan, not API credits.
 
-1. **When you want the board to look current** (for a demo or the case study), ask Claude in a chat to research a
-   new batch of findings, as was done for the first 10. That uses your Claude plan, not API credits. Claude adds them
-   to `backend/starter_findings.json` in a pull request; after you merge it and Render redeploys, they wait in
-   **Admin > Review**. Ones already on the site are skipped, and so is any story more than 14 days old, so ask for
-   recent ones.
-2. **Check each one before approving.** Researched findings never get the automatic claim check, so compare every
-   claim with its source page first, as was done for Avant.
-3. **This stops after the first paid sweep.** The starter loader (`backend/starter.py`) only adds findings while no
-   sweep has saved one.
-4. **Optional: pause the daily sweep.** Without credits, the 00:30 UTC sweep fails every day and emails an alert. It
-   costs nothing, but to stop the noise: GitHub > **Actions > Scheduled sweep > ... > Disable workflow**. Turn it back
-   on when you buy credits.
+1. **About 7:00 am India time:** the task looks for stories from the last 14 days, opens each source page, and pushes
+   `research/YYYY-MM-DD.json` to the `findings-inbox` branch. The branch is public, like the rest of the repo.
+2. **That push starts the "Import findings" workflow** (`.github/workflows/import-findings.yml`), which sends the file
+   to the live site. The site applies the sweep's rules (`backend/research.py`): official sources for regulation, no
+   repeats, nothing more than 14 days old, and the page must open.
+3. **You approve.** New ones wait in **Admin > Review**. There is nothing to merge and no redeploy. The automatic claim
+   check has not run on them, so compare each claim with its source page first, as was done for Avant.
+4. **To pause it,** turn the task off in Claude's scheduled tasks. It keeps working after the first paid sweep, so turn
+   it off then if you don't want both.
+5. **Optional: pause the daily paid sweep.** Without credits, the 00:30 UTC sweep fails every day and emails an alert.
+   It costs nothing, but to stop the noise: GitHub > **Actions > Scheduled sweep > ... > Disable workflow**. Turn it
+   back on when you buy credits.
 
-Not chosen, and why:
+This replaces the earlier choice to research only when asked. Approving every finding by hand still takes your time, so
+it is a way to keep the board current before beta, not the way the product will run.
 
-- **A weekly scheduled research task:** every finding would still need checking by hand. It stops working after the
-  first paid sweep, and weekly updates don't match a product that promises findings daily.
-- **Free regulator news feeds:** headlines and links only, with no summaries, severity or product ideas. RBI, MAS and
-  NPCI also need permission before the site links to them (F3.3e).
+Not chosen: **free regulator news feeds.** They give headlines and links only, with no summaries, severity or product
+ideas. RBI, MAS and NPCI also need permission before the site links to them (F3.3e).
 
 ### Before beta: buy a little credit and start small
 

@@ -1,0 +1,45 @@
+# Sends the newest research batch to the live site's review queue. A scheduled Claude task pushes one file a day,
+# research/YYYY-MM-DD.json, to the findings-inbox branch; that push starts this. Nothing publishes by itself.
+# Uses the same RADAR_URL variable and WEBHOOK_CRON_SECRET secret as scheduled-sweep.yml.
+name: Import findings
+
+on:
+  push:
+    branches: [findings-inbox]
+    paths: ["research/*.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-findings
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Send the newest batch to the review queue
+        env:
+          RADAR_URL: ${{ vars.RADAR_URL }}
+          CRON_SECRET: ${{ secrets.WEBHOOK_CRON_SECRET }}
+          # Re-running this same workflow run reuses the id, so the server ignores the repeat.
+          RUN_ID: gh-${{ github.run_id }}
+        run: |
+          if [ -z "$RADAR_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::RADAR_URL or WEBHOOK_CRON_SECRET is not set."
+            exit 1
+          fi
+          file=$(ls research | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | sort | tail -n 1)
+          echo "Sending research/$file"
+          jq --arg run "$RUN_ID" '{run_id: $run, items: .}' "research/$file" > "$RUNNER_TEMP/body.json"
+          # A sleeping free server takes about a minute to wake.
+          curl --fail-with-body --silent --show-error \
+            --retry 5 --retry-all-errors --max-time 90 \
+            -X POST "${RADAR_URL%/}/api/cron/findings" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            --data-binary "@$RUNNER_TEMP/body.json"
+          echo
