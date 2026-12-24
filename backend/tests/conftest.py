@@ -80,3 +80,52 @@ def caught_alerts(monkeypatch):
 
     monkeypatch.setattr(monitoring, "raise_alert", catch)
     return caught
+
+
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
+
+
+def _http_libraries() -> list:
+    """httpx, and httpx2, which the Anthropic SDK uses for its own requests."""
+    libs = [httpx]
+    try:
+        import httpx2
+        libs.append(httpx2)
+    except ImportError:
+        pass
+    return libs
+
+
+_HTTP_LIBRARIES = _http_libraries()
+
+
+class RealNetworkBlocked(RuntimeError):
+    """A test tried to reach a service on the internet (F12.1c)."""
+
+
+@pytest.fixture(autouse=True)
+def no_real_network(request, monkeypatch):
+    """Tests never reach the internet: no real AI, email, payment or sign-in service, and no real web page (F12.1c).
+    Only the local backend and database are allowed. Fakes stay possible: httpx.MockTransport and patched clients
+    never reach these real transports. The paid tests (marked `paid`) are left alone; they only run when asked."""
+    if request.node.get_closest_marker("paid"):
+        return
+
+    def guard(url) -> None:
+        host = url.host if hasattr(url, "host") else ""
+        if host not in LOCAL_HOSTS:
+            raise RealNetworkBlocked(f"tests must not reach {host}; use a fake (see tests/README.md)")
+
+    for lib in _HTTP_LIBRARIES:
+        real_sync, real_async = lib.HTTPTransport.handle_request, lib.AsyncHTTPTransport.handle_async_request
+
+        def sync_send(self, req, _real=real_sync):
+            guard(req.url)
+            return _real(self, req)
+
+        async def async_send(self, req, _real=real_async):
+            guard(req.url)
+            return await _real(self, req)
+
+        monkeypatch.setattr(lib.HTTPTransport, "handle_request", sync_send)
+        monkeypatch.setattr(lib.AsyncHTTPTransport, "handle_async_request", async_send)

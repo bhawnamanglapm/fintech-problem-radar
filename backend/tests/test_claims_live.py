@@ -16,9 +16,9 @@ from dotenv import dotenv_values
 from lib.checks import check_claims
 
 ENV = {**dotenv_values(Path(__file__).parent.parent / ".env"), **os.environ}
-pytestmark = pytest.mark.skipif(
+pytestmark = [pytest.mark.paid, pytest.mark.skipif(
     not (ENV.get("ANTHROPIC_API_KEY") or "").strip() or os.environ.get("RUN_PAID_TESTS") != "1",
-    reason="paid test: set ANTHROPIC_API_KEY and RUN_PAID_TESTS=1 to run it")
+    reason="paid test: set ANTHROPIC_API_KEY and RUN_PAID_TESTS=1 to run it")]
 
 PAGE = ("Sample Pay service update, 20 December 2026. Sample Pay, a payments app, said card payments failed for "
         "about 4 hours on 19 December because of a database fault. About 12,000 customers were charged twice "
