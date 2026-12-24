@@ -165,6 +165,7 @@ To test them, open **Actions > Scheduled sweep** or **Actions > Daily email**, t
 - One sweep a day at 00:30 UTC and one email a day at 03:30 UTC, leaving time for review; a repeated email run sends nobody a second email, and the emails-per-day setting is gone.
 - Email failures (F8.3): every daily email is recorded; a temporary Resend failure is retried on the next run (up to 3 tries, same email, no duplicates); a Resend webhook at /api/webhooks/resend stops email to an address after a permanent bounce or spam complaint; emails carry one-click unsubscribe headers; the Admin page lists recent runs and unsent emails.
 - Accounts and privacy (F9): the daily email is off until the person ticks an unticked box, and each choice (given or withdrawn, time, wording version, screen) is recorded; unsubscribing records the withdrawal; people can delete their account from the account page; draft privacy, terms and contact pages are linked in the footer (set CONTACT_EMAIL for the address they show).
+- Feedback and analytics (F10): a "Was this useful?" vote on finding pages and in the daily email (email links ask to confirm); a few product events, tied to a browser or account only when the person allows analytics; and a weekly metrics table on the admin page. Definitions and targets: docs/metrics.md.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

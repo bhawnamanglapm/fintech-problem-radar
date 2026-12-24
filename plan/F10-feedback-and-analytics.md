@@ -9,31 +9,31 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** A person can vote once per finding and change the vote
 - **Depends on:** F6.3
-- **Code:** New. Main files: findings.py, FindingDetail.tsx, digest.py
+- **Code:** New. Main files: backend/lib/feedback.py, backend/routers/feedback.py, frontend/src/components/VoteBox.tsx, frontend/src/pages/Vote.tsx, backend/lib/digest.py
 
-- [ ] **[F10.1a](F10-feedback-and-analytics/F10.1-add-the-useful-vote/F10.1a-save-one-yes-or-no-vote-per-person-per-finding.md)** Save one yes or no vote per person per finding (Backend)
-- [ ] **[F10.1b](F10-feedback-and-analytics/F10.1-add-the-useful-vote/F10.1b-add-was-this-useful-to-the-finding-page.md)** Add "Was this useful?" to the finding page (Frontend)
-- [ ] **[F10.1c](F10-feedback-and-analytics/F10.1-add-the-useful-vote/F10.1c-add-vote-links-to-the-email-that-ask-for.md)** Add vote links to the email that ask for confirmation, so link scanners do not vote (Backend)
+- [x] **[F10.1a](F10-feedback-and-analytics/F10.1-add-the-useful-vote/F10.1a-save-one-yes-or-no-vote-per-person-per-finding.md)** Save one yes or no vote per person per finding (Backend)
+- [x] **[F10.1b](F10-feedback-and-analytics/F10.1-add-the-useful-vote/F10.1b-add-was-this-useful-to-the-finding-page.md)** Add "Was this useful?" to the finding page (Frontend)
+- [x] **[F10.1c](F10-feedback-and-analytics/F10.1-add-the-useful-vote/F10.1c-add-vote-links-to-the-email-that-ask-for.md)** Add vote links to the email that ask for confirmation, so link scanners do not vote (Backend)
 
 ## [F10.2 Track key events](F10-feedback-and-analytics/F10.2-track-key-events/README.md)
 
 - **Done when:** Weekly active readers can be calculated from the events
 - **Depends on:** F9.1
-- **Code:** New. Main files: frontend/src/lib/ (new), backend/lib/ (new)
+- **Code:** New. Main files: frontend/src/lib/analytics.ts, frontend/src/components/AnalyticsConsent.tsx, backend/lib/feedback.py, backend/routers/feedback.py
 
-- [ ] **[F10.2a](F10-feedback-and-analytics/F10.2-track-key-events/F10.2a-record-page-viewed-sign-up-started-account.md)** Record: page viewed, sign-up started, account confirmed, preferences saved, finding clicked, vote, unsubscribe (Backend)
-- [ ] **[F10.2b](F10-feedback-and-analytics/F10.2-track-key-events/F10.2b-store-no-email-address-or-search-text-in-events.md)** Store no email address or search text in events (Backend)
-- [ ] **[F10.2c](F10-feedback-and-analytics/F10.2-track-key-events/F10.2c-ask-for-consent-first-where-the-law-needs-it.md)** Ask for consent first where the law needs it (Frontend)
-- [ ] **[F10.2d](F10-feedback-and-analytics/F10.2-track-key-events/F10.2d-do-not-use-email-tracking-pixels.md)** Do not use email tracking pixels (Backend)
+- [x] **[F10.2a](F10-feedback-and-analytics/F10.2-track-key-events/F10.2a-record-page-viewed-sign-up-started-account.md)** Record: page viewed, sign-up started, account confirmed, preferences saved, finding clicked, vote, unsubscribe (Backend)
+- [x] **[F10.2b](F10-feedback-and-analytics/F10.2-track-key-events/F10.2b-store-no-email-address-or-search-text-in-events.md)** Store no email address or search text in events (Backend)
+- [x] **[F10.2c](F10-feedback-and-analytics/F10.2-track-key-events/F10.2c-ask-for-consent-first-where-the-law-needs-it.md)** Ask for consent first where the law needs it (Frontend)
+- [x] **[F10.2d](F10-feedback-and-analytics/F10.2-track-key-events/F10.2d-do-not-use-email-tracking-pixels.md)** Do not use email tracking pixels (Backend)
 
 ## [F10.3 Build the metrics view](F10-feedback-and-analytics/F10.3-build-the-metrics-view/README.md)
 
 - **Done when:** The admin page shows each metric with its definition
 - **Depends on:** F10.1, F10.2
-- **Code:** New. Main files: admin.py, Admin.tsx
+- **Code:** New. Main files: backend/lib/metrics.py, backend/routers/admin.py, frontend/src/pages/Admin.tsx, docs/metrics.md
 
-- [ ] **[F10.3a](F10-feedback-and-analytics/F10.3-build-the-metrics-view/F10.3a-calculate-weekly-active-readers-activation-return.md)** Calculate weekly active readers, activation, return rate, useful rate and unsubscribes (Backend)
-- [ ] **[F10.3b](F10-feedback-and-analytics/F10.3-build-the-metrics-view/F10.3b-show-the-figures-and-trend-on-the-admin-page.md)** Show the figures and trend on the admin page (Frontend)
+- [x] **[F10.3a](F10-feedback-and-analytics/F10.3-build-the-metrics-view/F10.3a-calculate-weekly-active-readers-activation-return.md)** Calculate weekly active readers, activation, return rate, useful rate and unsubscribes (Backend)
+- [x] **[F10.3b](F10-feedback-and-analytics/F10.3-build-the-metrics-view/F10.3b-show-the-figures-and-trend-on-the-admin-page.md)** Show the figures and trend on the admin page (Frontend)
 
 ## [F10.4 Set success targets](F10-feedback-and-analytics/F10.4-set-success-targets/README.md)
 
