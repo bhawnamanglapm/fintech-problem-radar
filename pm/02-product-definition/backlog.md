@@ -37,7 +37,7 @@ a key, money or a person, so it was left for the owner under the build rules.
 | F1.3b | Set keys for AI, Resend, Google sign-in and the scheduled job; keep them out of the repo | DevOps | Done |
 | F1.3d | Connect the web address (onrender.com for now; a custom domain later) | DevOps | Done |
 | F1.4c | Set a spending limit in Claude Console, then run one real sweep through /api/cron/sweep and check the findings saved | AI | To do |
-| F1.5e | Verify a sending domain in Resend once the app has its own domain (with F1.3d), then set EMAIL_FROM to an address on it, so email reaches everyone and not only your Resend account | DevOps | To do |
+| F1.5e | Verify a sending domain in Resend once the app has its own domain (with F1.3d), then set EMAIL_FROM to an address on it, so email reaches everyone and not only your Resend account | DevOps | Done |
 | F3.1e | Run one paid test sweep once ANTHROPIC_API_KEY and a spending limit are set; check every category comes back with markets and nothing about travel | AI | To do |
 | F3.3e | Send the link-permission requests to RBI and MAS, the notice to SEBI and the automated-check consent request to the FCA (drafts in docs/link-permission-requests.md); when RBI or MAS agree, set its linking to allowed in sources.py, and when the FCA agrees, set its automated to allowed. Also read NPCI's and FATF's terms in a browser | Content | To do |
 | F4.2d | Run the live claim test once ANTHROPIC_API_KEY and a spending limit are set: RUN_PAID_TESTS=1 pytest tests/test_claims_live.py (4 Haiku calls) must catch the made-up number and company, and flag a misconduct claim as sensitive | QA | To do |
