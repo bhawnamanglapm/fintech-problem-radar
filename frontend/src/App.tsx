@@ -16,6 +16,7 @@ import Review from "@/pages/Review";
 import { NotFound, Unsubscribe } from "@/pages/Misc";
 import { Contact, Privacy, Terms } from "@/pages/Legal";
 import VotePage from "@/pages/Vote";
+import ReviewLinkPage from "@/pages/ReviewLink";
 import { SignInPage, SignUpPage, VerifyPage } from "@/pages/Auth";
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/vote" element={<VotePage />} />
+        <Route path="/review-link" element={<ReviewLinkPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="/auth/verify" element={<VerifyPage />} />

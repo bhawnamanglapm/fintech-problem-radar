@@ -106,6 +106,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("token_hash", ASCENDING)], name="token_hash", unique=True),
         IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),
     ],
+    "review_links": [  # Approve and Reject links in the review email (lib/approval.py)
+        IndexModel([("token_hash", ASCENDING)], name="token_hash", unique=True),
+        IndexModel([("user_id", ASCENDING)], name="user_id"),
+        IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),
+    ],
     "oauth_states": [
         IndexModel([("state", ASCENDING)], name="state", unique=True),
         IndexModel([("expires_at", ASCENDING)], name="expires", expireAfterSeconds=0),

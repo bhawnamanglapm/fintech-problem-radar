@@ -10,9 +10,13 @@ Allowed moves:
 
 Each move only applies if the finding still has the status the editor saw, so two editors can't overwrite
 each other: the second gets 409 and reloads."""
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import ValidationError
+from typing import Literal, Optional
 
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field, ValidationError
+
+from lib import auth
+from lib.approval import link_holder
 from lib.db import db
 from lib.members import require_role
 from models.schemas import (ErrorReport, Finding, FindingEdit, ReportItem, ResolveIn, ReviewDetail, ReviewEntry,
@@ -86,8 +90,10 @@ async def review_detail(finding_id: str, admin: dict = Depends(require_role("adm
                         reports=[ErrorReport(**r) for r in reports])
 
 
-async def _move(action: str, finding_id: str, body: ReviewIn, admin: dict) -> ReviewItem:
+async def _move(action: str, finding_id: str, body: ReviewIn, admin: dict,
+                only_from: tuple[str, ...] | None = None) -> ReviewItem:
     allowed_from, to_status = MOVES[action]
+    allowed_from = only_from or allowed_from
     doc = await _load(finding_id)
     current: Status = doc.get("status", "pending")
     if current not in allowed_from:
@@ -120,6 +126,61 @@ async def reject(finding_id: str, body: ReviewIn, admin: dict = Depends(require_
 @router.post("/admin/findings/{finding_id}/withdraw", response_model=ReviewItem)
 async def withdraw(finding_id: str, body: ReviewIn, admin: dict = Depends(require_role("admin"))):
     return await _move("withdraw", finding_id, body, admin)
+
+
+# ---------- Approve and Reject links in the review email (lib/approval.py) ----------
+
+REVIEW_LINKS_PER_HOUR = 120  # pages opened and confirmed from one address; one decision is two requests
+
+
+class LinkIn(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+
+
+class LinkDecision(LinkIn):
+    action: Literal["approve", "reject"]
+    reason: str = Field("", max_length=1000)
+
+
+class LinkFinding(BaseModel):
+    """What the confirm page shows: enough to compare with the source."""
+    title: str
+    status: Status
+    category: str
+    severity: int
+    market: Optional[str] = None
+    summary: str = ""
+    impact: str = ""
+    product_idea: str = ""
+    source_url: str = ""
+    source_name: str = ""
+    published_date: Optional[str] = None
+    check_reasons: list[str] = []
+
+
+async def _from_link(request: Request, token: str) -> tuple[str, dict]:
+    auth.check_origin(request)
+    await auth.rate_limit(f"review-link-ip:{auth.client_ip(request)}", REVIEW_LINKS_PER_HOUR, 3600)
+    held = await link_holder(token)
+    if held is None:
+        raise HTTPException(404, "This link has expired or isn't valid")
+    return held
+
+
+@router.post("/review-links/view", response_model=LinkFinding)
+async def view_review_link(body: LinkIn, request: Request):
+    """The finding a link is for. Opening it changes nothing."""
+    finding_id, _ = await _from_link(request, body.token)
+    return LinkFinding(**await _load(finding_id))
+
+
+@router.post("/review-links/decide", response_model=LinkFinding)
+async def decide_review_link(body: LinkDecision, request: Request):
+    """The admin pressed Confirm: no sign-in needed, the token proves who. Only a pending finding can be decided."""
+    finding_id, admin = await _from_link(request, body.token)
+    reason = body.reason.strip() or f"{'Approved' if body.action == 'approve' else 'Rejected'} from the review email"
+    done = await _move(body.action, finding_id, ReviewIn(reason=reason), admin, only_from=("pending",))
+    return LinkFinding(**done.model_dump())
 
 
 def _edited(doc: dict, body: FindingEdit) -> dict:

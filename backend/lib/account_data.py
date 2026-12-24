@@ -1,7 +1,7 @@
 """Deleting an account (F9.3): everything stored about the person goes, or loses its link to them.
 
 Deleted: the account itself (email, password hash, preferences, consent history), sign-in sessions on every
-device, unused sign-in links, sign-in rate-limit counters keyed by their email or account, saved views and their
+device, unused sign-in links, links in review emails, sign-in rate-limit counters keyed by their email or account, saved views and their
 alerts, saved findings, the
 records of which findings each daily email held, their "useful" votes and the events tied to their account.
 Kept, without the person: "Report an error" messages they sent (the email and account are removed; the message
@@ -32,6 +32,7 @@ async def delete_member(member: dict) -> dict[str, int]:
     counts = {
         "sessions": (await db.sessions.delete_many({"user_id": uid})).deleted_count,
         "login_tokens": (await db.login_tokens.delete_many({"email": email})).deleted_count if email else 0,
+        "review_links": (await db.review_links.delete_many({"user_id": uid})).deleted_count,
         "saved_views": (await db.saved_views.delete_many({"user_id": uid})).deleted_count,
         "saved_findings": (await db.saved_findings.delete_many({"user_id": uid})).deleted_count,
         "sent_findings": (await db.sent_findings.delete_many({"user_id": uid})).deleted_count,

@@ -114,7 +114,10 @@ A scheduled Claude task researches new findings every morning. It uses your Clau
 2. **That push starts the "Import findings" workflow** (`.github/workflows/import-findings.yml`), which sends the file
    to the live site. The site applies the sweep's rules (`backend/research.py`): official sources for regulation, no
    repeats, nothing more than 14 days old, and the page must open.
-3. **You approve.** New ones wait in **Admin > Review**. There is nothing to merge and no redeploy. The automatic claim
+3. **You approve, from your phone if you like.** When a batch adds findings, each address in `ADMIN_EMAIL` that has an
+   account gets one email with everything waiting. **Approve** and **Reject** open a page that asks you to confirm; no
+   sign-in needed. The links work for 7 days, so don't forward the email. The same findings wait in
+   **Admin > Review**. There is nothing to merge and no redeploy. The automatic claim
    check has not run on them, so compare each claim with its source page first, as was done for Avant.
 4. **To pause it,** turn the task off in Claude's scheduled tasks. It keeps working after the first paid sweep, so turn
    it off then if you don't want both.

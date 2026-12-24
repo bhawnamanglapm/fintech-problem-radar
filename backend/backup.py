@@ -25,7 +25,7 @@ from pymongo import MongoClient
 load_dotenv(Path(__file__).parent / ".env")
 
 # Rebuilt on their own within minutes or hours, and useless after a restore.
-SKIP = {"auth_hits", "login_tokens", "oauth_states"}
+SKIP = {"auth_hits", "login_tokens", "oauth_states", "review_links"}
 SCRATCH_SUFFIX = "_restore_test"
 JSON = json_util.JSONOptions(json_mode=json_util.JSONMode.CANONICAL, tz_aware=True, tzinfo=timezone.utc)
 
