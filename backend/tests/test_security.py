@@ -163,3 +163,15 @@ def test_the_ai_cannot_set_review_fields():
     item = sweep._clean_item({"title": "t", "status": "published", "published_at": "2026-12-24", "check_result": "passed",
                               "is_demo": True, "correction_note": "x", "id": "chosen-id"})
     assert not {"status", "published_at", "check_result", "is_demo", "correction_note", "id"} & set(item)
+
+
+def test_every_model_name_is_used_once():
+    """A second class with an existing name replaces the first without any error: a new LinkIn once replaced the
+    sign-in form's, and POST /api/auth/link asked for the wrong fields. Each name in models/schemas.py is used once."""
+    import ast
+    from collections import Counter
+    from pathlib import Path
+
+    tree = ast.parse((Path(__file__).parent.parent / "models" / "schemas.py").read_text(encoding="utf-8"))
+    names = Counter(n.name for n in tree.body if isinstance(n, ast.ClassDef))
+    assert [n for n, c in names.items() if c > 1] == []

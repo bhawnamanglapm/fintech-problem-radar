@@ -25,7 +25,7 @@ from emailer import EMAIL_FROM_NAME, send_email
 from lib import auth
 from lib.db import db
 from lib.members import current_member
-from models.schemas import AuthSession, LinkIn, PasswordSetIn, PasswordSignInIn, VerifyIn, utcnow
+from models.schemas import AuthSession, LinkIn, PasswordSetIn, PasswordSignInIn, LinkVerifyIn, utcnow
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth")
@@ -72,7 +72,7 @@ async def send_link(body: LinkIn, request: Request):
 
 
 @router.post("/verify")
-async def verify_link(body: VerifyIn, request: Request, response: Response):
+async def verify_link(body: LinkVerifyIn, request: Request, response: Response):
     auth.check_origin(request)
     await auth.rate_limit(f"verify-ip:{auth.client_ip(request)}", 30, 900)
     email = await auth.use_login_token(body.token)

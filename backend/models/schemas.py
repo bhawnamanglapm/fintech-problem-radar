@@ -586,7 +586,7 @@ class LinkIn(BaseModel):
     email: EmailStr
 
 
-class VerifyIn(BaseModel):
+class LinkVerifyIn(BaseModel):
     token: str = Field(min_length=20, max_length=200)
 
 
