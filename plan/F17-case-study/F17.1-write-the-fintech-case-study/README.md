@@ -12,7 +12,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 | ID | Subtask | Area | Status |
 | --- | --- | --- | --- |
-| [F17.1a](F17.1a-copy-the-travel-case-study-s-pm-folder-structure.md) | Copy the travel case study's pm/ folder structure, without its travel content | Content | To do |
-| [F17.1b](F17.1b-write-discovery-and-product-definition-problem.md) | Write discovery and product definition: problem, users, PRD and KPIs | Content | To do |
-| [F17.1c](F17.1c-write-the-roadmap-business-case-and-launch-notes.md) | Write the roadmap, business case and launch notes from this backlog | Content | To do |
-| [F17.1d](F17.1d-record-the-release-test-results.md) | Record the release test results | QA | To do |
+| [F17.1a](F17.1a-copy-the-travel-case-study-s-pm-folder-structure.md) | Copy the travel case study's pm/ folder structure, without its travel content | Content | Done |
+| [F17.1b](F17.1b-write-discovery-and-product-definition-problem.md) | Write discovery and product definition: problem, users, PRD and KPIs | Content | Done |
+| [F17.1c](F17.1c-write-the-roadmap-business-case-and-launch-notes.md) | Write the roadmap, business case and launch notes from this backlog | Content | Done |
+| [F17.1d](F17.1d-record-the-release-test-results.md) | Record the release test results | QA | Done |

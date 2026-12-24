@@ -11,7 +11,7 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 - **Depends on:** F12.4
 - **Code:** No code change
 
-- [ ] **[F17.1a](F17-case-study/F17.1-write-the-fintech-case-study/F17.1a-copy-the-travel-case-study-s-pm-folder-structure.md)** Copy the travel case study's pm/ folder structure, without its travel content (Content)
-- [ ] **[F17.1b](F17-case-study/F17.1-write-the-fintech-case-study/F17.1b-write-discovery-and-product-definition-problem.md)** Write discovery and product definition: problem, users, PRD and KPIs (Content)
-- [ ] **[F17.1c](F17-case-study/F17.1-write-the-fintech-case-study/F17.1c-write-the-roadmap-business-case-and-launch-notes.md)** Write the roadmap, business case and launch notes from this backlog (Content)
-- [ ] **[F17.1d](F17-case-study/F17.1-write-the-fintech-case-study/F17.1d-record-the-release-test-results.md)** Record the release test results (QA)
+- [x] **[F17.1a](F17-case-study/F17.1-write-the-fintech-case-study/F17.1a-copy-the-travel-case-study-s-pm-folder-structure.md)** Copy the travel case study's pm/ folder structure, without its travel content (Content)
+- [x] **[F17.1b](F17-case-study/F17.1-write-the-fintech-case-study/F17.1b-write-discovery-and-product-definition-problem.md)** Write discovery and product definition: problem, users, PRD and KPIs (Content)
+- [x] **[F17.1c](F17-case-study/F17.1-write-the-fintech-case-study/F17.1c-write-the-roadmap-business-case-and-launch-notes.md)** Write the roadmap, business case and launch notes from this backlog (Content)
+- [x] **[F17.1d](F17-case-study/F17.1-write-the-fintech-case-study/F17.1d-record-the-release-test-results.md)** Record the release test results (QA)
