@@ -6,10 +6,13 @@ placeholder ("Sample ..."), so no real organisation is tied to an event that did
 existing_solutions and extra_sources stay empty: filling them would mean naming real products."""
 
 import asyncio
+import logging
 from datetime import datetime, timedelta
 
 from lib.db import db, ensure_indexes
 from models.schemas import Finding, ProblemGroup, utcnow
+
+logger = logging.getLogger(__name__)
 
 # key_in_days: a regulation's key date, counted from the day the seed runs, so it never goes stale.
 DEMO = [
@@ -143,6 +146,16 @@ def build_samples(now: datetime) -> list[Finding]:
                            published_date=None, found_at=found, is_demo=True,
                            status="published", published_at=found, check_result="passed", group_id=group_of.get(i)))
     return out
+
+
+async def seed_if_empty() -> None:
+    """Load the samples when the demo board has none, so a new live database needs no manual seed. The server runs
+    this in the background at startup; a failure is logged and never stops the site."""
+    try:
+        if await db.findings.find_one({"is_demo": True}, {"_id": 1}) is None:
+            await main()
+    except Exception:
+        logger.exception("Could not load the sample demo findings")
 
 
 async def main() -> None:
