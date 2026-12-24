@@ -9,13 +9,13 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** A new visitor sees three real findings with sources and the last sweep time, with no pop-up
 - **Depends on:** F5.1
-- **Code:** Change. Main files: Landing.tsx, findings.py
+- **Code:** Change. Main files: frontend/src/pages/Landing.tsx, backend/routers/findings.py, backend/models/schemas.py, backend/tests/test_public_status.py
 
-- [ ] **[F6.1a](F06-public-pages/F6.1-update-the-homepage/F6.1a-show-three-published-findings-with-market-source.md)** Show three published findings with market, source, date and product idea (Frontend)
-- [ ] **[F6.1b](F06-public-pages/F6.1-update-the-homepage/F6.1b-extend-the-public-recent-response-to-include.md)** Extend the public recent response to include those fields (Backend)
-- [ ] **[F6.1c](F06-public-pages/F6.1-update-the-homepage/F6.1c-stop-showing-sample-findings-as-recent-ones-when.md)** Stop showing sample findings as recent ones when there are no live findings; show an empty message (Backend)
-- [ ] **[F6.1d](F06-public-pages/F6.1-update-the-homepage/F6.1d-remove-nothing-invented-and-say-findings-are-ai.md)** Remove "nothing invented" and say findings are AI-gathered and may contain errors (Frontend)
-- [ ] **[F6.1e](F06-public-pages/F6.1-update-the-homepage/F6.1e-remove-pricing-sections-while-the-product-is-free.md)** Remove pricing sections while the product is free (Frontend)
+- [x] **[F6.1a](F06-public-pages/F6.1-update-the-homepage/F6.1a-show-three-published-findings-with-market-source.md)** Show three published findings with market, source, date and product idea (Frontend)
+- [x] **[F6.1b](F06-public-pages/F6.1-update-the-homepage/F6.1b-extend-the-public-recent-response-to-include.md)** Extend the public recent response to include those fields (Backend)
+- [x] **[F6.1c](F06-public-pages/F6.1-update-the-homepage/F6.1c-stop-showing-sample-findings-as-recent-ones-when.md)** Stop showing sample findings as recent ones when there are no live findings; show an empty message (Backend)
+- [x] **[F6.1d](F06-public-pages/F6.1-update-the-homepage/F6.1d-remove-nothing-invented-and-say-findings-are-ai.md)** Remove "nothing invented" and say findings are AI-gathered and may contain errors (Frontend)
+- [x] **[F6.1e](F06-public-pages/F6.1-update-the-homepage/F6.1e-remove-pricing-sections-while-the-product-is-free.md)** Remove pricing sections while the product is free (Frontend)
 
 ## [F6.2 Open the findings list](F06-public-pages/F6.2-open-the-findings-list/README.md)
 

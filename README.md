@@ -150,6 +150,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - Editors review findings through an admin-only API: a queue of pending findings with their check reasons, and approve, reject (with a reason), withdraw (with a reason) and edit actions. Every change is logged with who, what, when and why, and two editors can't overwrite each other.
 - The review screen (/admin/review) shows each waiting finding beside its source link and check results, with edit fields and approve, reject and withdraw buttons; reject and withdraw ask for a reason. The menu shows how many findings wait.
 - Public corrections (F5.4): editing a finding that has been public needs a correction note, shown on the finding and on `/corrections`; readers can report an error on any finding, and editors resolve reports on the review screen.
+- Homepage (F6.1): the three newest published live findings with source, market, date and product idea; no demo fallback; no pricing while the product is free; findings described as AI-gathered and possibly wrong.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
