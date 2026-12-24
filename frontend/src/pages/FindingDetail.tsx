@@ -299,7 +299,8 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="sticky top-24 overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 to-panel" data-testid="finding-idea">
+                <div className="sticky top-24">
+                <div className="overflow-hidden rounded-xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 to-panel" data-testid="finding-idea">
                   <div className="p-6">
                     <MonoLabel className="flex items-center gap-2"><Lightbulb className="size-3.5" /> Product opportunity<AiLabel what="AI-generated idea" testId="finding-idea-ai-label" /></MonoLabel>
                     <p className="mt-3 font-heading text-xl font-semibold leading-snug text-white" data-testid="finding-idea-title">{f.product_idea}</p>
@@ -331,6 +332,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                 {demo && (
                   <Link to={access.gate ? "/pricing" : "/live"} className={cn(buttonVariants({ variant: "outline" }), "mt-4 w-full")} data-testid="finding-demo-get-pro">See real findings on the live board</Link>
                 )}
+                </div>
               </div>
             </div>
           </article>
