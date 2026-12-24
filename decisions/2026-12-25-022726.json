@@ -1,0 +1,62 @@
+{
+ "edits": [
+  {
+   "source_url": "https://www.bankofengland.co.uk/paper/2026/ps/final-sterling-denominated-systemic-stablecoins-ps-and-code-of-practice",
+   "reason": "The 30% rule has exceptions",
+   "changes": {
+    "impact": "Issuers must generally keep at least 30% of backing assets at the Bank without earning interest, with exceptions such as for newly launched systemic issuers. This limits issuers' income. The Code will be formally made only after the government gives the Bank the legal powers it needs."
+   }
+  },
+  {
+   "source_url": "https://www.malwarebytes.com/blog/news/2026/12/gift-card-outages-leave-some-families-unable-to-pay-for-groceries",
+   "reason": "The source says detected, not reported",
+   "changes": {
+    "summary": "Three European gift card providers reported security incidents within about a month: Intersolve, Runa and Retain24. Dutch provider Intersolve took its platform offline after an incident detected on 2 December 2026. It also runs the Red Cross food card system, whose cards worked again on 11 December but could not yet be topped up."
+   }
+  },
+  {
+   "source_url": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-secures-16-million-order-against-buy-now-pay-later-fintech-klarna-falsely-promising-buyer",
+   "reason": "The order is proposed until a judge signs it",
+   "changes": {
+    "title": "Klarna to pay $16 million to settle FTC claims over buyer protection and refunds"
+   }
+  },
+  {
+   "source_url": "https://www.businesstoday.in/personal-finance/story/failed-upi-payments-delayed-refunds-and-atm-disputes-what-an-rbi-study-reveals-about-banking-complaints-575616-2026-12-24",
+   "reason": "The largest group is merchant refunds and chargebacks",
+   "changes": {
+    "title": "RBI study: merchant refunds and chargebacks lead digital payment complaints to the banking ombudsman"
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "source_url": "https://www.bankofengland.co.uk/paper/2026/ps/final-sterling-denominated-systemic-stablecoins-ps-and-code-of-practice",
+   "review": {
+    "verdict": "safe",
+    "note": "Wording fixed after comparing with the source."
+   }
+  },
+  {
+   "source_url": "https://www.malwarebytes.com/blog/news/2026/12/gift-card-outages-leave-some-families-unable-to-pay-for-groceries",
+   "review": {
+    "verdict": "safe",
+    "note": "Wording fixed after comparing with the source."
+   }
+  },
+  {
+   "source_url": "https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-secures-16-million-order-against-buy-now-pay-later-fintech-klarna-falsely-promising-buyer",
+   "review": {
+    "verdict": "safe",
+    "note": "Wording fixed after comparing with the source."
+   }
+  },
+  {
+   "source_url": "https://www.businesstoday.in/personal-finance/story/failed-upi-payments-delayed-refunds-and-atm-disputes-what-an-rbi-study-reveals-about-banking-complaints-575616-2026-12-24",
+   "review": {
+    "verdict": "safe",
+    "note": "Wording fixed after comparing with the source."
+   }
+  }
+ ]
+}
