@@ -148,6 +148,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - A quality test set measures the checks: `quality.export_set` exports 50 real sweep findings for hand-labelling, and `quality.score` scores the claim-check model and prompt against the labels (published accuracy of 95% or more, no missed sensitive finding) and names the cheapest model that passes. It spends nothing without `--yes`. See [docs/quality-test-set.md](docs/quality-test-set.md).
 - Every public page, count, filter, trend and email shows only published findings; pending, rejected and withdrawn ones are left out (a detail page answers 404). The email picks findings by when they were published, so one an editor approves later still goes out. The demo samples are seeded as published: rerun `seed.py` once on a database seeded earlier.
 - Editors review findings through an admin-only API: a queue of pending findings with their check reasons, and approve, reject (with a reason), withdraw (with a reason) and edit actions. Every change is logged with who, what, when and why, and two editors can't overwrite each other.
+- The review screen (/admin/review) shows each waiting finding beside its source link and check results, with edit fields and approve, reject and withdraw buttons; reject and withdraw ask for a reason. The menu shows how many findings wait.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.

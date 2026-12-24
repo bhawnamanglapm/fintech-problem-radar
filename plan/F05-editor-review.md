@@ -29,12 +29,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** The editor can clear a pending item without leaving the page, on a laptop or phone
 - **Depends on:** F5.2
-- **Code:** New. Main files: frontend/src/pages/ (new Review.tsx)
+- **Code:** New. Main files: frontend/src/pages/Review.tsx, components/Layout.tsx, lib/hooks.ts, lib/types.ts, App.tsx, pages/Admin.tsx
 
-- [ ] **[F5.3a](F05-editor-review/F5.3-build-the-review-screen/F5.3a-show-the-finding-beside-its-source-link-and-check.md)** Show the finding beside its source link and check results (Frontend)
-- [ ] **[F5.3b](F05-editor-review/F5.3-build-the-review-screen/F5.3b-add-edit-fields-and-approve-reject-and-withdraw.md)** Add edit fields and approve, reject and withdraw buttons (Frontend)
-- [ ] **[F5.3c](F05-editor-review/F5.3-build-the-review-screen/F5.3c-ask-for-a-reason-on-reject-and-withdraw.md)** Ask for a reason on reject and withdraw (Frontend)
-- [ ] **[F5.3d](F05-editor-review/F5.3-build-the-review-screen/F5.3d-show-the-number-waiting-in-the-admin-menu.md)** Show the number waiting in the admin menu (Frontend)
+- [x] **[F5.3a](F05-editor-review/F5.3-build-the-review-screen/F5.3a-show-the-finding-beside-its-source-link-and-check.md)** Show the finding beside its source link and check results (Frontend)
+- [x] **[F5.3b](F05-editor-review/F5.3-build-the-review-screen/F5.3b-add-edit-fields-and-approve-reject-and-withdraw.md)** Add edit fields and approve, reject and withdraw buttons (Frontend)
+- [x] **[F5.3c](F05-editor-review/F5.3-build-the-review-screen/F5.3c-ask-for-a-reason-on-reject-and-withdraw.md)** Ask for a reason on reject and withdraw (Frontend)
+- [x] **[F5.3d](F05-editor-review/F5.3-build-the-review-screen/F5.3d-show-the-number-waiting-in-the-admin-menu.md)** Show the number waiting in the admin menu (Frontend)
 
 ## [F5.4 Add public corrections](F05-editor-review/F5.4-add-public-corrections/README.md)
 
