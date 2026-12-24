@@ -42,8 +42,8 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Main pages work at phone width, by keyboard and with a screen reader
 - **Depends on:** F6.1, F6.2, F6.3
-- **Code:** Change. Main files: frontend/src
+- **Code:** Change. Main files: frontend/src/index.css, components/Layout.tsx, components/FilterBar.tsx, docs/accessibility-check.md
 
-- [ ] **[F6.4a](F06-public-pages/F6.4-make-pages-accessible/F6.4a-fix-colour-contrast-focus-outlines-labels-and.md)** Fix colour contrast, focus outlines, labels and heading order (Frontend)
-- [ ] **[F6.4b](F06-public-pages/F6.4-make-pages-accessible/F6.4b-check-layouts-at-360-pixels-wide.md)** Check layouts at 360 pixels wide (Frontend)
+- [x] **[F6.4a](F06-public-pages/F6.4-make-pages-accessible/F6.4a-fix-colour-contrast-focus-outlines-labels-and.md)** Fix colour contrast, focus outlines, labels and heading order (Frontend)
+- [x] **[F6.4b](F06-public-pages/F6.4-make-pages-accessible/F6.4b-check-layouts-at-360-pixels-wide.md)** Check layouts at 360 pixels wide (Frontend)
 - [ ] **[F6.4c](F06-public-pages/F6.4-make-pages-accessible/F6.4c-run-an-automated-accessibility-check-and-one.md)** Run an automated accessibility check and one manual screen-reader pass (QA)
