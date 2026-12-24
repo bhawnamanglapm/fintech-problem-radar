@@ -11,7 +11,7 @@ import { MonoLabel } from "@/components/Radar";
 import { RunSweepButton, useSweeps } from "@/components/RunSweep";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
-import type { AdminUsers } from "@/lib/types";
+import type { AdminUsers, EmailReport } from "@/lib/types";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
 
@@ -21,6 +21,7 @@ export default function Admin() {
   const isAdmin = me.data?.role === "admin";
   const sweeps = useSweeps();
   const users = useQuery({ queryKey: ["admin-users"], queryFn: () => apiGet<AdminUsers>("/users"), enabled: isAdmin });
+  const email = useQuery({ queryKey: ["admin-email-runs"], queryFn: () => apiGet<EmailReport>("/admin/email-runs"), enabled: isAdmin });
   const setRole = useMutation({
     mutationFn: ({ id, role }: { id: string; role: string }) => apiPatch(`/users/${id}/role`, { role }),
     onSuccess: () => {
@@ -75,6 +76,44 @@ export default function Admin() {
               {sweeps.data?.length === 0 && <TableRow><TableCell colSpan={6} className="text-slate-500">No sweeps yet.</TableCell></TableRow>}
             </TableBody>
           </Table>
+        </section>
+
+        <section className="mt-6 rounded-lg border border-slate-800 bg-panel" data-testid="admin-email-runs">
+          <p className="px-5 pt-5 font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Daily email</p>
+          {email.data && email.data.blocked > 0 && (
+            <p className="px-5 pt-2 text-sm text-amber-300" data-testid="admin-email-blocked">
+              Email is stopped for {email.data.blocked} address{email.data.blocked === 1 ? "" : "es"} after a bounce or spam complaint.
+            </p>
+          )}
+          <Table>
+            <TableHeader>
+              <TableRow><TableHead>Run</TableHead><TableHead>Day</TableHead><TableHead>Sent</TableHead><TableHead>Skipped</TableHead><TableHead>Failed</TableHead><TableHead>Already had it</TableHead><TableHead>Note</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
+              {email.data?.runs.map((r) => (
+                <TableRow key={r.at} data-testid="admin-email-run-row">
+                  <TableCell className="font-mono text-xs">{fmt(r.at)}</TableCell>
+                  <TableCell className="font-mono text-xs">{r.day}</TableCell>
+                  <TableCell>{r.sent}</TableCell>
+                  <TableCell>{r.skipped}</TableCell>
+                  <TableCell>{r.failed > 0 ? <Badge variant="destructive">{r.failed}</Badge> : 0}</TableCell>
+                  <TableCell>{r.already}</TableCell>
+                  <TableCell className="max-w-xs truncate text-xs text-slate-500">{r.stopped ? `Stopped: ${r.stopped}` : r.sweep_fresh ? "" : "No recent sweep"}</TableCell>
+                </TableRow>
+              ))}
+              {email.data?.runs.length === 0 && <TableRow><TableCell colSpan={7} className="text-slate-500">No email runs yet.</TableCell></TableRow>}
+            </TableBody>
+          </Table>
+          {email.data && email.data.problems.length > 0 && (
+            <div className="border-t border-slate-800 px-5 py-4" data-testid="admin-email-problems">
+              <p className="text-sm text-slate-300">Not sent in the last week</p>
+              <ul className="mt-2 space-y-1 text-xs text-slate-400">
+                {email.data.problems.map((p) => (
+                  <li key={`${p.email}-${p.day}`}><span className="font-mono">{p.day}</span> · {p.email} · {p.status}{p.reason ? `: ${p.reason}` : ""}{p.attempts > 1 ? ` (${p.attempts} tries)` : ""}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         <section className="mt-6 rounded-lg border border-slate-800 bg-panel" data-testid="admin-users-table">

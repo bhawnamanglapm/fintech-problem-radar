@@ -10,7 +10,7 @@ from lib.dates import today_iso
 from lib.digest import send_daily_emails, send_digest_to
 from lib.members import IN_ENV, RANK, ROLES, effective_role, is_pro, require_role
 from lib.sweep import execute_sweep, running_sweep, start_sweep
-from models.schemas import AdminUser, AdminUsers, RoleIn, SweepRun, utcnow
+from models.schemas import AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, SweepRun, utcnow
 
 router = APIRouter()
 
@@ -54,6 +54,22 @@ async def digest_test(request: Request, admin: dict = Depends(require_role("admi
     await db.users.update_one({"user_id": admin["user_id"]}, {"$set": {"last_test_digest_at": utcnow()}})
     sent = await send_digest_to(admin, app_base(request), today_iso(), record=False)
     return {"sent": sent, "to": admin.get("email", "")}
+
+
+@router.get("/admin/email-runs", response_model=EmailReport)
+async def email_runs(admin: dict = Depends(require_role("admin"))):
+    """The last two weeks of daily email runs, and anyone not sent to in the last week (F8.3a)."""
+    runs = await db.digest_runs.find({}, {"_id": 0}).sort("at", -1).limit(14).to_list(14)
+    week_ago = (utcnow() - timedelta(days=7)).strftime("%Y-%m-%d")
+    rows = await db.digest_sends.find({"status": {"$in": ["failed", "skipped"]}, "day": {"$gte": week_ago}}, {"_id": 0}) \
+        .sort("updated_at", -1).limit(50).to_list(50)
+    emails = {u["user_id"]: u.get("email", "") async for u in
+              db.users.find({"user_id": {"$in": [r["user_id"] for r in rows]}}, {"_id": 0, "user_id": 1, "email": 1})}
+    return EmailReport(
+        runs=[EmailRun(**r) for r in runs],
+        problems=[EmailProblem(email=emails.get(r["user_id"], r["user_id"]), day=r["day"], status=r["status"],
+                               reason=r.get("reason", ""), attempts=r.get("attempts", 1)) for r in rows],
+        blocked=await db.users.count_documents({**IN_ENV, "email_blocked": {"$exists": True}}))
 
 
 # ---------- admin: users ----------

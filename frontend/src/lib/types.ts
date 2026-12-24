@@ -97,6 +97,33 @@ export interface Me {
   plan: string | null;
   subscription_status: string | null;
   prefs: Prefs;
+  /** Why the daily email stopped: "bounced" or "marked as spam" (F8.3b). */
+  email_blocked: string | null;
+}
+
+export interface EmailRun {
+  day: string;
+  at: string;
+  sent: number;
+  skipped: number;
+  failed: number;
+  already: number;
+  stopped: string | null;
+  sweep_fresh: boolean;
+}
+
+export interface EmailProblem {
+  email: string;
+  day: string;
+  status: string;
+  reason: string;
+  attempts: number;
+}
+
+export interface EmailReport {
+  runs: EmailRun[];
+  problems: EmailProblem[];
+  blocked: number;
 }
 
 export interface ViewFilters {

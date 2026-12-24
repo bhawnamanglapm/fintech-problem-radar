@@ -53,6 +53,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user_id", ASCENDING), ("day", ASCENDING)], name="user_day", unique=True),
         IndexModel([("day", ASCENDING), ("status", ASCENDING)], name="day_status"),
     ],
+    # Resend webhook ids already handled (F8.3b); kept a week, longer than Resend retries.
+    "email_events": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("at", ASCENDING)], name="expires", expireAfterSeconds=7 * 24 * 3600),
+    ],
     "digest_runs": [
         IndexModel([("at", DESCENDING)], name="at"),
     ],

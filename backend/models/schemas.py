@@ -234,6 +234,7 @@ class Me(BaseModel):
     plan: Optional[str] = None
     subscription_status: Optional[str] = None
     prefs: Prefs
+    email_blocked: Optional[str] = None  # why email stopped: "bounced" or "marked as spam" (F8.3b)
 
 
 class ViewFilters(BaseModel):
@@ -268,6 +269,33 @@ class SavedView(BaseModel):
     name: str
     filters: ViewFilters
     created_at: datetime = Field(default_factory=utcnow)
+
+
+class EmailRun(BaseModel):
+    """One daily email run (F8.3a): how many people were sent to, skipped, failed, or already had theirs."""
+    day: str
+    at: datetime
+    sent: int = 0
+    skipped: int = 0
+    failed: int = 0
+    already: int = 0
+    stopped: Optional[str] = None
+    sweep_fresh: bool = True
+
+
+class EmailProblem(BaseModel):
+    """A person who didn't get their email on `day`, and why."""
+    email: str
+    day: str
+    status: str
+    reason: str = ""
+    attempts: int = 1
+
+
+class EmailReport(BaseModel):
+    runs: list[EmailRun]
+    problems: list[EmailProblem]
+    blocked: int  # addresses email stopped for after a bounce or spam complaint
 
 
 class CountItem(BaseModel):

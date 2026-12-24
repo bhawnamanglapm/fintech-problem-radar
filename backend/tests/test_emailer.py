@@ -135,3 +135,14 @@ async def test_guard_still_blocks_plain_http_links(resend):
     with pytest.raises(ValueError):
         await emailer.send_email(to=["person@example.com"], subject="Hi", html='<a href="http://example.com">x</a>')
     assert resend.calls == []
+
+
+async def test_plain_text_and_email_headers_go_in_the_body(resend):
+    # F8.1 plain-text version; F8.3c one-click unsubscribe goes in Resend's "headers" field, not the HTTP headers
+    resend.replies.append((200, {"id": "email-2"}, {}))
+    one_click = {"List-Unsubscribe": "<https://example.com/api/unsubscribe/one-click?token=abc>",
+                 "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
+    await _send(text="Hello.", email_headers=one_click)
+    body = json.loads(resend.calls[0].content)
+    assert body["text"] == "Hello." and body["headers"] == one_click
+    assert "list-unsubscribe" not in resend.calls[0].headers

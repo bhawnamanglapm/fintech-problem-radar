@@ -41,7 +41,7 @@ def _retry_wait(resp: httpx.Response) -> float:
 
 
 async def send_email(*, to: list[str], subject: str, html: str, text: str | None = None,
-                     idempotency_key: str | None = None) -> str:
+                     email_headers: dict[str, str] | None = None, idempotency_key: str | None = None) -> str:
     """Send one email; `html` (and the plain `text` version) come from a server-side template (G4).
     Returns Resend's email id."""
     _assert_safe_email(subject, html)
@@ -53,6 +53,8 @@ async def send_email(*, to: list[str], subject: str, html: str, text: str | None
     payload: dict = {"from": sender, "to": to, "subject": subject, "html": html}
     if text:
         payload["text"] = text
+    if email_headers:  # headers of the email itself, such as List-Unsubscribe (Resend's "headers" field)
+        payload["headers"] = email_headers
     reply_to = os.environ.get("EMAIL_REPLY_TO", "").strip()
     if reply_to:
         payload["reply_to"] = reply_to

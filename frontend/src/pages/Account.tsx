@@ -110,7 +110,15 @@ export default function Account() {
 
         {prefs && (
           <section className="mt-5 rounded-lg border border-slate-800 bg-panel p-6" data-testid="account-prefs-section">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Digest email</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Daily email</p>
+            {m?.email_blocked && (
+              <p className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200" data-testid="account-email-blocked">
+                {m.email_blocked === "bounced"
+                  ? "We stopped the daily email because it couldn't be delivered to this address."
+                  : "We stopped the daily email because it was marked as spam."}{" "}
+                Tick the box below and save to start it again.
+              </p>
+            )}
             <label className="mt-4 flex items-center gap-3">
               <Checkbox checked={prefs.email_on} onCheckedChange={(v: boolean) => setPrefs({ ...prefs, email_on: !!v })} data-testid="account-email-on-checkbox" />
               <span className="text-slate-200">Send me the daily email</span>

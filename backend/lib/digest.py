@@ -6,10 +6,11 @@ import logging
 from collections import Counter
 from datetime import timedelta
 from html import escape
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from fastapi import HTTPException
 from pydantic import ValidationError
+from pymongo import ReturnDocument
 from pymongo.errors import BulkWriteError, DuplicateKeyError
 
 from email_guard import _HOSTISH, _assert_safe_email, _host_ok, _same_site
@@ -239,6 +240,19 @@ def render_welcome(member: dict, base: str) -> str:
 
 REVIEW_TIME = timedelta(minutes=60)   # the least time between a sweep finishing and the email (F8.2c)
 SWEEP_FRESH = timedelta(hours=26)     # without a sweep this recent, a quiet-day note would mislead
+TEMPORARY = (429, 502, 503)           # failures worth another try the same day (F8.3b)
+MAX_ATTEMPTS = 3
+STUCK = timedelta(minutes=30)         # a send still "sending" after this was cut off, and may be tried again
+
+
+def unsubscribe_headers(member: dict, base: str) -> dict[str, str]:
+    """One-click unsubscribe (RFC 8058, F8.3c): mail apps show their own Unsubscribe button and post to the
+    link, which turns the daily email off without a sign-in."""
+    token = member.get("unsub_token")
+    if not token:
+        return {}
+    return {"List-Unsubscribe": f"<{base}/api/unsubscribe/one-click?token={quote(token)}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
 
 
 def build(member: dict, base: str, findings: list[dict]) -> tuple[list[dict], str, str, str]:
@@ -253,22 +267,41 @@ async def send_digest_to(member: dict, base: str, day: str, record: bool = True)
         return False
     findings, subject, html, text = build(member, base, await choose_for(member))
     key = f"daily-{member['user_id']}-{day}" if record else f"test-{member['user_id']}-{utcnow():%Y%m%d%H%M}"
-    await send_email(to=[member["email"]], subject=subject, html=html, text=text, idempotency_key=key)
+    await send_email(to=[member["email"]], subject=subject, html=html, text=text,
+                     email_headers=unsubscribe_headers(member, base), idempotency_key=key)
     if record:
         await record_sent(member["user_id"], findings, day)
     return True
 
 
-async def _claim(user_id: str, day: str) -> bool:
+async def _claim(user_id: str, day: str) -> dict | None:
     """One email per person per day (F8.2): the first run to write this row sends; any other run that day,
-    or the same run twice, finds it there and sends nothing."""
+    or the same run twice, finds it there and sends nothing. The exception is a temporary failure, or a send
+    cut off mid-way: a later run tries again, up to MAX_ATTEMPTS (F8.3b). Returns the row to send with."""
     now = utcnow()
+    row = {"user_id": user_id, "day": day, "status": "sending", "attempts": 1, "created_at": now, "updated_at": now}
     try:
-        await db.digest_sends.insert_one({"user_id": user_id, "day": day, "status": "sending", "attempts": 1,
-                                          "created_at": now, "updated_at": now})
-        return True
+        await db.digest_sends.insert_one(dict(row))
+        return row
     except DuplicateKeyError:
-        return False
+        return await db.digest_sends.find_one_and_update(
+            {"user_id": user_id, "day": day, "attempts": {"$lt": MAX_ATTEMPTS},
+             "$or": [{"status": "failed", "code": {"$in": list(TEMPORARY)}},
+                     {"status": "sending", "updated_at": {"$lt": now - STUCK}}]},
+            {"$set": {"status": "sending", "updated_at": now}, "$inc": {"attempts": 1}},
+            projection={"_id": 0}, return_document=ReturnDocument.AFTER)
+
+
+async def _planned(member: dict, row: dict) -> list[dict]:
+    """The findings for this send. A retry uses the ones the first attempt planned, so if that attempt did
+    reach Resend, the same idempotency key and the same email make sure it isn't sent twice."""
+    if row.get("planned"):
+        docs = await db.findings.find({"id": {"$in": row["planned"]}, "status": "published"}, {"_id": 0}).to_list(50)
+        return sorted(docs, key=_rank)
+    findings = await choose_for(member)
+    await db.digest_sends.update_one({"user_id": member["user_id"], "day": row["day"]},
+                                     {"$set": {"planned": [f["id"] for f in findings]}})
+    return findings
 
 
 async def _finish(user_id: str, day: str, status: str, **fields) -> None:
@@ -280,17 +313,20 @@ async def send_daily_email(member: dict, base: str, day: str, sweep_fresh: bool 
     """This person's email for `day`: "sent", "skipped", "failed" or "already" (sent or tried before today).
     A 429 or 503 from the email service is raised after it is recorded, so the run can stop."""
     uid = member["user_id"]
-    if not await _claim(uid, day):
+    row = await _claim(uid, day)
+    if row is None:
         return "already"
     try:
-        findings, subject, html, text = build(member, base, await choose_for(member))
+        findings, subject, html, text = build(member, base, await _planned(member, row))
         if len(findings) < QUIET_BELOW and not sweep_fresh:
             await _finish(uid, day, "skipped", reason="no recent sweep")
             return "skipped"
         email_id = await send_email(to=[member["email"]], subject=subject, html=html, text=text,
+                                    email_headers=unsubscribe_headers(member, base),
                                     idempotency_key=f"daily-{uid}-{day}")
     except HTTPException as exc:
-        await _finish(uid, day, "failed", reason=str(exc.detail), code=exc.status_code)
+        await _finish(uid, day, "failed", reason=str(exc.detail), code=exc.status_code,
+                      temporary=exc.status_code in TEMPORARY)
         if exc.status_code in (429, 503):
             raise
         return "failed"
