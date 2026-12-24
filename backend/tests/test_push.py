@@ -97,3 +97,32 @@ async def test_choices_from_the_claude_app_apply_once_to_pending_findings(setup)
     assert (await apply_decisions([], [f["source_url"]]))[0]["result"].startswith("skipped")
     assert DB.findings.find_one({"id": f["id"]})["status"] == "published"
     assert DB.finding_reviews.find_one({"finding_id": f["id"]})["by"] == "reply in the Claude app"
+
+
+@SESSION_LOOP
+async def test_fixes_and_source_comparisons_reach_only_waiting_findings(setup):  # noqa: F811
+    from lib.dedupe import clean_url
+    from routers.review import ClaudeEdit, ClaudeReview, apply_edits, apply_reviews
+    _c, _user, f = setup
+    url = f["source_url"]
+    await db.findings.update_one({"id": f["id"]}, {"$set": {"url_key": clean_url(url)}})
+    bad = ClaudeEdit(source_url=url, reason="try", changes={"status": "published"})
+    fix = ClaudeEdit(source_url=url, reason="Wording", changes={"summary": "The source says two days."})
+    assert [r["result"] for r in await apply_edits([bad, fix])] == ["skipped: a field that can't be edited", "edited"]
+    review = ClaudeReview(source_url=url, review={"verdict": "safe", "note": "Matches"})
+    assert (await apply_reviews([review]))[0]["result"] == "safe"
+    doc = DB.findings.find_one({"id": f["id"]})
+    assert (doc["status"], doc["summary"], doc["source_review"]["verdict"]) == ("pending", "The source says two days.", "safe")
+    await apply_decisions([url], [])
+    assert (await apply_edits([fix]))[0]["result"].startswith("skipped")
+    assert (await apply_reviews([review]))[0]["result"].startswith("skipped")
+
+
+def test_bulk_review_needs_an_admin():
+    with httpx.Client(base_url=API_URL, timeout=30) as c:
+        assert c.post("/admin/review/bulk", json={"ids": ["x"], "action": "approve"}).status_code == 401
+
+
+def test_the_public_board_never_shows_the_source_comparison():
+    from models.schemas import FindingPublic
+    assert "source_review" not in FindingPublic.model_fields

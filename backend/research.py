@@ -2,7 +2,9 @@
 
 They follow the sweep's rules (lib/sweep.py): the same clean-up, the same list of official sources, the same duplicate
 checks and the same source page check, which drops anything more than 14 days old. No AI is called, so the claim check
-has not run and nothing publishes by itself: each one waits in Admin > Review for an editor.
+has not run and nothing publishes by itself: each one waits in Admin > Review for an editor. An item can carry
+source_review: the task's own comparison with the source page, {"verdict": "safe" | "fix", "note": "..."}. It is
+shown to the editor as advice.
 
     python research.py FILE     check a batch file's format and rules; needs no database, network or keys"""
 
@@ -21,7 +23,7 @@ from pydantic import ValidationError
 from lib.db import db
 from lib.dedupe import clean_url, same_story
 from lib.sweep import _check, _clean_item, _decide, _key, _load_seen, _source_problem
-from models.schemas import ClaimCheck, Finding, SourceCheck
+from models.schemas import ClaimCheck, Finding, SourceCheck, SourceReview
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +37,8 @@ def read_item(raw, batch_id: str) -> tuple[Finding | None, str | None]:
         return None, "not an object"
     try:
         f = Finding(**_clean_item(raw), sweep_id=batch_id, is_demo=False)
+        if raw.get("source_review") is not None:
+            f.source_review = SourceReview.model_validate(raw["source_review"])
     except (ValidationError, TypeError) as exc:
         return None, f"wrong or missing fields ({type(exc).__name__}: {str(exc)[:200]})"
     return f, _source_problem(f) or (None if clean_url(f.source_url) else "source_url is not a web address")
@@ -86,6 +90,10 @@ def main(path: str) -> int:
         if f and not problem:
             missing = [k for k in ("market", "confidence", "buyer", "published_date", "source_name") if not getattr(f, k)]
             problem = f"missing or not allowed: {', '.join(missing)}" if missing else None
+            if f.source_review and f.source_review.verdict == "reject":
+                problem = "the source does not support it: leave it out"
+            if f.source_review and f.source_review.verdict == "fix" and not f.source_review.note.strip():
+                problem = "source_review says fix, without a note saying what to change"
             if len(f.title) > 110:
                 problem = "the title is over 110 characters"
         bad += bool(problem)

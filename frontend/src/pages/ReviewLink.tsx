@@ -5,8 +5,10 @@ import { Check, ExternalLink, Loader2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
 import { MonoLabel } from "@/components/Radar";
+import { SourceVerdict } from "@/components/SourceVerdict";
 import { apiPost } from "@/lib/api";
 import { errorDetail } from "@/lib/auth";
+import type { SourceReview } from "@/lib/types";
 
 interface LinkFinding {
   title: string;
@@ -20,6 +22,7 @@ interface LinkFinding {
   source_name: string;
   published_date: string | null;
   check_reasons: string[];
+  source_review: SourceReview | null;
 }
 
 /** Where Approve and Reject in the review email land. Opening the page changes nothing: mail scanners open every
@@ -69,6 +72,7 @@ export default function ReviewLinkPage() {
           <>
             <h1 className="mt-3 text-2xl font-bold" data-testid="review-link-title">{f.title}</h1>
             <p className="mt-2 text-sm text-slate-400">{[f.market, `severity ${f.severity}/5`, f.published_date].filter(Boolean).join(" · ")}</p>
+            <div className="mt-3"><SourceVerdict review={f.source_review} /></div>
             <p className="mt-4 text-slate-200">{f.summary}</p>
             {f.impact && <p className="mt-3 text-slate-300"><strong>Impact:</strong> {f.impact}</p>}
             {f.product_idea && <p className="mt-3 text-slate-300"><strong>Product idea:</strong> {f.product_idea}</p>}
