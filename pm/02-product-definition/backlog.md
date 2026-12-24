@@ -50,7 +50,7 @@ a key, money or a person, so it was left for the owner under the build rules.
 | F10.4b | Define the return rate that counts as people returning regularly, for F16 | Content | To do |
 | F11.3d | Set up database backups and test one restore | DevOps | To do |
 | F12.4a | Run three scheduled sweeps in a row with no unnoticed failure | QA | To do |
-| F12.4c | Write and test the steps to restore the previous version | DevOps | To do |
+| F12.4c | Write and test the steps to restore the previous version | DevOps | Done |
 | F12.4d | Release to beta users first | DevOps | To do |
 | F12.4e | Update the README's current state once F1 to F3 are done | Content | To do |
 | F12.5a | Decide who the first readers are and where to reach them | Content | To do |

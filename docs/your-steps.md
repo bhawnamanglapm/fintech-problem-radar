@@ -83,8 +83,10 @@ This needs a domain you own (see F1.3d). Until then, email reaches only your own
    members' emails.
 2. Take one: in `backend`, with `MONGO_URL` pointing at Atlas, run
    `.venv\Scripts\python.exe backup.py dump D:\radar-backups\first`.
-3. Check it: `.venv\Scripts\python.exe backup.py check D:\radar-backups\first`. It restores into a scratch database,
-   compares every document and deletes the scratch copy.
+3. Check it against MongoDB on your own computer: first run `$env:MONGO_URL='mongodb://localhost:27017'`, then
+   `.venv\Scripts\python.exe backup.py check D:\radar-backups\first`. It restores into a scratch database, compares
+   every document and deletes the scratch copy. A read-and-write user on Atlas can't delete a database, so the check
+   would fail there.
 4. Write the date of the check in `docs/operations.md`, under Backups.
 
 **Done when:** `backup.py check` passes on a real backup.
@@ -192,7 +194,7 @@ The automated check is done (no problems, 2026-12-24). The manual pass is left.
 
 ### F12.4c Test going back to the previous version
 
-The git half was tested on 2026-12-24. The Render half needs the app online.
+Done: the git half on 2026-12-24 and the Render half on 2026-12-25. To do it again:
 
 1. On a quiet day: Render > the service > **Deploys**, click **Rollback** on the deploy before the latest, and
    confirm.

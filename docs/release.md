@@ -93,9 +93,10 @@ in the service's **Settings** first, or start a deploy by hand from the service'
 `git revert` keeps the history, so nothing is lost. Use it rather than `git reset` and a force push.
 
 **Tested:** on 2026-12-24, in a throwaway copy of this repository, reverting one bad commit and reverting a merged
-branch with `-m 1` both left the code exactly as it was before the bad change. The Render rollback has not been
-tried yet, because the app isn't online. Try it once soon after launch, on a quiet day: roll back one deploy, check
-the site, then turn automatic deploys back on and push.
+branch with `-m 1` both left the code exactly as it was before the bad change. The Render rollback
+was tried on the live site on 2026-12-25: going back one deploy (de1cb1c to 2e4d831) was live in under a minute, the
+home page, live board, admin page and database all worked, automatic deploys were turned back on, and the latest
+version was then redeployed.
 
 ### If the data went wrong
 
