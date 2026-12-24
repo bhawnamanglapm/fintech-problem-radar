@@ -13,6 +13,7 @@ from lib.metrics import Metrics, compute as compute_metrics
 from lib import monitoring
 from lib.costs import month_spend
 from lib.sweep import execute_sweep, running_sweep, start_sweep
+from research import queue_findings
 from models.schemas import (Alert, AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, Spend, SweepRun,
                             utcnow)
 
@@ -57,6 +58,19 @@ async def sweep_history(admin: dict = Depends(require_role("admin"))):
 async def monthly_spend(admin: dict = Depends(require_role("admin"))):
     """This month's sweep cost against the monthly limit (F11.2)."""
     return await month_spend()
+
+
+@router.post("/cron/findings")
+async def cron_findings(request: Request, background: BackgroundTasks):
+    """A batch researched outside the app (research.py), sent by import-findings.yml. It only fills the review queue."""
+    if await _cron_run_key(request, "findings") is None:
+        return {"accepted": True, "duplicate": True}
+    body = await request.json()
+    items = body.get("items")
+    if not isinstance(items, list) or not items:
+        raise HTTPException(400, "items must be a list of findings")
+    background.add_task(queue_findings, items, f"research-{today_iso()}")
+    return {"accepted": True, "items": len(items)}
 
 
 @router.get("/admin/alerts", response_model=list[Alert])
