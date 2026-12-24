@@ -67,7 +67,7 @@ All limits count requests from one address, except votes.
 | Error reports | 5 an hour |
 | Sign-in | Its own limits, from F1.6 |
 
-**Check on the host:** the address is the first entry in `X-Forwarded-For` when that header is present. Check how the host sets it. If clients can send their own first entry, they can dodge these limits.
+**Which address is counted:** `CF-Connecting-IP`, which Cloudflare sets in front of every Render web service. Without it (local use) the first entry in `X-Forwarded-For` is used; a visitor can fake that one. If the app moves to a host without Cloudflare in front, change `client_ip` in `backend/lib/auth.py`.
 
 ## Backups
 

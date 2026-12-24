@@ -58,6 +58,12 @@ def admin_emails() -> set[str]:
 
 
 def client_ip(request: Request) -> str:
+    """The visitor's address, for request limits. Render puts Cloudflare in front of every web service, and Cloudflare
+    sets CF-Connecting-IP itself. The first X-Forwarded-For entry can be sent by the visitor, so it is only the
+    fallback, for running without Cloudflare (local use and tests)."""
+    cloudflare = request.headers.get("cf-connecting-ip", "").strip()
+    if cloudflare:
+        return cloudflare
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
         return forwarded.split(",")[0].strip()

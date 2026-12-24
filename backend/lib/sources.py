@@ -31,7 +31,7 @@ OFFICIAL_SOURCES: tuple[Source, ...] = (
     Source("Securities and Exchange Board of India", "India", ("sebi.gov.in",), "https://www.sebi.gov.in/",
            ("Securities and Exchange Board of India", "SEBI")),
     Source("National Payments Corporation of India", "India", ("npci.org.in",), "https://www.npci.org.in/",
-           ("National Payments Corporation of India", "NPCI")),
+           ("National Payments Corporation of India", "NPCI"), linking="permission_needed"),
     Source("Federal Reserve Board", "US", ("federalreserve.gov",), "https://www.federalreserve.gov/",
            ("Federal Reserve", "Federal Reserve Board", "Fed")),
     Source("Office of the Comptroller of the Currency", "US", ("occ.gov",), "https://www.occ.gov/",

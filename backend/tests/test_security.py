@@ -54,6 +54,16 @@ def test_board_searches_are_limited_per_address(client, address):
         DB.auth_hits.delete_many({"id": {"$regex": f":{other['x-forwarded-for']}:"}})
 
 
+def test_a_made_up_forwarded_address_does_not_dodge_the_limit(client):
+    """Behind Cloudflare the limit follows CF-Connecting-IP, whatever X-Forwarded-For the visitor sends."""
+    ip = f"test-{uuid.uuid4().hex[:12]}"
+    try:
+        _hit_until_limited(lambda: client.get("/demo/findings", headers={
+            "cf-connecting-ip": ip, "x-forwarded-for": f"test-{uuid.uuid4().hex[:12]}"}), SEARCHES_PER_MINUTE)
+    finally:
+        DB.auth_hits.delete_many({"id": {"$regex": f":{ip}:"}})
+
+
 def test_unsubscribe_links_are_limited_per_address(client, address):
     codes = _hit_until_limited(lambda: client.post("/unsubscribe", json={"token": "not-a-real-token"}, headers=address),
                                UNSUBSCRIBES_PER_HOUR)
