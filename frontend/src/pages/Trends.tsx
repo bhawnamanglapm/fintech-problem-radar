@@ -8,11 +8,15 @@ import { MonoLabel } from "@/components/Radar";
 import { ProGate } from "@/components/ProGate";
 import { CategoryBars, ChartCard, DailyArea, RankList, SeverityDonut, SweepBars } from "@/components/TrendsCharts";
 import { apiGet } from "@/lib/api";
+import { usePublicConfig } from "@/lib/hooks";
 import type { Trends as TrendsT } from "@/lib/types";
 
 export default function Trends() {
   const { isSignedIn } = useAuth();
-  const q = useQuery({ queryKey: ["trends"], queryFn: () => apiGet<TrendsT>("/trends"), enabled: !!isSignedIn });
+  const cfg = usePublicConfig();
+  const gate = cfg.isError ? false : cfg.data?.pro_gate;
+  const canAsk = gate === false || (gate === true && !!isSignedIn);  // open to everyone while the gate is off (F6.2)
+  const q = useQuery({ queryKey: ["trends", !!isSignedIn], queryFn: () => apiGet<TrendsT>("/trends"), enabled: canAsk });
   const t = q.isError ? undefined : q.data;
 
   return (
@@ -22,13 +26,14 @@ export default function Trends() {
         <h1 className="mt-2 text-4xl font-bold tracking-tight">Where fintech is breaking</h1>
         <p className="mt-2 text-slate-400">Built from every real finding the radar has logged.</p>
 
-        {!isSignedIn && (
+        {gate === true && !isSignedIn && (
           <div className="mt-8">
             <ProGate testId="trends-sign-in-gate" title="Sign in to see trends" body="Free members get the category and severity summary; Pro members get the full dashboard: findings over time, sweep frequency, most-affected brands and regions." />
           </div>
         )}
-        {isSignedIn && q.isPending && <div className="mt-8 h-72 rounded-lg border border-slate-800 bg-panel animate-pulse" />}
-        {isSignedIn && q.isError && <p className="mt-8 text-slate-400">Trends could not load right now.</p>}
+        {(gate === undefined || (canAsk && q.isPending)) && <div className="mt-8 h-72 rounded-lg border border-slate-800 bg-panel animate-pulse" />}
+        {canAsk && q.isError && <p className="mt-8 text-slate-400" data-testid="trends-error">Trends could not load right now. Try again in a moment.</p>}
+        {t && t.total === 0 && <p className="mt-8 text-slate-400" data-testid="trends-empty">No findings have been published yet, so there are no trends to show.</p>}
 
         {t && (
           <>

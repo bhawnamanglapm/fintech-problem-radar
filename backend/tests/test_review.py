@@ -113,7 +113,8 @@ def test_approve_publishes_and_records_who_and_when(people, item):
     body = r.json()
     assert body["status"] == "published" and body["published_at"] and body["reviewed_by"] == people["admin_email"]
     with httpx.Client(base_url=API_URL, timeout=30) as anon:
-        assert anon.get(f"/findings/{fid}").status_code in (401, 402)  # the live board is for members
+        gate = anon.get("/public/config").json()["pro_gate"]  # F6.2: the board is open while the gate is off
+        assert anon.get(f"/findings/{fid}").status_code in ((401, 402) if gate else (200,))
     assert admin.get(f"/findings/{fid}").status_code == 200  # now public on the live board
     [entry] = _history(fid)
     assert (entry["action"], entry["by"], entry["from_status"], entry["to_status"], entry["reason"]) == (

@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { RadarDot } from "@/components/Radar";
 import { useAuth } from "@/lib/auth";
-import { useMe, useReviewCount } from "@/lib/hooks";
+import { useMe, usePublicConfig, useReviewCount } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -19,7 +19,9 @@ const LINKS = [
 function NavItems({ isAdmin, onClick }: { isAdmin: boolean; onClick?: () => void }) {
   const counts = useReviewCount(isAdmin).data;
   const waiting = (counts?.pending ?? 0) + (counts?.reports ?? 0);
-  const items = isAdmin ? [...LINKS, { to: "/admin", label: "Admin" }, { to: "/admin/review", label: "Review" }] : LINKS;
+  const gate = !!usePublicConfig().data?.pro_gate;
+  const links = gate ? LINKS : LINKS.filter((l) => l.to !== "/pricing");  // no pricing while the product is free
+  const items = isAdmin ? [...links, { to: "/admin", label: "Admin" }, { to: "/admin/review", label: "Review" }] : links;
   return (
     <>
       {items.map((l) => (
@@ -91,7 +93,7 @@ export function Navbar() {
             </Link>
           </Show>
           <Show when="signed-in">
-            {me.data && (
+            {me.data && (me.data.pro_gate || me.data.role === "admin") && (
               <span
                 data-testid="nav-plan-badge"
                 className={cn(
@@ -132,6 +134,7 @@ export function Navbar() {
 }
 
 export function Footer() {
+  const gate = !!usePublicConfig().data?.pro_gate;
   return (
     <footer className="border-t border-slate-800/80 mt-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-8 py-10 grid gap-6 md:grid-cols-[1.5fr_1fr_1fr] text-sm text-slate-400">
@@ -146,7 +149,7 @@ export function Footer() {
           <Link to="/corrections" data-testid="footer-corrections-link" className="hover:text-white">Corrections</Link>
         </div>
         <div className="flex flex-col gap-2">
-          <Link to="/pricing" data-testid="footer-pricing-link" className="hover:text-white">Pricing</Link>
+          {gate && <Link to="/pricing" data-testid="footer-pricing-link" className="hover:text-white">Pricing</Link>}
           <Link to="/account" data-testid="footer-account-link" className="hover:text-white">Account</Link>
         </div>
       </div>

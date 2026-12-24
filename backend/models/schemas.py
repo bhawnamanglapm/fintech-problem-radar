@@ -170,6 +170,14 @@ class FindingTeaser(BaseModel):
 class FindingList(BaseModel):
     items: list[FindingPublic]
     total: int
+    page: int = 1
+    page_size: int = 50
+    has_more: bool = False
+
+
+class PublicConfig(BaseModel):
+    """What the pages need to know before anyone signs in (F6.2)."""
+    pro_gate: bool
 
 
 class Facets(BaseModel):
@@ -197,7 +205,8 @@ class Me(BaseModel):
     user_id: str
     email: str
     role: str
-    is_pro: bool
+    is_pro: bool  # has Pro access: true for everyone while the Pro gate is off
+    pro_gate: bool = False
     plan: Optional[str] = None
     subscription_status: Optional[str] = None
     prefs: Prefs

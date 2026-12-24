@@ -17,7 +17,7 @@ export default function Demo() {
               <p className="text-sm text-amber-100/70">Brands are placeholders. The live board has today's real, sourced findings.</p>
             </div>
           </div>
-          <Link to="/pricing" className={buttonVariants({ size: "sm" })} data-testid="demo-get-pro-button">Get the live board</Link>
+          <Link to="/live" className={buttonVariants({ size: "sm" })} data-testid="demo-get-pro-button">Open the live board</Link>
         </div>
         <MonoLabel className="mt-10">Demo board</MonoLabel>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">What a sweep looks like</h1>

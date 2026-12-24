@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "./auth";
 import { apiGet } from "./api";
-import type { Me, PublicStats } from "./types";
+import type { Me, PublicConfig, PublicStats } from "./types";
 
 export function useMe() {
   const { isSignedIn } = useAuth();
@@ -16,6 +16,22 @@ export function useReviewCount(enabled: boolean) {
     enabled,
     refetchInterval: 60_000,
   });
+}
+
+/** Whether the Pro gate is on (F6.2a). Off while the product is free. */
+export function usePublicConfig() {
+  return useQuery({ queryKey: ["public-config"], queryFn: () => apiGet<PublicConfig>("/public/config"), staleTime: 5 * 60_000 });
+}
+
+/** Can this visitor open the live board and finding pages? Everyone can while the gate is off. If the setting
+ * cannot be read, the page tries anyway: the API still enforces the gate. */
+export function useBoardAccess() {
+  const { isSignedIn } = useAuth();
+  const cfg = usePublicConfig();
+  const me = useMe();
+  const gate = cfg.isError ? false : cfg.data?.pro_gate;
+  const checking = gate === undefined || (gate && !!isSignedIn && me.isPending);
+  return { checking, gate: !!gate, allowed: gate === false || !!me.data?.is_pro };
 }
 
 export function useStats() {

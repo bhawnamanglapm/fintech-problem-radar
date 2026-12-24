@@ -8,7 +8,7 @@ from lib.digest import render_welcome
 from routers.admin import app_base
 
 logger = logging.getLogger(__name__)
-from lib.members import current_member, has_pro_access, require_pro
+from lib.members import current_member, has_pro_access, pro_gate_on, require_pro
 from models.schemas import CATEGORIES, Me, Prefs, SavedView, SavedViewIn, UnsubscribeIn
 
 router = APIRouter()
@@ -17,7 +17,7 @@ router = APIRouter()
 def to_me(member: dict) -> Me:
     sub = member.get("subscription") or {}
     return Me(user_id=member["user_id"], email=member.get("email", ""), role=member["role"],
-              is_pro=has_pro_access(member), plan=sub.get("plan"), subscription_status=sub.get("status"),
+              is_pro=has_pro_access(member), pro_gate=pro_gate_on(), plan=sub.get("plan"), subscription_status=sub.get("status"),
               prefs=Prefs(**(member.get("prefs") or {})))
 
 

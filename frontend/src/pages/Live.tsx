@@ -5,7 +5,7 @@ import { ProGate } from "@/components/ProGate";
 import { MonoLabel, RadarDot } from "@/components/Radar";
 import { SavedViews } from "@/components/SavedViews";
 import { RunSweepButton } from "@/components/RunSweep";
-import { useMe, useStats } from "@/lib/hooks";
+import { useBoardAccess, useMe, useStats } from "@/lib/hooks";
 import { timeAgo } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
 
@@ -13,8 +13,7 @@ export default function Live() {
   const { isSignedIn } = useAuth();
   const me = useMe();
   const stats = useStats();
-  const allowed = !!me.data?.is_pro;
-  const checking = isSignedIn && me.isPending;
+  const { allowed, checking } = useBoardAccess();
 
   return (
     <PageShell>
@@ -36,9 +35,9 @@ export default function Live() {
           )}
         </div>
         <div className="mt-6">
-          {checking && <p className="text-sm text-slate-500">Checking your membership…</p>}
+          {checking && <p className="text-sm text-slate-500">Loading…</p>}
           {!checking && allowed && (
-            <Board demo={false} aside={(f, set) => <SavedViews current={f} apply={set} />} />
+            <Board demo={false} aside={isSignedIn ? (f, set) => <SavedViews current={f} apply={set} /> : undefined} />
           )}
           {!checking && !allowed && (
             <ProGate

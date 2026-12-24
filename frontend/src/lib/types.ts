@@ -60,6 +60,13 @@ export interface FindingTeaser {
 export interface FindingList {
   items: Finding[];
   total: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
+
+export interface PublicConfig {
+  pro_gate: boolean;
 }
 
 export interface Facets {
@@ -88,6 +95,7 @@ export interface Me {
   email: string;
   role: string;
   is_pro: boolean;
+  pro_gate: boolean;
   plan: string | null;
   subscription_status: string | null;
   prefs: Prefs;

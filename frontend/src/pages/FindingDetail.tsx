@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/lib/auth";
 import { ArrowLeft, Building2, CalendarDays, Copy, ExternalLink, Flag, Lightbulb, MapPin, PencilLine, Share2, Users, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,7 +13,7 @@ import { CategoryBadge, MonoLabel, SeverityBadge } from "@/components/Radar";
 import { ProGate } from "@/components/ProGate";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
 import { SEVERITY_META } from "@/lib/constants";
-import { useMe } from "@/lib/hooks";
+import { useBoardAccess } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import type { Finding } from "@/lib/types";
 
@@ -72,9 +71,8 @@ function ReportError({ findingId }: { findingId: string }) {
 
 export default function FindingDetail({ demo }: { demo: boolean }) {
   const { id = "" } = useParams();
-  const { isSignedIn } = useAuth();
-  const me = useMe();
-  const canView = demo || !!me.data?.is_pro;
+  const access = useBoardAccess();
+  const canView = demo || access.allowed;
   const [copied, setCopied] = useState(false);
   const q = useQuery({
     queryKey: ["finding", demo, id],
@@ -104,7 +102,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
           <ArrowLeft className="size-4" /> Back to {demo ? "the demo" : "the live board"}
         </Link>
 
-        {!demo && !canView && !(isSignedIn && me.isPending) && (
+        {!demo && !canView && !access.checking && (
           <div className="mt-6">
             <ProGate testId="finding-pro-gate" title="Finding pages are part of Pro" body="Open the full problem story, impact analysis, affected brands, source and an expanded product idea for every finding." />
           </div>
@@ -182,7 +180,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                   </div>
                 </div>
                 {demo && (
-                  <Link to="/pricing" className={cn(buttonVariants({ variant: "outline" }), "mt-4 w-full")} data-testid="finding-demo-get-pro">Get real findings like this with Pro</Link>
+                  <Link to={access.gate ? "/pricing" : "/live"} className={cn(buttonVariants({ variant: "outline" }), "mt-4 w-full")} data-testid="finding-demo-get-pro">See real findings on the live board</Link>
                 )}
               </div>
             </div>
