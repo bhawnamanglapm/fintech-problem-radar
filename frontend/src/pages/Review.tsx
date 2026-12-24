@@ -5,15 +5,17 @@ import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PageShell } from "@/components/Layout";
 import { MonoLabel } from "@/components/Radar";
+import { SourceVerdict } from "@/components/SourceVerdict";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { CATEGORIES, CATEGORY_META, KEY_DATE_LABELS } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
-import type { Confidence, ErrorReport, FindingEdit, FindingGroup, GroupMember, KeyDateLabel, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
+import type { BulkResult, Confidence, ErrorReport, FindingEdit, FindingGroup, GroupMember, KeyDateLabel, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
 
 const STATUSES: Status[] = ["pending", "published", "rejected", "withdrawn"];
 const MARKETS: Market[] = ["India", "US", "UK", "EU", "Singapore", "Global"];
@@ -36,6 +38,7 @@ function errorText(e: unknown): string {
 function CheckResults({ f }: { f: ReviewItem }) {
   return (
     <div className="space-y-3 text-sm" data-testid="review-check-results">
+      <SourceVerdict review={f.source_review} />
       {f.check_reasons.length > 0 && (
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-amber-400">Why it waits</p>
@@ -379,12 +382,79 @@ function Detail({ id, onChanged }: { id: string; onChanged: () => void }) {
   );
 }
 
+const MAX_BULK = 50;
+
+/** Tick boxes for the pending list: choose all, or only the ones Claude found safe, then approve or reject them. */
+function BulkBar({ items, picked, setPicked, onDone }: { items: ReviewItem[]; picked: Set<string>; setPicked: (ids: Set<string>) => void; onDone: () => void }) {
+  const [action, setAction] = useState<"approve" | "reject" | null>(null);
+  const [reason, setReason] = useState("");
+  const safe = items.filter((f) => f.source_review?.verdict === "safe");
+  const chosen = items.filter((f) => picked.has(f.id));
+  const doubtful = chosen.filter((f) => f.source_review?.verdict !== "safe");
+  const all = items.slice(0, MAX_BULK);
+  const allPicked = all.length > 0 && all.every((f) => picked.has(f.id));
+  const run = useMutation({
+    mutationFn: () => apiPost<BulkResult>("/admin/review/bulk", { ids: chosen.map((f) => f.id), action, reason: reason.trim() }),
+    onSuccess: ({ results }) => {
+      const ok = results.filter((r) => r.ok).length;
+      const failed = results.filter((r) => !r.ok);
+      if (ok) toast.success(`${ok} ${action === "approve" ? "published" : "rejected"}`);
+      if (failed.length) toast.error(`${failed.length} not changed: ${failed[0].detail}`);
+      setAction(null);
+      setPicked(new Set(failed.map((r) => r.id)));
+      onDone();
+    },
+    onError: (e) => { toast.error(errorText(e)); onDone(); },
+  });
+  const open = (a: "approve" | "reject") => { setReason(""); setAction(a); };
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-panel px-4 py-3" data-testid="review-bulk-bar">
+      <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+        <Checkbox checked={allPicked} onCheckedChange={(on) => setPicked(new Set(on ? all.map((f) => f.id) : []))} data-testid="review-select-all" />
+        Select all
+      </label>
+      <Button size="sm" variant="outline" disabled={safe.length === 0} onClick={() => setPicked(new Set(safe.slice(0, MAX_BULK).map((f) => f.id)))} data-testid="review-select-safe">
+        Select safe ({safe.length})
+      </Button>
+      <Button size="sm" disabled={chosen.length === 0} onClick={() => open("approve")} data-testid="review-bulk-approve">Approve selected ({chosen.length})</Button>
+      <Button size="sm" variant="destructive" disabled={chosen.length === 0} onClick={() => open("reject")} data-testid="review-bulk-reject">Reject selected</Button>
+      <Dialog open={action !== null} onOpenChange={(o: boolean) => !o && setAction(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{action === "approve" ? "Publish" : "Reject"} {chosen.length} finding{chosen.length === 1 ? "" : "s"}?</DialogTitle>
+            <DialogDescription>
+              {action === "approve" ? "They go on the public board at once." : "Say why. The reason is kept in the history and is never shown publicly."}
+            </DialogDescription>
+          </DialogHeader>
+          {action === "approve" && doubtful.length > 0 && (
+            <div className="max-h-48 overflow-y-auto text-sm text-amber-300" data-testid="review-bulk-warning">
+              <p>{doubtful.length} of these {doubtful.length === 1 ? "is" : "are"} not marked safe:</p>
+              <ul className="mt-1 list-disc pl-5">{doubtful.map((f) => <li key={f.id}>{f.title}</li>)}</ul>
+            </div>
+          )}
+          {action === "reject" && (
+            <Textarea aria-label="Reason (required)" placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="review-bulk-reason" />
+          )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setAction(null)}>Cancel</Button>
+            <Button variant={action === "approve" ? "default" : "destructive"} onClick={() => run.mutate()} data-testid="review-bulk-confirm"
+                    disabled={run.isPending || chosen.length === 0 || (action === "reject" && reason.trim().length < MIN_REASON)}>
+              {action === "approve" ? "Publish" : "Reject"} {chosen.length}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
 export default function Review() {
   const me = useMe();
   const qc = useQueryClient();
   const isAdmin = me.data?.role === "admin";
   const [status, setStatus] = useState<Status>("pending");
   const [selected, setSelected] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const queue = useQuery({
     queryKey: ["review-queue", status],
     queryFn: () => apiGet<ReviewQueue>(`/admin/review?status=${status}`),
@@ -408,20 +478,30 @@ export default function Review() {
         <p className="mt-2 text-slate-400">Findings that did not pass every check wait here. Nothing pending is shown publicly.</p>
         <div className="mt-6 flex flex-wrap gap-2" data-testid="review-status-tabs">
           {STATUSES.map((s) => (
-            <Button key={s} size="sm" variant={s === status ? "default" : "outline"} onClick={() => { setStatus(s); setSelected(null); }} data-testid={`review-tab-${s}`}>
+            <Button key={s} size="sm" variant={s === status ? "default" : "outline"} onClick={() => { setStatus(s); setSelected(null); setPicked(new Set()); }} data-testid={`review-tab-${s}`}>
               {s} {queue.data ? `(${queue.data.counts[s] ?? 0})` : ""}
             </Button>
           ))}
         </div>
+        {status === "pending" && !!queue.data?.items.length && (
+          <BulkBar items={queue.data.items} picked={picked} setPicked={setPicked} onDone={() => { qc.invalidateQueries({ queryKey: ["review-detail"] }); changed(); }} />
+        )}
         <div className="mt-4 grid gap-4 lg:grid-cols-[22rem_1fr]">
           <ul className="max-h-[70vh] overflow-y-auto rounded-lg border border-slate-800 bg-panel" data-testid="review-list">
             {queue.data?.items.map((f) => (
-              <li key={f.id}>
+              <li key={f.id} className="flex border-b border-slate-800">
+                {status === "pending" && (
+                  <label className="flex cursor-pointer items-start px-4 pt-4">
+                    <Checkbox checked={picked.has(f.id)} aria-label={`Select ${f.title}`} data-testid={`review-pick-${f.id}`}
+                              onCheckedChange={(on) => { const next = new Set(picked); if (on) next.add(f.id); else next.delete(f.id); setPicked(next); }} />
+                  </label>
+                )}
                 <button type="button" onClick={() => setSelected(f.id)} data-testid={`review-item-${f.id}`}
-                        className={`w-full border-b border-slate-800 px-4 py-3 text-left hover:bg-slate-900 ${selected === f.id ? "bg-slate-900" : ""}`}>
+                        className={`min-w-0 flex-1 py-3 pr-4 text-left hover:bg-slate-900 ${status === "pending" ? "" : "pl-4"} ${selected === f.id ? "bg-slate-900" : ""}`}>
                   <p className="text-sm font-medium text-slate-100">{f.title}</p>
                   <p className="mt-1 text-xs text-slate-500">{CATEGORY_META[f.category].label} · {fmt(f.found_at)}</p>
-                  {f.check_reasons[0] && <p className="mt-1 truncate text-xs text-amber-400">{f.check_reasons[0]}</p>}
+                  {status === "pending" && <div className="mt-1.5"><SourceVerdict review={f.source_review} note={false} /></div>}
+                  {f.check_reasons[0] && !f.source_review && <p className="mt-1 truncate text-xs text-amber-400">{f.check_reasons[0]}</p>}
                 </button>
               </li>
             ))}
