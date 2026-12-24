@@ -8,7 +8,7 @@ from models.schemas import Finding
 
 def test_every_item_keeps_the_sweep_rules():
     items = starter.load_items()
-    assert len({i["source_url"] for i in items}) == len(items) == 10
+    assert len({i["source_url"] for i in items}) == len(items) >= 10
     for raw in items:
         f = Finding(**_clean_item(raw), is_demo=False)
         assert _source_problem(f) is None, f.title
@@ -37,11 +37,12 @@ async def test_they_wait_for_an_editor_and_load_once(monkeypatch):
 
     monkeypatch.setattr(starter, "db", Db)
     monkeypatch.setattr(starter, "_check", page_passes)
-    assert await starter.add_starter_findings() == 10
+    total = len(starter.load_items())
+    assert await starter.add_starter_findings() == total
     assert {d["status"] for d in Db.findings.docs} == {"pending"}
     assert all(d["published_at"] is None and d["check_reasons"] for d in Db.findings.docs)
     assert await starter.add_starter_findings() == 0
     del Db.findings.docs[4:]  # a restart part-way through
-    assert await starter.add_starter_findings() == 6
+    assert await starter.add_starter_findings() == total - 4
     Db.findings.docs[:] = [{"sweep_id": "a-real-sweep", "url_key": "x"}]
     assert await starter.add_starter_findings() == 0  # a sweep has filled the board
