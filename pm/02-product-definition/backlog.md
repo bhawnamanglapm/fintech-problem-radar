@@ -33,9 +33,9 @@ a key, money or a person, so it was left for the owner under the build rules.
 
 | Subtask | What | Area | Status |
 | --- | --- | --- | --- |
-| F1.3a | Create the fintech deployment and its own database (DB_NAME) | DevOps | In progress |
-| F1.3b | Set keys for AI, Resend, Google sign-in and the scheduled job; keep them out of the repo | DevOps | In progress |
-| F1.3d | Connect the web address (onrender.com for now; a custom domain later) | DevOps | In progress |
+| F1.3a | Create the fintech deployment and its own database (DB_NAME) | DevOps | Done |
+| F1.3b | Set keys for AI, Resend, Google sign-in and the scheduled job; keep them out of the repo | DevOps | Done |
+| F1.3d | Connect the web address (onrender.com for now; a custom domain later) | DevOps | Done |
 | F1.4c | Set a spending limit in Claude Console, then run one real sweep through /api/cron/sweep and check the findings saved | AI | To do |
 | F1.5e | Verify a sending domain in Resend once the app has its own domain (with F1.3d), then set EMAIL_FROM to an address on it, so email reaches everyone and not only your Resend account | DevOps | To do |
 | F3.1e | Run one paid test sweep once ANTHROPIC_API_KEY and a spending limit are set; check every category comes back with markets and nothing about travel | AI | To do |
