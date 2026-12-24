@@ -149,6 +149,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - Every public page, count, filter, trend and email shows only published findings; pending, rejected and withdrawn ones are left out (a detail page answers 404). The email picks findings by when they were published, so one an editor approves later still goes out. The demo samples are seeded as published: rerun `seed.py` once on a database seeded earlier.
 - Editors review findings through an admin-only API: a queue of pending findings with their check reasons, and approve, reject (with a reason), withdraw (with a reason) and edit actions. Every change is logged with who, what, when and why, and two editors can't overwrite each other.
 - The review screen (/admin/review) shows each waiting finding beside its source link and check results, with edit fields and approve, reject and withdraw buttons; reject and withdraw ask for a reason. The menu shows how many findings wait.
+- Public corrections (F5.4): editing a finding that has been public needs a correction note, shown on the finding and on `/corrections`; readers can report an error on any finding, and editors resolve reports on the review screen.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
