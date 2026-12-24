@@ -1,0 +1,42 @@
+# Asks the hosted radar to send the daily email (F8). It runs three hours after the sweep in scheduled-sweep.yml,
+# so editors can review what the sweep held back, and again two hours later: the second run sends only to people
+# who got nothing from the first (for example after a temporary email failure). Nobody gets two emails a day.
+# Uses the same RADAR_URL variable and WEBHOOK_CRON_SECRET secret as scheduled-sweep.yml.
+name: Daily email
+
+on:
+  schedule:
+    # 03:30 UTC (09:00 in India, 11:30 in Singapore), then 05:30 UTC as a catch-up run.
+    - cron: "30 3 * * *"
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-email
+  cancel-in-progress: false
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the radar to send the daily email
+        env:
+          RADAR_URL: ${{ vars.RADAR_URL }}
+          CRON_SECRET: ${{ secrets.WEBHOOK_CRON_SECRET }}
+          # Re-running this same workflow run reuses the id, so the server ignores the repeat.
+          RUN_ID: gh-${{ github.run_id }}
+        run: |
+          if [ -z "$RADAR_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::RADAR_URL or WEBHOOK_CRON_SECRET is not set yet, so no email was requested."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-all-errors --max-time 30 \
+            -X POST "${RADAR_URL%/}/api/cron/digest" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "{\"run_id\":\"$RUN_ID\"}"
+          echo

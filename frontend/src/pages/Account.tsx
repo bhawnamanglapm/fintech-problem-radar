@@ -14,7 +14,6 @@ import { MonoLabel } from "@/components/Radar";
 import { ApiError, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES, CATEGORY_META, MARKETS } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
-import { cn } from "@/lib/utils";
 import type { Category, Me, Prefs, StatusOut } from "@/lib/types";
 
 type ChoosableMarket = Prefs["markets"][number];
@@ -114,28 +113,11 @@ export default function Account() {
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Digest email</p>
             <label className="mt-4 flex items-center gap-3">
               <Checkbox checked={prefs.email_on} onCheckedChange={(v: boolean) => setPrefs({ ...prefs, email_on: !!v })} data-testid="account-email-on-checkbox" />
-              <span className="text-slate-200">Send me digest emails</span>
+              <span className="text-slate-200">Send me the daily email</span>
             </label>
-
-            <div className={cn("mt-6", !pro && "opacity-60")}>
-              <Label className="text-slate-200">Emails per day {!pro && <span className="ml-2 text-xs text-emerald-300">Pro</span>}</Label>
-              <div className="mt-2 flex gap-2">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    disabled={!pro}
-                    onClick={() => setPrefs({ ...prefs, digest_per_day: n })}
-                    data-testid={`account-frequency-${n}`}
-                    className={cn("size-10 rounded-md border font-mono transition-colors duration-150",
-                      prefs.digest_per_day === n ? "border-sky-500/60 bg-sky-500/15 text-sky-200" : "border-slate-700 text-slate-400 hover:text-white",
-                      !pro && "cursor-not-allowed")}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-1.5 text-xs text-slate-500">Sent after the scheduled sweeps (UTC 00:30, 05:30, 10:30, 15:30, 20:30). Only sent when there's something new.</p>
-            </div>
+            <p className="mt-1.5 text-xs text-slate-500">
+              One email a day at 03:30 UTC (09:00 in India) with up to 8 of the most severe new problems in your choices below. On a quiet day it's a short note.
+            </p>
 
             <fieldset className="mt-6">
               <legend className="text-sm font-medium text-slate-200">Categories</legend>

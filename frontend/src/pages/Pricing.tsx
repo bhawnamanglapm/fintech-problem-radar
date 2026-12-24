@@ -13,15 +13,14 @@ import { startProCheckout } from "@/lib/razorpay";
 import { cn } from "@/lib/utils";
 
 const ROWS: [string, boolean, boolean][] = [
-  ["Daily digest email with counts and headlines", true, true],
+  ["Daily email: up to 8 problems with sources and product ideas", true, true],
+  ["Choose the markets and categories you receive", true, true],
   ["Sample demo board", true, true],
   ["Trends summary (categories & severity)", true, true],
   ["Live board with every sweep's findings", false, true],
   ["Full-text search, filters and saved views", false, true],
   ["Finding pages: impact, brands, source, product idea", false, true],
   ["Full trends dashboard (over time, brands, markets)", false, true],
-  ["1 to 5 digests a day, your choice", false, true],
-  ["Choose which categories you receive", false, true],
 ];
 
 export default function Pricing() {

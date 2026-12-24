@@ -1,4 +1,5 @@
-# Asks the hosted radar to run a sweep (and send the digests that follow it), 5 times a day.
+# Asks the hosted radar to run its one sweep a day (F8.2a). The email is sent later by daily-email.yml,
+# so editors have time to review what the sweep held back.
 # Set these once the app is online on Render (README, "Put it online"; task F1.3):
 #   Settings -> Secrets and variables -> Actions
 #     Variables: RADAR_URL            the app's address, e.g. https://fintech-problem-radar.onrender.com
@@ -8,8 +9,8 @@ name: Scheduled sweep
 
 on:
   schedule:
-    # UTC. GitHub may start scheduled runs some minutes late.
-    - cron: "30 0,5,10,15,20 * * *"
+    # 00:30 UTC (06:00 in India). GitHub may start scheduled runs some minutes late.
+    - cron: "30 0 * * *"
   workflow_dispatch:
 
 permissions: {}

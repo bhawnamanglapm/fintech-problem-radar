@@ -7,7 +7,7 @@ from pymongo.errors import DuplicateKeyError
 
 from lib.db import db
 from lib.dates import today_iso
-from lib.digest import send_digest_to, send_scheduled_digests
+from lib.digest import send_daily_emails, send_digest_to
 from lib.members import IN_ENV, RANK, ROLES, effective_role, is_pro, require_role
 from lib.sweep import execute_sweep, running_sweep, start_sweep
 from models.schemas import AdminUser, AdminUsers, RoleIn, SweepRun, utcnow
@@ -81,16 +81,10 @@ async def set_role(user_id: str, body: RoleIn, admin: dict = Depends(require_rol
     return {"user_id": user_id, "role": body.role}
 
 
-# ---------- scheduled sweep (GitHub Actions: .github/workflows/scheduled-sweep.yml) ----------
+# ---------- schedules (GitHub Actions: .github/workflows/scheduled-sweep.yml and daily-email.yml) ----------
 
-async def _sweep_then_digest(run_id: str, base: str) -> None:
-    await execute_sweep(run_id)
-    await send_scheduled_digests(base, today_iso())
-
-
-@router.post("/cron/sweep")
-async def cron_sweep(request: Request, background: BackgroundTasks):
-    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+async def _cron_run_key(request: Request, kind: str) -> str | None:
+    """Checks the shared secret and records the run; None when this run was already received."""
     secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
     auth = request.headers.get("authorization", "")
     token = auth[7:] if auth.lower().startswith("bearer ") else ""
@@ -104,11 +98,29 @@ async def cron_sweep(request: Request, background: BackgroundTasks):
         raise HTTPException(400, "Invalid body")
     run_key = request.headers.get("x-webhook-id") or (envelope or {}).get("run_id") or utcnow().strftime("%Y%m%d%H")
     try:
-        await db.cron_runs.insert_one({"run_id": run_key, "received_at": utcnow()})
+        await db.cron_runs.insert_one({"run_id": f"{kind}:{run_key}", "received_at": utcnow()})
     except DuplicateKeyError:
+        return None
+    return run_key
+
+
+@router.post("/cron/sweep")
+async def cron_sweep(request: Request, background: BackgroundTasks):
+    """Once a day (F8.2a). It sends no email: the email has its own schedule, hours later (F8.2c)."""
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    if await _cron_run_key(request, "sweep") is None:
         return {"accepted": True, "duplicate": True}
     if await running_sweep():
         return {"accepted": True, "skipped": "sweep already running"}
     run = await start_sweep("schedule")
-    background.add_task(_sweep_then_digest, run.id, app_base(request))
+    background.add_task(execute_sweep, run.id)
     return {"accepted": True, "sweep_id": run.id}
+
+
+@router.post("/cron/digest")
+async def cron_digest(request: Request, background: BackgroundTasks):
+    """The daily email run. Running it twice in a day sends nobody a second email (F8.2)."""
+    if await _cron_run_key(request, "digest") is None:
+        return {"accepted": True, "duplicate": True}
+    background.add_task(send_daily_emails, app_base(request), today_iso())
+    return {"accepted": True, "day": today_iso()}

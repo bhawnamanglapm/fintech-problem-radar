@@ -30,7 +30,7 @@ function AuthLayout({ children }: { children: React.ReactNode }) {
           <h1 className="mt-3 text-4xl font-bold tracking-tight">Real fintech problems, sourced and scored — every day.</h1>
           <p className="mt-3 text-slate-400">
             {gate
-              ? "Free account: one digest email a day. Pro: the live board, finding pages, trends and up to five digests a day."
+              ? "Free account: the daily email, with your choice of markets and categories. Pro: the live board, finding pages and trends."
               : "The board is open to everyone. An account adds the daily email, saved views and your preferences."}
           </p>
           <RadarScope className="mt-10 w-64" />

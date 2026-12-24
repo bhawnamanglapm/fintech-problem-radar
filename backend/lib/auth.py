@@ -20,7 +20,7 @@ from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from lib.db import db
-from models.schemas import CATEGORIES, utcnow
+from models.schemas import Prefs, utcnow
 
 SESSION_COOKIE = "radar_session"
 SESSION_DAYS = 30
@@ -136,7 +136,7 @@ async def upsert_user(email: str) -> dict:
             {"email": email},
             {"$setOnInsert": {"user_id": uuid.uuid4().hex, "email": email, "role": "admin" if admin else "member",
                               "created_at": utcnow(), "unsub_token": secrets.token_urlsafe(24),
-                              "prefs": {"digest_per_day": 1, "categories": list(CATEGORIES), "email_on": True}}},
+                              "prefs": Prefs().model_dump()}},
             upsert=True, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     except DuplicateKeyError:  # two first sign-ins at once: the other one created it
         user = await db.users.find_one({"email": email}, {"_id": 0})

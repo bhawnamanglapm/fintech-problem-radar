@@ -208,9 +208,8 @@ class PublicStats(BaseModel):
 
 
 class Prefs(BaseModel):
-    """What a member's email holds. Everyone starts with every category and all five markets (F7.2a); an
-    account saved before F7.2 has no markets and gets all five."""
-    digest_per_day: int = Field(1, ge=1, le=5)
+    """What a member's one email a day holds (F8). Everyone starts with every category and all five markets
+    (F7.2a); an account saved before F7.2 has no markets and gets all five."""
     categories: list[Category] = Field(default_factory=lambda: list(CATEGORIES))
     markets: list[ChoosableMarket] = Field(default_factory=lambda: list(CHOOSABLE_MARKETS))
     email_on: bool = True

@@ -31,8 +31,8 @@ export default function Admin() {
   });
   const testDigest = useMutation({
     mutationFn: () => apiPost<{ sent: boolean; to: string }>("/admin/digest-test"),
-    onSuccess: (r) => (r.sent ? toast.success(`Test digest sent to ${r.to}`) : toast.info("No findings in the last 24 hours to send")),
-    onError: (e) => toast.error(e instanceof ApiError && e.status === 429 ? "Wait a minute before another test" : "Could not send the test digest"),
+    onSuccess: (r) => (r.sent ? toast.success(`Test email sent to ${r.to}`) : toast.info("Your account has no email address to send to")),
+    onError: (e) => toast.error(e instanceof ApiError && e.status === 429 ? "Wait a minute before another test" : "Could not send the test email"),
   });
 
   if (me.data && !isAdmin) return <Navigate to="/" replace />;
@@ -45,13 +45,13 @@ export default function Admin() {
           <h1 className="text-4xl font-bold tracking-tight">Radar control</h1>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="gap-2" onClick={() => testDigest.mutate()} disabled={testDigest.isPending} data-testid="admin-test-digest-button">
-              <Mail className="size-4" /> Email me a test digest
+              <Mail className="size-4" /> Email me today's email
             </Button>
             <Link to="/admin/review" className={buttonVariants({ variant: "outline" })} data-testid="admin-review-link">Review findings</Link>
             <RunSweepButton />
           </div>
         </div>
-        <p className="mt-2 text-slate-400">Scheduled sweeps run 5 times a day (UTC 00:30, 05:30, 10:30, 15:30, 20:30) and send digests afterwards.</p>
+        <p className="mt-2 text-slate-400">The scheduled sweep runs once a day at 00:30 UTC. The daily email goes at 03:30 UTC, with a catch-up run at 05:30 UTC.</p>
 
         <section className="mt-8 rounded-lg border border-slate-800 bg-panel" data-testid="admin-sweeps-table">
           <p className="px-5 pt-5 font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Sweep history</p>

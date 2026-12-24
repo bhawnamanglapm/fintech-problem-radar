@@ -48,6 +48,14 @@ INDEXES: dict[str, list[IndexModel]] = {
     "sent_findings": [
         IndexModel([("user_id", ASCENDING), ("finding_id", ASCENDING)], name="user_finding", unique=True),
     ],
+    # One row per person per day (F8.2): the once-a-day guard and what happened (sent, skipped, failed).
+    "digest_sends": [
+        IndexModel([("user_id", ASCENDING), ("day", ASCENDING)], name="user_day", unique=True),
+        IndexModel([("day", ASCENDING), ("status", ASCENDING)], name="day_status"),
+    ],
+    "digest_runs": [
+        IndexModel([("at", DESCENDING)], name="at"),
+    ],
     "sweeps": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("status", ASCENDING), ("started_at", DESCENDING)], name="status_started"),

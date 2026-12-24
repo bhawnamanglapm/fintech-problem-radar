@@ -15,7 +15,7 @@ const FAQ = [
   ["How do I sign in?", "With a link we email you, with Google, or with a password you add later. Your email address is your account."],
   ["How do I stop the emails?", "Every email has an unsubscribe link, and you can switch emails off on your account page any time."],
   ["Can I trust what it finds?", "Findings are gathered by an AI model with live web search and may contain errors. Automatic checks hold back anything doubtful for an editor, and every finding links to its source — check it before you act. Spotted a mistake? Use \"Report an error\" on the finding."],
-  ["How often does it sweep?", "Up to five scheduled sweeps a day (UTC 00:30, 05:30, 10:30, 15:30, 20:30)."],
+  ["How often does it sweep?", "Once a day, at 00:30 UTC. The email follows at 03:30 UTC (09:00 in India), after editors have had time to review what the checks held back."],
 ];
 
 function Stat({ label, value, testId }: { label: string; value: string | number; testId: string }) {
@@ -188,7 +188,7 @@ export default function Landing() {
           </div>
           <ol className="grid gap-4 sm:grid-cols-3">
             {[
-              { icon: Search, t: "It sweeps the web", d: "Up to five times a day an AI model searches news, forums and regulator sites for fresh fintech problems." },
+              { icon: Search, t: "It sweeps the web", d: "Once a day an AI model searches news, forums and regulator sites for fresh fintech problems." },
               { icon: ShieldAlert, t: "It sorts and scores", d: "Duplicates are dropped. Each problem gets a category, a 1–5 severity, the market and the brands affected." },
               { icon: Mail, t: "You get the findings", d: "The live board, a page for each finding with its source, trends, and a daily email if you want one." },
             ].map((step, i) => (

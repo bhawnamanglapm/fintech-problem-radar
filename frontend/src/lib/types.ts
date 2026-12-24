@@ -82,7 +82,6 @@ export interface PublicStats {
 }
 
 export interface Prefs {
-  digest_per_day: number;
   categories: Category[];
   /** The five markets a member can choose (F7.2); Global findings come with any of them. */
   markets: Exclude<Market, "Global">[];

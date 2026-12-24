@@ -10,10 +10,11 @@ from urllib.parse import urlparse
 
 from fastapi import HTTPException
 from pydantic import ValidationError
-from pymongo.errors import BulkWriteError
+from pymongo.errors import BulkWriteError, DuplicateKeyError
 
 from email_guard import _HOSTISH, _assert_safe_email, _host_ok, _same_site
 from emailer import EMAIL_FROM_NAME, send_email
+from lib.dates import today_iso
 from lib.db import db
 from lib.members import IN_ENV
 from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, Prefs, utcnow
@@ -234,35 +235,107 @@ def render_welcome(member: dict, base: str) -> str:
         '</td></tr></table>')
 
 
-# ---------- sending ----------
+# ---------- sending (F8.2) ----------
+
+REVIEW_TIME = timedelta(minutes=60)   # the least time between a sweep finishing and the email (F8.2c)
+SWEEP_FRESH = timedelta(hours=26)     # without a sweep this recent, a quiet-day note would mislead
+
+
+def build(member: dict, base: str, findings: list[dict]) -> tuple[list[dict], str, str, str]:
+    kept = safe_items(findings, base)
+    return (kept, *render_digest(member, kept, base))
+
 
 async def send_digest_to(member: dict, base: str, day: str, record: bool = True) -> bool:
-    """Send this person's email for `day`. `record=False` (the admin's test) leaves what they were sent
-    unchanged, so the real email still holds those findings."""
+    """Send this person's email now, without the once-a-day check. Only the admin's test uses it, with
+    record=False, so their real email still holds the same findings."""
     if not member.get("email"):
         return False
-    findings = safe_items(await choose_for(member), base)
-    subject, html, text = render_digest(member, findings, base)
+    findings, subject, html, text = build(member, base, await choose_for(member))
     key = f"daily-{member['user_id']}-{day}" if record else f"test-{member['user_id']}-{utcnow():%Y%m%d%H%M}"
     await send_email(to=[member["email"]], subject=subject, html=html, text=text, idempotency_key=key)
     if record:
         await record_sent(member["user_id"], findings, day)
-        await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"last_digest_at": utcnow()}})
     return True
 
 
-async def send_scheduled_digests(base: str, day: str) -> int:
-    sent = 0
+async def _claim(user_id: str, day: str) -> bool:
+    """One email per person per day (F8.2): the first run to write this row sends; any other run that day,
+    or the same run twice, finds it there and sends nothing."""
+    now = utcnow()
+    try:
+        await db.digest_sends.insert_one({"user_id": user_id, "day": day, "status": "sending", "attempts": 1,
+                                          "created_at": now, "updated_at": now})
+        return True
+    except DuplicateKeyError:
+        return False
+
+
+async def _finish(user_id: str, day: str, status: str, **fields) -> None:
+    await db.digest_sends.update_one({"user_id": user_id, "day": day},
+                                     {"$set": {"status": status, "updated_at": utcnow(), **fields}})
+
+
+async def send_daily_email(member: dict, base: str, day: str, sweep_fresh: bool = True) -> str:
+    """This person's email for `day`: "sent", "skipped", "failed" or "already" (sent or tried before today).
+    A 429 or 503 from the email service is raised after it is recorded, so the run can stop."""
+    uid = member["user_id"]
+    if not await _claim(uid, day):
+        return "already"
+    try:
+        findings, subject, html, text = build(member, base, await choose_for(member))
+        if len(findings) < QUIET_BELOW and not sweep_fresh:
+            await _finish(uid, day, "skipped", reason="no recent sweep")
+            return "skipped"
+        email_id = await send_email(to=[member["email"]], subject=subject, html=html, text=text,
+                                    idempotency_key=f"daily-{uid}-{day}")
+    except HTTPException as exc:
+        await _finish(uid, day, "failed", reason=str(exc.detail), code=exc.status_code)
+        if exc.status_code in (429, 503):
+            raise
+        return "failed"
+    except ValueError as exc:  # the email guard refused the whole email
+        await _finish(uid, day, "failed", reason=str(exc), code=0)
+        return "failed"
+    await record_sent(uid, findings, day)
+    await _finish(uid, day, "sent", email_id=email_id, finding_ids=[f["id"] for f in findings],
+                  quiet=len(findings) < QUIET_BELOW)
+    await db.users.update_one({"user_id": uid}, {"$set": {"last_digest_at": utcnow()}})
+    return "sent"
+
+
+async def sweep_state() -> tuple[bool, object]:
+    """(a sweep is running, when the last completed sweep finished or None)."""
+    running = await db.sweeps.find_one({"status": "running"}, {"_id": 1}) is not None
+    last = await db.sweeps.find_one({"status": "completed"}, {"_id": 0, "finished_at": 1}, sort=[("finished_at", -1)])
+    return running, (last or {}).get("finished_at")
+
+
+async def send_daily_emails(base: str, day: str | None = None) -> dict:
+    """The daily email run (F8.2), started by the email schedule, not by the sweep. It waits while a sweep
+    is running or has only just finished, so editors have time to review what it held back (F8.2c); the
+    next scheduled run sends instead. Returns the counts, also kept in digest_runs."""
+    day = day or today_iso()
+    now = utcnow()
+    running, finished = await sweep_state()
+    if running:
+        return {"day": day, "waiting": "a sweep is running"}
+    if finished and now - finished < REVIEW_TIME:
+        return {"day": day, "waiting": "review time after the sweep"}
+    sweep_fresh = bool(finished and now - finished < SWEEP_FRESH)
+    counts = Counter()
+    stopped = None
     async for member in db.users.find({**IN_ENV, "prefs.email_on": True, "email": {"$nin": [None, ""]}}, {"_id": 0}):
-        member["role"] = member.get("role") or "member"
         try:
-            if await send_digest_to(member, base, day):
-                sent += 1
+            counts[await send_daily_email(member, base, day, sweep_fresh)] += 1
         except HTTPException as exc:
-            logger.warning("Email to %s stopped: %s", member["user_id"], exc.detail)
-            if exc.status_code in (429, 503):
-                break  # rate limit or billing: stop this run
-        except ValueError as exc:
-            logger.error("Email blocked by the email guard: %s", exc)
-    logger.info("Daily email %s: %s sent", day, sent)
-    return sent
+            counts["failed"] += 1
+            stopped = str(exc.detail)
+            logger.warning("Daily email run stopped: %s", exc.detail)
+            break  # rate limit or billing: the next scheduled run carries on
+    summary = {"day": day, **{k: counts.get(k, 0) for k in ("sent", "skipped", "failed", "already")}}
+    if stopped:
+        summary["stopped"] = stopped
+    await db.digest_runs.insert_one({**summary, "at": now, "sweep_fresh": sweep_fresh})
+    logger.info("Daily email %s", summary)
+    return summary

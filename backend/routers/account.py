@@ -42,13 +42,11 @@ async def me(request: Request, background: BackgroundTasks, member: dict = Depen
 
 @router.put("/me/prefs", response_model=Me)
 async def update_prefs(prefs: Prefs, member: dict = Depends(current_member)):
-    """Anyone signed in chooses their categories and markets (F7.2b); more than one email a day is Pro."""
+    """Anyone signed in chooses their categories and markets (F7.2b). There is one email a day for everyone (F8)."""
     if not prefs.categories:
         raise HTTPException(422, "Pick at least one category")
     if not prefs.markets:
         raise HTTPException(422, "Pick at least one market")
-    if not has_pro_access(member) and prefs.digest_per_day != 1:
-        raise HTTPException(402, "More than one email a day is a Pro feature")
     await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"prefs": prefs.model_dump()}})
     return to_me({**member, "prefs": prefs.model_dump()})
 

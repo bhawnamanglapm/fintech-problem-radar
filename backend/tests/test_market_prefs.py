@@ -58,12 +58,9 @@ async def test_a_free_member_may_choose_categories_and_markets(monkeypatch):
     assert (me.is_pro, me.prefs.categories, me.prefs.markets) == (False, ["outage"], ["India"])
 
 
-@SESSION_LOOP
-async def test_more_than_one_email_a_day_is_still_pro(monkeypatch):
-    monkeypatch.setenv("PRO_GATE", "on")
-    with pytest.raises(HTTPException) as err:
-        await update_prefs(Prefs(digest_per_day=2), _free_member())
-    assert err.value.status_code == 402
+def test_an_old_emails_per_day_setting_is_ignored():
+    # F8: one email a day for everyone, so the old Pro setting is dropped when read
+    assert "digest_per_day" not in Prefs(**{"digest_per_day": 3, "categories": ["outage"]}).model_dump()
 
 
 @SESSION_LOOP
