@@ -103,7 +103,47 @@ email choices, consent records, votes and saved findings can't be recreated.
 
 ## Part 2: The first paid AI runs
 
-Every step here spends money on the Claude API.
+Every step here spends money on the Claude API, so none of it runs until you buy credits.
+
+### Until then: keep the board fresh without credits (decided 2026-12-25)
+
+While there are no beta readers, there is no daily promise to keep yet, so the board doesn't need a paid sweep.
+
+1. **When you want the board to look current** (for a demo or the case study), ask Claude in a chat to research a
+   new batch of findings, as was done for the first 10. That uses your Claude plan, not API credits. Claude adds them
+   to `backend/starter_findings.json` in a pull request; after you merge it and Render redeploys, they wait in
+   **Admin > Review**. Ones already on the site are skipped, and so is any story more than 14 days old, so ask for
+   recent ones.
+2. **Check each one before approving.** Researched findings never get the automatic claim check, so compare every
+   claim with its source page first, as was done for Avant.
+3. **This stops after the first paid sweep.** The starter loader (`backend/starter.py`) only adds findings while no
+   sweep has saved one.
+4. **Optional: pause the daily sweep.** Without credits, the 00:30 UTC sweep fails every day and emails an alert. It
+   costs nothing, but to stop the noise: GitHub > **Actions > Scheduled sweep > ... > Disable workflow**. Turn it back
+   on when you buy credits.
+
+Not chosen, and why:
+
+- **A weekly scheduled research task:** every finding would still need checking by hand. It stops working after the
+  first paid sweep, and weekly updates don't match a product that promises findings daily.
+- **Free regulator news feeds:** headlines and links only, with no summaries, severity or product ideas. RBI, MAS and
+  NPCI also need permission before the site links to them (F3.3e).
+
+### Before beta: buy a little credit and start small
+
+Paid sweeps are the product readers would get, and they are the only way to finish F1.4c, F3.1e, F4.2d, F4.4a,
+F4.4d and F12.4a. Start them small, then size the limit from a real sweep's cost:
+
+1. On Render, under **Environment**, set:
+   - `SWEEP_SEARCHES_PER_CATEGORY=2` (the default is 5)
+   - `SWEEP_ITEMS_PER_CATEGORY=4` (the default is 6)
+   - `MONTHLY_AI_LIMIT_USD=5`, a low starting cap
+2. **What's known about the cost:** web search is $10 per 1,000 searches (`backend/lib/costs.py`). At 2 searches in
+   each of the 4 categories, a sweep makes up to 8 searches, about $0.08; daily for a month, up to about $2.40.
+   Token costs come on top and aren't known until a real sweep runs.
+3. Buy a small amount of credit in the Claude Console, then do F1.4c below. The admin page shows what that sweep
+   cost; set `MONTHLY_AI_LIMIT_USD` from it.
+4. If the findings look too thin, raise the two sweep settings one step at a time and watch the cost per sweep.
 
 ### F1.4c Set a spending limit, then run one real sweep
 
