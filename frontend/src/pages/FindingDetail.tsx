@@ -6,17 +6,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, Building2, CalendarClock, CalendarDays, Copy, ExternalLink, Flag, History, Lightbulb, MapPin, PencilLine, Share2, Sparkles, Users, AlertTriangle, Wrench } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CalendarClock, CalendarDays, Copy, Download, ExternalLink, FileText, Flag, History, Lightbulb, MapPin, PencilLine, Share2, Sparkles, Users, AlertTriangle, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
 import { CategoryBadge, MonoLabel, SeverityBadge } from "@/components/Radar";
 import { ProGate } from "@/components/ProGate";
+import { track } from "@/lib/analytics";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
 import { CONFIDENCE_META, KEY_DATE_LABELS, SEVERITY_META } from "@/lib/constants";
 import { useBoardAccess } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import type { Finding, RelatedFinding, SeenBefore } from "@/lib/types";
+import type { Finding, PrdDraft, RelatedFinding, SeenBefore } from "@/lib/types";
 
 /** Marks text written by the AI model, not taken from the source (F6.3c). */
 function AiLabel({ what, testId }: { what: string; testId?: string }) {
@@ -37,6 +38,53 @@ function Section({ icon: Icon, title, children, testId, ai }: { icon: typeof Use
 }
 
 /** "Seen before" (F13.1c): other published findings about the same underlying problem, and where it happened. */
+/** F14.1c: a starting PRD made on the server from this finding's saved fields only (backend/lib/prd.py). */
+function PrdDraftBox({ id, demo }: { id: string; demo: boolean }) {
+  const [busy, setBusy] = useState<"copy" | "download" | null>(null);
+  const run = async (kind: "copy" | "download") => {
+    setBusy(kind);
+    try {
+      const draft = await apiGet<PrdDraft>(demo ? `/demo/findings/${id}/prd` : `/findings/${id}/prd`);
+      if (kind === "copy") {
+        await navigator.clipboard.writeText(draft.markdown);
+        toast.success("PRD draft copied as Markdown");
+      } else {
+        const href = URL.createObjectURL(new Blob([draft.markdown], { type: "text/markdown;charset=utf-8" }));
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = draft.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 1000);
+        toast.success(`Downloaded ${draft.filename}`);
+      }
+      track("prd_exported", { finding_id: id });
+    } catch (e) {
+      toast.error(e instanceof ApiError && e.status === 404 ? "This finding is no longer published." : "Could not make the PRD draft. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="mt-6 border-t border-emerald-500/20 pt-4" data-testid="finding-prd">
+      <p className="flex items-center gap-2 text-sm text-slate-300"><FileText className="size-3.5" /> PRD draft</p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-500">
+        A starting document made from this finding only. Facts link to the source, AI suggestions are marked
+        <span className="text-slate-300"> Assumption</span>, and questions to answer are marked <span className="text-slate-300">To check</span>.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => run("copy")} data-testid="finding-prd-copy">
+          <Copy className="size-3.5" />{busy === "copy" ? "Copying…" : "Copy as Markdown"}
+        </Button>
+        <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => run("download")} data-testid="finding-prd-download">
+          <Download className="size-3.5" />{busy === "download" ? "Preparing…" : "Download .md"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function SeenBeforeBox({ id, demo }: { id: string; demo: boolean }) {
   const q = useQuery({
     queryKey: ["seen-before", demo, id],
@@ -275,6 +323,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                       <Button onClick={copyIdea} className="gap-2" data-testid="finding-copy-idea-button"><Copy className="size-4" />{copied ? "Copied" : "Copy idea"}</Button>
                       <Button variant="outline" onClick={share} className="gap-2" data-testid="finding-share-button"><Share2 className="size-4" />Share</Button>
                     </div>
+                    <PrdDraftBox id={f.id} demo={demo} />
                   </div>
                 </div>
                 {demo && (

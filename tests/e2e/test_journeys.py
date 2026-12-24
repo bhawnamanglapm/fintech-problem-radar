@@ -184,3 +184,36 @@ def test_editor_links_findings_and_readers_see_the_problem_history(page: Page, e
     row = page.get_by_test_id(f"trends-repeated-{group_id}")
     expect(row).to_contain_text(problem)
     expect(row).to_contain_text("seen 2 times")
+
+
+# ---------- F14: a reader turns a finding into a PRD draft ----------
+
+def test_reader_downloads_and_copies_a_prd_draft(page: Page, findings, tmp_path):
+    import json
+
+    f = findings("regulation", product_idea=f"{findings.tag} Fee disclosure checker",
+                 key_date="2027-04-01", key_date_label="takes_effect", buyer="Compliance teams at card issuers")
+    sent = []
+    page.on("request", lambda r: sent.append(json.loads(r.post_data or "{}")) if r.url.endswith("/api/events") else None)
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+
+    page.goto(f"/finding/{f.id}")
+    expect(page.get_by_test_id("finding-prd")).to_contain_text("Assumption")
+    with page.expect_download() as info:
+        page.get_by_test_id("finding-prd-download").click()
+    download = info.value
+    assert download.suggested_filename == f"prd-draft-{findings.tag}-fee-disclosure-checker.md"
+    saved = tmp_path / download.suggested_filename
+    download.save_as(saved)
+    markdown = saved.read_text(encoding="utf-8")
+    assert markdown.startswith(f"# PRD draft: {findings.tag} Fee disclosure checker\n")
+    assert f"/finding/{f.id})" in markdown and f"([source]({f.source_url}))" in markdown
+    assert "- Who might pay: Compliance teams at card issuers. **Assumption:**" in markdown
+    assert "What has to be ready before 2027-04-01 (takes effect)?" in markdown
+
+    page.get_by_test_id("finding-prd-copy").click()
+    expect(page.get_by_text("PRD draft copied as Markdown")).to_be_visible()
+    # the Windows clipboard gives text back with \r\n line ends; the content is what matters
+    assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == markdown
+    wait_until(lambda: len([e for e in sent if e.get("name") == "prd_exported"]) == 2 or None, what="two events")
+    assert all(e.get("finding_id") == f.id for e in sent if e.get("name") == "prd_exported")

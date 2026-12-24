@@ -17,7 +17,8 @@ export type EventName =
   | "preferences_saved"
   | "finding_clicked"
   | "vote"
-  | "unsubscribe";
+  | "unsubscribe"
+  | "prd_exported";
 
 function storage(): Storage | null {
   try {

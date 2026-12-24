@@ -492,3 +492,11 @@ export interface RepeatedProblem {
   latest_id: string;
   latest_title: string;
 }
+
+/** F14.1: a PRD draft made from one published finding's saved fields. */
+export interface PrdDraft {
+  finding_id: string;
+  title: string;
+  filename: string;
+  markdown: string;
+}
