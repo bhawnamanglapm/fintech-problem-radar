@@ -23,8 +23,8 @@ Generated on 2026-12-24 from [plan/](../../plan/), which mirrors [docs/backlog.x
 | [EP-14 PRD export](../../plan/F14-prd-export.md) | Turn a finding into a starting PRD | Later | 3 | 0 |
 | [EP-15 Saved findings and alerts](../../plan/F15-saved-findings-and-alerts.md) | Give returning readers more control | Later | 5 | 0 |
 | [EP-16 Paid plan](../../plan/F16-paid-plan.md) | Charge only after people return regularly | Later | 3 | 1 |
-| [EP-17 Case study](../../plan/F17-case-study.md) | Show the product thinking behind the radar, as for the travel radar | Later | 0 | 4 |
-| **Total** | | | **151** | **27** |
+| [EP-17 Case study](../../plan/F17-case-study.md) | Show the product thinking behind the radar, as for the travel radar | Later | 4 | 0 |
+| **Total** | | | **155** | **23** |
 
 ## Open subtasks
 
@@ -56,10 +56,6 @@ a key, money or a person, so it was left for the owner under the build rules.
 | F12.5a | Decide who the first readers are and where to reach them | Content | To do |
 | F12.5b | Invite them and keep a list of who agreed | Content | To do |
 | F16.1a | Decide the price, currency and what Pro includes | Content | To do |
-| F17.1a | Copy the travel case study's pm/ folder structure, without its travel content | Content | To do |
-| F17.1b | Write discovery and product definition: problem, users, PRD and KPIs | Content | To do |
-| F17.1c | Write the roadmap, business case and launch notes from this backlog | Content | To do |
-| F17.1d | Record the release test results | QA | To do |
 
 ## Tasks
 
@@ -116,4 +112,4 @@ a key, money or a person, so it was left for the owner under the build rules.
 | [F15.1 Save findings](../../plan/F15-saved-findings-and-alerts/F15.1-save-findings/README.md) | A signed-in person can save, list and remove findings | – |
 | [F15.2 Add topic alerts](../../plan/F15-saved-findings-and-alerts/F15.2-add-topic-alerts/README.md) | A person gets an alert only for a matching, published finding | – |
 | [F16.1 Turn on payments](../../plan/F16-paid-plan/F16.1-turn-on-payments/README.md) | A test user can pay, gain access, cancel and keep access as promised | 1 |
-| [F17.1 Write the fintech case study](../../plan/F17-case-study/F17.1-write-the-fintech-case-study/README.md) | A pm/ folder covers discovery, product definition, planning, launch, metrics and testing, in the travel case study's structure | 4 |
+| [F17.1 Write the fintech case study](../../plan/F17-case-study/F17.1-write-the-fintech-case-study/README.md) | A pm/ folder covers discovery, product definition, planning, launch, metrics and testing, in the travel case study's structure | – |

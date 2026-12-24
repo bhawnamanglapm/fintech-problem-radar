@@ -56,7 +56,7 @@ check it; open them for the exact cases. Results of the last run: [08-testing/re
 | REQ-F15.1 | **Save findings.** A signed-in person can save, list and remove findings | [test_saved](../../backend/tests/test_saved.py), [e2e: saves a finding](../../tests/e2e/test_journeys.py) | Done |
 | REQ-F15.2 | **Add topic alerts.** A person gets an alert only for a matching, published finding | [test_alerts](../../backend/tests/test_alerts.py), [e2e: alert on and off](../../tests/e2e/test_journeys.py) | Done |
 | REQ-F16.1 | **Turn on payments.** A test user can pay, gain access, cancel and keep access as promised | [test_billing](../../backend/tests/test_billing.py) | Open (1) |
-| REQ-F17.1 | **Write the fintech case study.** A pm/ folder covers discovery, product definition, planning, launch, metrics and testing, in the travel case study's structure | **None** | Open (4) |
+| REQ-F17.1 | **Write the fintech case study.** A pm/ folder covers discovery, product definition, planning, launch, metrics and testing, in the travel case study's structure | **None** | Done |
 
 ## Gaps in coverage
 
@@ -65,7 +65,7 @@ check it; open them for the exact cases. Results of the last run: [08-testing/re
 - **REQ-F6.4 Make pages accessible:** see manual axe-core check (docs/accessibility-check.md).
 - **REQ-F10.4 Set success targets:** no automated test; owner or deployment step.
 - **REQ-F12.5 Find beta readers:** no automated test; owner or deployment step.
-- **REQ-F17.1 Write the fintech case study:** no automated test; owner or deployment step.
+- **REQ-F17.1 Write the fintech case study:** a writing task; its links were checked by script on 2026-12-24 (61 files, none broken).
 
 - **F12.3** names CI, but "cannot be merged" also needs branch protection on GitHub, an owner step ([release.md](../../docs/release.md)).
 - **Paid tests** (`test_claims_live`) never run in CI and have not been run; they need an AI key and a spending limit (F4.2d).
