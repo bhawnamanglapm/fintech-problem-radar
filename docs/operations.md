@@ -62,6 +62,7 @@ All limits count requests from one address, except votes.
 | Board pages and searches | 120 a minute |
 | Votes on the site | 120 an hour per account |
 | Vote links from the email | 120 an hour |
+| Approve and Reject links in the review email | 120 an hour |
 | Unsubscribe page | 30 an hour |
 | One-click unsubscribe | 300 an hour. Mail providers send these from shared servers. |
 | Error reports | 5 an hour |
@@ -83,7 +84,7 @@ python backup.py restore FOLDER --into NEW  # restore into an empty database, th
 - never in this repository (`backups/` is ignored by git);
 - never as a CI artifact of this public repository.
 
-**What it leaves out:** short-lived sign-in data (`auth_hits`, `login_tokens` and `oauth_states`).
+**What it leaves out:** short-lived sign-in data (`auth_hits`, `login_tokens`, `oauth_states` and `review_links`) and `push_subscriptions` (turn notifications on again after a restore).
 
 **What it doesn't copy:** indexes. The app creates them when it starts.
 
