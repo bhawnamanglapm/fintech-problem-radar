@@ -65,7 +65,9 @@ Render doesn't ask for these, so add them by hand under the service's **Environm
 
 ### F1.5e Verify a sending domain in Resend
 
-This needs a domain you own (see F1.3d). Until then, email reaches only your own Resend account's address.
+Done 2026-12-25: email is sent from an address on `pehchanthetraveller.com`, already verified in Resend, and a second
+address received the sign-in email. **Still open before a wider launch:** the bounce webhook (step 3). Resend's free
+plan allows one webhook, and the travel radar uses it; a separate Resend account for this project would fix that.
 
 1. Resend > **Domains > Add domain**, then add the DNS records it shows at your domain's DNS provider.
 2. When Resend shows the domain as verified, change `EMAIL_FROM` on Render, e.g.

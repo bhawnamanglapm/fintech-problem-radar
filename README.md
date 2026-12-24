@@ -4,7 +4,7 @@ An AI radar that finds recent, sourced fintech problems worldwide and turns each
 
 **Current state:** online since 24 December 2026 at https://fintech-problem-radar.onrender.com, not yet opened to beta readers. The [demo board](https://fintech-problem-radar.onrender.com/demo) shows 12 made-up samples; the [live board](https://fintech-problem-radar.onrender.com/live) opened with real findings researched and reviewed by hand. The radar looks for fintech problems in four categories across India, the US, the UK, the EU and Singapore. Each finding goes through AI checks, and any finding the checks hold back waits for an editor before it goes public. Members choose what they follow, get a daily email, and can unsubscribe or delete their account. Editors see corrections, metrics, AI cost and alerts. Over 600 backend tests and three browser journeys run on every pull request ([docs/release.md](docs/release.md)).
 
-Not done yet, because each needs you: a first successful (paid) sweep (F1.4c, F3.1), the email domain (F1.5e), and the checks before beta ([docs/your-steps.md](docs/your-steps.md)). The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
+Not done yet, because each needs you: a first successful (paid) sweep (F1.4c, F3.1), a backup (F11.3d), and the checks before beta ([docs/your-steps.md](docs/your-steps.md)). The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
 
 ## Stack
 
