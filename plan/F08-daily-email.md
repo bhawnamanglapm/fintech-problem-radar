@@ -9,12 +9,12 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** The email holds 5 to 8 findings, each with a two-line problem, source and product idea
 - **Depends on:** F5.1, F7.2
-- **Code:** Change. Main files: backend/lib/digest.py
+- **Code:** Change. Main files: backend/lib/digest.py, backend/emailer.py, tests/test_daily_email.py
 
-- [ ] **[F8.1a](F08-daily-email/F8.1-rewrite-the-email/F8.1a-pick-up-to-8-published-findings-by-severity-with.md)** Pick up to 8 published findings by severity, with a mix of markets (Backend)
-- [ ] **[F8.1b](F08-daily-email/F8.1-rewrite-the-email/F8.1b-never-repeat-a-finding-already-sent-to-that-person.md)** Never repeat a finding already sent to that person (Backend)
-- [ ] **[F8.1c](F08-daily-email/F8.1-rewrite-the-email/F8.1c-send-a-short-quiet-day-message-when-fewer-than-3.md)** Send a short quiet-day message when fewer than 3 findings pass (Backend)
-- [ ] **[F8.1d](F08-daily-email/F8.1-rewrite-the-email/F8.1d-add-source-links-and-links-to-the-public-finding.md)** Add source links and links to the public finding page (Backend)
+- [x] **[F8.1a](F08-daily-email/F8.1-rewrite-the-email/F8.1a-pick-up-to-8-published-findings-by-severity-with.md)** Pick up to 8 published findings by severity, with a mix of markets (Backend)
+- [x] **[F8.1b](F08-daily-email/F8.1-rewrite-the-email/F8.1b-never-repeat-a-finding-already-sent-to-that-person.md)** Never repeat a finding already sent to that person (Backend)
+- [x] **[F8.1c](F08-daily-email/F8.1-rewrite-the-email/F8.1c-send-a-short-quiet-day-message-when-fewer-than-3.md)** Send a short quiet-day message when fewer than 3 findings pass (Backend)
+- [x] **[F8.1d](F08-daily-email/F8.1-rewrite-the-email/F8.1d-add-source-links-and-links-to-the-public-finding.md)** Add source links and links to the public finding page (Backend)
 - [ ] **[F8.1e](F08-daily-email/F8.1-rewrite-the-email/F8.1e-check-the-email-in-gmail-and-outlook-on-phone-and.md)** Check the email in Gmail and Outlook, on phone and desktop (QA)
 
 ## [F8.2 Fix the sending schedule](F08-daily-email/F8.2-fix-the-sending-schedule/README.md)
