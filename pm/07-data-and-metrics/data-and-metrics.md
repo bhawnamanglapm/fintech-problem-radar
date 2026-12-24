@@ -38,7 +38,7 @@ live site's.
 | KPI-09 (AI cost) | Tokens and searches per call, priced by `lib/costs.py` | `/admin`, per sweep and per month |
 | KPI-11 to KPI-17 (engagement) | `events`, `users`, `votes` and consent history, per Monday-to-Sunday UTC week | `/admin` metrics table, last 8 weeks |
 | KPI-18 (PRD exports) | `events` with `prd_exported` | Event counts |
-| KPI-19 (paying members) | `users.subscription.status` | Not on the admin page yet |
+| KPI-19 (paying members) | `users.subscription.status` | `/admin` members list marks each Pro member; no total |
 
 ## Rules for the data
 
@@ -53,7 +53,7 @@ live site's.
 - Readers who don't allow analytics, beyond page views.
 - Whether a reader acted on a finding outside the site.
 - Revenue: payments are off.
-- Paying members on the admin page (KPI-19): not built.
+- A total of paying members (KPI-19): the admin page marks each Pro member but gives no count.
 
 ## Measurement plan
 
