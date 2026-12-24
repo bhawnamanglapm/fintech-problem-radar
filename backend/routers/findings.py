@@ -1,3 +1,4 @@
+import os
 import re
 from collections import Counter
 from datetime import timedelta
@@ -83,7 +84,7 @@ FilterQ = dict(q=Query(""), category=Query(""), severity_min=Query(0, ge=0, le=5
 
 @router.get("/public/config", response_model=PublicConfig)
 async def public_config():
-    return PublicConfig(pro_gate=pro_gate_on())
+    return PublicConfig(pro_gate=pro_gate_on(), contact_email=os.environ.get("CONTACT_EMAIL", "").strip() or None)
 
 
 @router.get("/public/stats", response_model=PublicStats)

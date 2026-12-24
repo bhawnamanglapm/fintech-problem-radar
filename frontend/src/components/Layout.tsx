@@ -142,6 +142,7 @@ export function Footer() {
         <div>
           <p className="font-heading text-slate-200 font-semibold">Fintech Problem Radar</p>
           <p className="mt-2 max-w-sm">Findings are gathered by an AI model with web search and are not verified — check each source before you act.</p>
+          <p className="mt-2 max-w-sm" data-testid="footer-not-advice">Nothing here is legal or investment advice.</p>
         </div>
         <div className="flex flex-col gap-2">
           <Link to="/demo" data-testid="footer-demo-link" className="hover:text-white">Sample demo</Link>
@@ -152,6 +153,9 @@ export function Footer() {
         <div className="flex flex-col gap-2">
           {gate && <Link to="/pricing" data-testid="footer-pricing-link" className="hover:text-white">Pricing</Link>}
           <Link to="/account" data-testid="footer-account-link" className="hover:text-white">Account</Link>
+          <Link to="/privacy" data-testid="footer-privacy-link" className="hover:text-white">Privacy</Link>
+          <Link to="/terms" data-testid="footer-terms-link" className="hover:text-white">Terms</Link>
+          <Link to="/contact" data-testid="footer-contact-link" className="hover:text-white">Contact</Link>
         </div>
       </div>
     </footer>
