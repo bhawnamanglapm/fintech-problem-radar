@@ -112,7 +112,7 @@ export default function Trends() {
                   <Lock className="size-5 text-emerald-300" />
                   <p className="text-slate-300">Findings over time, sweep frequency, most-affected brands, markets and repeated problems are part of Pro.</p>
                 </div>
-                <Link to="/pricing" className={buttonVariants()} data-testid="trends-get-pro-button">Get Pro for ₹1</Link>
+                <Link to="/pricing" className={buttonVariants()} data-testid="trends-get-pro-button">Get Pro</Link>
               </div>
             )}
           </>

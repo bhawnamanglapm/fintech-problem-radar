@@ -98,6 +98,8 @@ export interface Me {
   pro_gate: boolean;
   plan: string | null;
   subscription_status: string | null;
+  /** Set once Pro is cancelled: it stays on until then (F16.1d). */
+  pro_ends_at?: string | null;
   prefs: Prefs;
   /** Why the daily email stopped: "bounced" or "marked as spam" (F8.3b). */
   email_blocked: string | null;
@@ -322,6 +324,16 @@ export interface SubscribeOut {
 export interface StatusOut {
   ok: boolean;
   status: string;
+  ends_at?: string | null;
+}
+
+export type PlanKey = "monthly" | "yearly";
+
+export interface Plan {
+  plan: PlanKey;
+  amount: number; // paise
+  currency: string;
+  period: string;
 }
 
 // ---------- editor review (F5.2, F5.3): admin only ----------

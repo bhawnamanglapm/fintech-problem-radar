@@ -153,7 +153,8 @@ export function Terms() {
       <h2>Pro</h2>
       <p>
         When Pro is offered, the price and billing period are shown on the pricing page before you pay. Payment is handled by Razorpay. Pro
-        renews until you cancel it on your account page; cancelling stops it straight away and no further renewals are charged.
+        renews until you cancel it on your account page. Cancelling stops further renewals and you keep Pro until the end of the period you
+        have already paid for. If a renewal payment fails, Pro stays on while Razorpay retries it and stops if the retries fail.
       </p>
 
       <h2>Changes</h2>

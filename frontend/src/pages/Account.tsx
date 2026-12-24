@@ -13,15 +13,18 @@ import { PageShell } from "@/components/Layout";
 import { MonoLabel } from "@/components/Radar";
 import { ApiError, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES, CATEGORY_META, MARKETS } from "@/lib/constants";
-import { useMe } from "@/lib/hooks";
+import { useMe, usePlans } from "@/lib/hooks";
 import type { Category, Me, Prefs, StatusOut } from "@/lib/types";
 import { track } from "@/lib/analytics";
+
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 type ChoosableMarket = Prefs["markets"][number];
 
 export default function Account() {
   const { isSignedIn, isLoaded } = useAuth();
   const me = useMe();
+  const plans = usePlans();
   const qc = useQueryClient();
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   useEffect(() => {
@@ -53,8 +56,8 @@ export default function Account() {
   });
   const cancel = useMutation({
     mutationFn: () => apiPost<StatusOut>("/billing/cancel"),
-    onSuccess: () => {
-      toast.success("Pro cancelled. You're back on the free plan.");
+    onSuccess: (res) => {
+      toast.success(res.ends_at ? `Pro is cancelled. You keep it until ${longDate(res.ends_at)}.` : "Pro cancelled. You're back on the free plan.");
       qc.invalidateQueries({ queryKey: ["me"] });
     },
     onError: () => toast.error("Could not cancel right now — please try again"),
@@ -73,7 +76,10 @@ export default function Account() {
   if (isLoaded && !isSignedIn) return <Navigate to="/sign-in" replace />;
   const m = me.data;
   const pro = !!m?.is_pro;
-  const paidPro = m?.subscription_status === "active" || m?.subscription_status === "authenticated";
+  const status = m?.subscription_status ?? "";
+  const paidPro = ["authenticated", "active", "pending"].includes(status);
+  // Can still charge, so it needs cancelling (before deleting the account too). Not once it is set to end.
+  const renewing = ["authenticated", "active", "pending", "halted", "paused"].includes(status) && !m?.pro_ends_at;
 
   const toggleCat = (c: Category) => {
     if (!prefs) return;
@@ -98,17 +104,22 @@ export default function Account() {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="font-heading text-2xl font-semibold" data-testid="account-plan-name">
-                {m?.role === "admin" && !paidPro ? "Admin (full access)" : paidPro ? `Pro · ${m?.plan === "yearly" ? "₹1 a year" : "₹1 a month"}` : "Free"}
+                {m?.role === "admin" && !paidPro ? "Admin (full access)" : paidPro ? `Pro · ${m?.plan === "yearly" ? `${plans.price("yearly")} a year` : `${plans.price("monthly")} a month`}` : "Free"}
               </p>
               {m?.subscription_status && <p className="text-sm text-slate-500" data-testid="account-subscription-status">Subscription status: {m.subscription_status}</p>}
+              {m?.pro_ends_at && paidPro && <p className="text-sm text-amber-300" data-testid="account-pro-ends">Pro ends on {longDate(m.pro_ends_at)}. It won't renew.</p>}
             </div>
-            {paidPro ? (
+            {renewing ? (
               <Dialog>
                 <DialogTrigger render={<Button variant="outline" data-testid="account-cancel-pro-button" />}>Cancel Pro</DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Cancel Pro?</DialogTitle>
-                    <DialogDescription>Your subscription stops now and no further renewals are charged. You'll keep the free daily digest.</DialogDescription>
+                    <DialogDescription>
+                      {status === "active"
+                        ? "No further renewals are charged. You keep Pro until the end of the period you've paid for, then you're back on the free plan with the daily digest."
+                        : "Your subscription stops now and no further renewals are charged. You'll keep the free daily digest."}
+                    </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
                     <DialogClose render={<Button variant="ghost" data-testid="account-cancel-keep-button" />}>Keep Pro</DialogClose>
@@ -119,7 +130,7 @@ export default function Account() {
                 </DialogContent>
               </Dialog>
             ) : (
-              !pro && <Link to="/pricing" className={buttonVariants()} data-testid="account-get-pro-button">Get Pro for ₹1</Link>
+              !pro && !paidPro && <Link to="/pricing" className={buttonVariants()} data-testid="account-get-pro-button">Get Pro</Link>
             )}
           </div>
         </section>
@@ -215,9 +226,9 @@ export default function Account() {
             Deletes your account, preferences, saved views and alerts, saved findings, password and email history, and signs you out on every device.
             It can't be undone. See the <Link to="/privacy" className="text-sky-400 underline underline-offset-2">privacy page</Link> for what is kept.
           </p>
-          {paidPro && <p className="mt-2 text-sm text-amber-300" data-testid="account-delete-cancel-first">Cancel Pro above first, so it can't renew.</p>}
+          {renewing && <p className="mt-2 text-sm text-amber-300" data-testid="account-delete-cancel-first">Cancel Pro above first, so it can't renew.</p>}
           <Dialog onOpenChange={(open) => !open && setConfirmEmail("")}>
-            <DialogTrigger render={<Button variant="destructive" className="mt-4" disabled={paidPro} data-testid="account-delete-button" />}>Delete my account</DialogTrigger>
+            <DialogTrigger render={<Button variant="destructive" className="mt-4" disabled={renewing} data-testid="account-delete-button" />}>Delete my account</DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Delete your account?</DialogTitle>

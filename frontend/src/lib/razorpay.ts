@@ -41,14 +41,14 @@ function loadCheckout(): Promise<void> {
 }
 
 /** Opens Razorpay's checkout for a Pro plan; resolves with the server-verified status, or null if closed. */
-export async function startProCheckout(plan: "monthly" | "yearly", email?: string): Promise<StatusOut | null> {
+export async function startProCheckout(plan: "monthly" | "yearly", description: string, email?: string): Promise<StatusOut | null> {
   const [sub] = await Promise.all([apiPost<SubscribeOut>("/billing/subscribe", { plan }), loadCheckout()]);
   return new Promise((resolve, reject) => {
     const rzp = new window.Razorpay!({
       key: sub.key_id,
       subscription_id: sub.subscription_id,
       name: "Fintech Problem Radar",
-      description: plan === "monthly" ? "Pro · ₹1 a month" : "Pro · ₹1 a year",
+      description,
       prefill: { email },
       theme: { color: "#0284C7" },
       handler: (r) => {

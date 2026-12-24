@@ -19,7 +19,7 @@ export function ProGate({ title, body, testId }: { title: string; body: string; 
         <div className="mt-7 flex flex-wrap gap-3">
           {isSignedIn ? (
             <Link to="/pricing" className={cn(buttonVariants({ size: "lg" }), "gap-2")} data-testid={`${testId}-get-pro-button`}>
-              <Sparkles className="size-4" /> Get Pro for ₹1
+              <Sparkles className="size-4" /> Get Pro
             </Link>
           ) : (
             <Link to="/sign-up" className={buttonVariants({ size: "lg" })} data-testid={`${testId}-sign-up-button`}>

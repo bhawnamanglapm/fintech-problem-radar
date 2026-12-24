@@ -56,7 +56,7 @@ export default function Live() {
             <ProGate
               testId="live-pro-gate"
               title={isSignedIn ? "The live board is part of Pro" : "Sign in to reach the live board"}
-              body="Every sweep's real, sourced findings with full-text search, filters by category, market, severity and brand, saved views, and deep finding pages. Pro is ₹1 a month or ₹1 a year."
+              body="Every sweep's real, sourced findings with full-text search, filters by category, market, severity and brand, saved views, and deep finding pages."
             />
           )}
         </div>
