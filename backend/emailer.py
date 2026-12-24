@@ -40,8 +40,10 @@ def _retry_wait(resp: httpx.Response) -> float:
         return 1.0
 
 
-async def send_email(*, to: list[str], subject: str, html: str, idempotency_key: str | None = None) -> str:
-    """Send one email; `html` comes from a server-side template (G4). Returns Resend's email id."""
+async def send_email(*, to: list[str], subject: str, html: str, text: str | None = None,
+                     idempotency_key: str | None = None) -> str:
+    """Send one email; `html` (and the plain `text` version) come from a server-side template (G4).
+    Returns Resend's email id."""
     _assert_safe_email(subject, html)
     key = os.environ.get("RESEND_API_KEY", "").strip()
     sender = os.environ.get("EMAIL_FROM", "").strip()
@@ -49,6 +51,8 @@ async def send_email(*, to: list[str], subject: str, html: str, idempotency_key:
         raise HTTPException(503, "Email is not configured yet")
 
     payload: dict = {"from": sender, "to": to, "subject": subject, "html": html}
+    if text:
+        payload["text"] = text
     reply_to = os.environ.get("EMAIL_REPLY_TO", "").strip()
     if reply_to:
         payload["reply_to"] = reply_to

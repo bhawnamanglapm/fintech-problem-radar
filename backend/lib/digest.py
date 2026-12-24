@@ -1,66 +1,219 @@
-"""Digest emails: category counts + headlines since each member's last digest."""
+"""The daily email (F8): up to 8 published findings a member hasn't been sent before, picked by severity with a
+mix of markets, each with a two-line problem, its source and the product idea. Fewer than 3 make a short
+quiet-day email instead."""
 
 import logging
+from collections import Counter
 from datetime import timedelta
 from html import escape
+from urllib.parse import urlparse
 
 from fastapi import HTTPException
 from pydantic import ValidationError
+from pymongo.errors import BulkWriteError
 
+from email_guard import _HOSTISH, _assert_safe_email, _host_ok, _same_site
 from emailer import EMAIL_FROM_NAME, send_email
 from lib.db import db
-from lib.members import IN_ENV, has_pro_access
+from lib.members import IN_ENV
 from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, Prefs, utcnow
 
 logger = logging.getLogger(__name__)
 
 CATEGORY_LABELS = {"customer_pain": "Customer pain", "regulation": "Regulation",
                    "outage": "Outages & app failures", "industry": "Industry"}
-# Sweep slot index (0-4, one per scheduled sweep) -> which digest frequencies receive it.
-SLOT_MAP = {1: [0], 2: [0, 2], 3: [0, 2, 4], 4: [0, 1, 2, 4], 5: [0, 1, 2, 3, 4]}
-SWEEP_HOURS_UTC = [0, 5, 10, 15, 20]
+MAX_ITEMS = 8         # findings in one email
+QUIET_BELOW = 3       # fewer than this makes a quiet-day email
+PER_MARKET = 3        # at most this many from one market while others are waiting
+LOOKBACK_DAYS = 3     # findings published this recently can go in, if that person hasn't had them
+PROBLEM_CHARS = 220   # about two lines of the problem
+IDEA_CHARS = 160
+
+# Plain colours on a light card: they read the same in Gmail and Outlook, in light and dark mode.
+FONT = "font-family:Arial,Helvetica,sans-serif"
+INK, MUTED, LINK, RULE = "#0f172a", "#475569", "#0369a1", "#e2e8f0"
 
 
-def slot_for_now() -> int:
-    hour = utcnow().hour
-    return min(range(len(SWEEP_HOURS_UTC)), key=lambda i: abs(SWEEP_HOURS_UTC[i] - hour))
+def _prefs(member: dict) -> Prefs:
+    try:
+        return Prefs(**(member.get("prefs") or {}))
+    except ValidationError:  # an old or damaged setting must not stop the email
+        return Prefs()
 
 
-def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, str]:
-    pro = has_pro_access(member)
-    counts = {c: 0 for c in CATEGORIES}
+def _query(prefs: Prefs, since) -> dict:
+    """Published live findings since `since`, in the member's categories and markets (F7.2). A Global finding
+    spans several markets, so any market choice includes it; with all five chosen nothing is left out."""
+    q: dict = {"is_demo": False, "status": "published", "published_at": {"$gt": since}}
+    if set(prefs.categories) != set(CATEGORIES):
+        q["category"] = {"$in": prefs.categories or CATEGORIES}
+    if prefs.markets and set(prefs.markets) != set(CHOOSABLE_MARKETS):
+        q["market"] = {"$in": [*prefs.markets, "Global"]}
+    return q
+
+
+async def findings_for(member: dict, since) -> list[dict]:
+    """Published findings by when they went public (F5.1b), in the member's choices, newest first."""
+    return await db.findings.find(_query(_prefs(member), since), {"_id": 0}) \
+        .sort("published_at", -1).limit(200).to_list(200)
+
+
+def _rank(f: dict) -> tuple:
+    published = f.get("published_at")
+    return (-int(f.get("severity") or 0), -(published.timestamp() if published else 0), f.get("id", ""))
+
+
+def pick(findings: list[dict], limit: int = MAX_ITEMS) -> list[dict]:
+    """Up to `limit` findings, most severe first (F8.1a). A market gets at most PER_MARKET places while
+    findings from other markets are waiting; places left over go to the next most severe."""
+    ranked = sorted(findings, key=_rank)
+    chosen, waiting, per = [], [], Counter()
+    for f in ranked:
+        market = f.get("market") or "Unknown"
+        if len(chosen) < limit and per[market] < PER_MARKET:
+            chosen.append(f)
+            per[market] += 1
+        else:
+            waiting.append(f)
+    chosen += waiting[:limit - len(chosen)]
+    return sorted(chosen, key=_rank)
+
+
+async def already_sent(user_id: str, finding_ids: list[str]) -> set[str]:
+    docs = db.sent_findings.find({"user_id": user_id, "finding_id": {"$in": finding_ids}}, {"_id": 0, "finding_id": 1})
+    return {d["finding_id"] async for d in docs}
+
+
+async def choose_for(member: dict, now=None) -> list[dict]:
+    """What this person's email would hold now: recent findings in their choices, minus any they were already
+    sent (F8.1b), picked by severity with a mix of markets."""
+    now = now or utcnow()
+    recent = await findings_for(member, now - timedelta(days=LOOKBACK_DAYS))
+    sent = await already_sent(member["user_id"], [f["id"] for f in recent])
+    return pick([f for f in recent if f["id"] not in sent])
+
+
+async def record_sent(user_id: str, findings: list[dict], day: str) -> None:
+    """Remember what went to this person, so it is never sent again (F8.1b)."""
+    if not findings:
+        return
+    rows = [{"user_id": user_id, "finding_id": f["id"], "day": day, "sent_at": utcnow()} for f in findings]
+    try:
+        await db.sent_findings.insert_many(rows, ordered=False)
+    except BulkWriteError:  # some were recorded already: the unique index keeps one row each
+        pass
+
+
+# ---------- rendering ----------
+
+def _cut(text: str, limit: int) -> str:
+    text = " ".join((text or "").split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+
+
+def _https_ok(url: str) -> bool:
+    low = (url or "").strip().lower()
+    host = urlparse(low).hostname or ""
+    return low.startswith("https://") and _host_ok(host) and urlparse(low).username is None
+
+
+def _anchor(href: str, text: str, fallback: str) -> str:
+    """A link whose visible text never names another site (the email guard refuses that, G3)."""
+    host = urlparse(href.lower()).hostname or ""
+    if any(not _same_site(m.group(1).lower(), host) for m in _HOSTISH.finditer(text)):
+        text = fallback
+    return f'<a href="{escape(href)}" style="color:{LINK};text-decoration:underline">{escape(text)}</a>'
+
+
+def _item_html(f: dict, base: str) -> str:
+    meta = " · ".join(x for x in (CATEGORY_LABELS.get(f["category"], ""), f.get("market") or "",
+                                  f"severity {int(f['severity'])}/5") if x)
+    source_name = f.get("source_name") or (urlparse(f.get("source_url") or "").hostname or "the source")
+    if _https_ok(f.get("source_url", "")):
+        source = _anchor(f["source_url"], source_name, "Read the source")
+    else:  # not a safe https link: name it without a link
+        source = escape(source_name)
+    when = f' · {escape(f["published_date"])}' if f.get("published_date") else ""
+    page = _anchor(f"{base}/finding/{f['id']}", "Open the finding", "Open the finding")
+    idea = (f'<p style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:8px 0 0">'
+            f'<strong>Product idea:</strong> {escape(_cut(f.get("product_idea", ""), IDEA_CHARS))}</p>'
+            if f.get("product_idea") else "")
+    return (
+        f'<tr><td style="padding:16px 0;border-bottom:1px solid {RULE}">'
+        f'<p style="{FONT};font-size:12px;color:{MUTED};margin:0">{escape(meta)}</p>'
+        f'<p style="{FONT};font-size:16px;font-weight:bold;line-height:1.35;color:{INK};margin:4px 0 0">{escape(f["title"])}</p>'
+        f'<p style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 0">{escape(_cut(f.get("summary", ""), PROBLEM_CHARS))}</p>'
+        f'{idea}'
+        f'<p style="{FONT};font-size:13px;color:{MUTED};margin:8px 0 0">Source: {source}{when} &nbsp;·&nbsp; {page}</p>'
+        '</td></tr>')
+
+
+def _item_text(f: dict, base: str) -> str:
+    lines = [f"{CATEGORY_LABELS.get(f['category'], '')} · {f.get('market') or ''} · severity {int(f['severity'])}/5",
+             f["title"], _cut(f.get("summary", ""), PROBLEM_CHARS)]
+    if f.get("product_idea"):
+        lines.append(f"Product idea: {_cut(f['product_idea'], IDEA_CHARS)}")
+    lines.append(f"Source: {f.get('source_name') or ''} {f.get('source_url') or ''}".strip())
+    lines.append(f"Finding: {base}/finding/{f['id']}")
+    return "\n".join(lines)
+
+
+def safe_items(findings: list[dict], base: str) -> list[dict]:
+    """Findings whose part of the email passes the email guard. Fintech text can trip it (a summary that
+    mentions a CVV, a source on a link shortener), and one finding must not stop the whole email."""
+    kept = []
     for f in findings:
-        counts[f["category"]] = counts.get(f["category"], 0) + 1
-    count_cells = "".join(
-        f'<td style="padding:10px;border:1px solid #1e293b;font-family:Arial,sans-serif;color:#e2e8f0">'
-        f'<div style="font-size:22px;font-weight:bold">{counts[c]}</div>'
-        f'<div style="font-size:12px;color:#94a3b8">{escape(CATEGORY_LABELS[c])}</div></td>' for c in CATEGORIES)
-    rows = []
-    for f in sorted(findings, key=lambda x: (-x["severity"], x["title"]))[:20]:
-        title = escape(f["title"])
-        if pro:
-            title = f'<a href="{escape(base)}/finding/{escape(f["id"])}" style="color:#38bdf8;text-decoration:none">{title}</a>'
-        rows.append(
-            f'<tr><td style="padding:8px 0;border-bottom:1px solid #1e293b;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0">'
-            f'<span style="color:#94a3b8;font-size:12px">{escape(CATEGORY_LABELS.get(f["category"], ""))} · '
-            f'severity {int(f["severity"])}/5 · {escape(f.get("market") or "")}</span><br>{title}</td></tr>')
-    cta = (f'<a href="{escape(base)}/live" style="color:#38bdf8">Open the live board</a>' if pro else
-           f'<a href="{escape(base)}/pricing" style="color:#38bdf8">Get Pro for the full board</a>')
+        try:
+            _assert_safe_email("", _item_html(f, base))
+            kept.append(f)
+        except ValueError as exc:
+            logger.warning("Finding %s left out of the email: %s", f.get("id"), exc)
+    return kept
+
+
+def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, str, str]:
+    """(subject, html, text) for one person's email. With fewer than QUIET_BELOW findings it is a short
+    quiet-day note (F8.1c)."""
+    b = escape(base)
+    n = len(findings)
+    quiet = n < QUIET_BELOW
+    if quiet:
+        subject = f"{EMAIL_FROM_NAME}: a quiet day"
+        heading = "A quiet day"
+        lead = ("No new fintech problems passed our checks since your last email." if n == 0 else
+                f"Only {n} new fintech problem{'' if n == 1 else 's'} passed our checks since your last email.")
+    else:
+        subject = f"{EMAIL_FROM_NAME}: {n} fintech problems today"
+        heading = f"{n} fintech problems today"
+        lead = "Picked by severity across your markets and categories. Each one links to its source."
+    unsub = f"{base}/unsubscribe?token={member.get('unsub_token', '')}"
+    rows = "".join(_item_html(f, base) for f in findings)
     html = (
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0f17">'
-        '<tr><td style="padding:28px">'
-        f'<p style="font-family:Arial,sans-serif;font-size:12px;letter-spacing:2px;color:#10b981;margin:0">{escape(EMAIL_FROM_NAME.upper())}</p>'
-        f'<h1 style="font-family:Arial,sans-serif;font-size:22px;color:#f8fafc;margin:8px 0 16px">{len(findings)} new fintech problem{'' if len(findings) == 1 else 's'} found</h1>'
-        f'<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>{count_cells}</tr></table>'
-        f'<table role="presentation" width="100%" style="margin-top:18px">{"".join(rows)}</table>'
-        f'<p style="font-family:Arial,sans-serif;font-size:14px;margin-top:18px">{cta}</p>'
-        '<p style="font-family:Arial,sans-serif;font-size:12px;color:#64748b;margin-top:24px">These items are gathered by an AI model with web search '
-        'and are not verified. Check each source before you act.<br>'
+        f'<div style="display:none;max-height:0;overflow:hidden">{escape(lead)}</div>'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9">'
+        '<tr><td align="center" style="padding:24px 12px">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        'style="max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px">'
+        '<tr><td style="padding:24px">'
+        f'<p style="{FONT};font-size:12px;letter-spacing:2px;color:#047857;margin:0">{escape(EMAIL_FROM_NAME.upper())}</p>'
+        f'<h1 style="{FONT};font-size:22px;line-height:1.3;color:{INK};margin:8px 0 6px">{escape(heading)}</h1>'
+        f'<p style="{FONT};font-size:14px;line-height:1.5;color:{MUTED};margin:0">{escape(lead)}</p>'
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">{rows}</table>'
+        f'<p style="{FONT};font-size:14px;margin:18px 0 0"><a href="{b}/live" style="color:{LINK}">Open the live board</a> '
+        f'&nbsp;·&nbsp; <a href="{b}/account" style="color:{LINK}">Choose your markets and categories</a></p>'
+        f'<p style="{FONT};font-size:12px;line-height:1.5;color:#64748b;margin:22px 0 0">Summaries and product ideas are '
+        'written by an AI model and may contain errors. Check each source before you act.<br>'
         f'Sent by {escape(EMAIL_FROM_NAME)}. We never ask for your password or card details by email. '
-        f'<a href="{escape(base)}/unsubscribe?token={escape(member.get("unsub_token", ""))}" style="color:#94a3b8">Unsubscribe</a></p>'
-        '</td></tr></table>')
-    subject = f"{EMAIL_FROM_NAME}: {len(findings)} new fintech problem{'' if len(findings) == 1 else 's'}"
-    return subject, html
+        f'<a href="{escape(unsub)}" style="color:#64748b">Unsubscribe</a></p>'
+        '</td></tr></table></td></tr></table>')
+    text = "\n\n".join([
+        heading, lead, *(_item_text(f, base) for f in findings),
+        f"Open the live board: {base}/live",
+        "Summaries and product ideas are written by an AI model and may contain errors. Check each source before you act.",
+        f"Unsubscribe: {unsub}"])
+    return subject, html, text
 
 
 def render_welcome(member: dict, base: str) -> str:
@@ -70,61 +223,46 @@ def render_welcome(member: dict, base: str) -> str:
         '<tr><td style="padding:28px;font-family:Arial,sans-serif;color:#e2e8f0">'
         f'<p style="font-size:12px;letter-spacing:2px;color:#10b981;margin:0">{escape(EMAIL_FROM_NAME.upper())}</p>'
         '<h1 style="font-size:22px;color:#f8fafc;margin:8px 0 14px">Your radar is on</h1>'
-        '<p style="font-size:14px;line-height:1.6">Thanks for joining. Several times a day an AI model with web search looks for '
+        '<p style="font-size:14px;line-height:1.6">Thanks for joining. Every day an AI model with web search looks for '
         'real fintech problems: what customers complain about, new rules from regulators, outages and broken apps, and shifts in the industry.</p>'
-        '<p style="font-size:14px;line-height:1.6">You will get one digest a day with how many findings landed in each category and their headlines. '
-        f'Pro members get the live board, detail pages, trends and up to five digests a day.</p>'
-        f'<p style="font-size:14px"><a href="{b}/demo" style="color:#38bdf8">Open the sample demo</a> &nbsp;·&nbsp; '
-        f'<a href="{b}/pricing" style="color:#38bdf8">See Pro</a></p>'
+        '<p style="font-size:14px;line-height:1.6">You will get one short email a day with up to 8 of the most severe problems '
+        'in your markets and categories, each with its source and a product idea. Choose your markets on your account page.</p>'
+        f'<p style="font-size:14px"><a href="{b}/live" style="color:#38bdf8">Open the live board</a> &nbsp;·&nbsp; '
+        f'<a href="{b}/account" style="color:#38bdf8">Choose your markets</a></p>'
         f'<p style="font-size:12px;color:#64748b;margin-top:24px">Sent by {escape(EMAIL_FROM_NAME)}. We never ask for your password '
         f'or card details by email. <a href="{b}/unsubscribe?token={escape(member.get("unsub_token", ""))}" style="color:#94a3b8">Unsubscribe</a></p>'
         '</td></tr></table>')
 
 
-async def findings_for(member: dict, since) -> list[dict]:
-    # Published findings only, by when they went public (F5.1b): one an editor approves days after the sweep
-    # found it still reaches the next digest.
-    # The member's categories and markets choose what goes in, free or Pro (F7.2). A Global finding spans
-    # several markets, so it goes to everyone with any market; with all five chosen nothing is left out.
-    q: dict = {"is_demo": False, "status": "published", "published_at": {"$gt": since}}
-    try:
-        prefs = Prefs(**(member.get("prefs") or {}))
-    except ValidationError:  # an old or damaged setting must not stop everyone's email
-        prefs = Prefs()
-    if set(prefs.categories) != set(CATEGORIES):
-        q["category"] = {"$in": prefs.categories or CATEGORIES}
-    if prefs.markets and set(prefs.markets) != set(CHOOSABLE_MARKETS):
-        q["market"] = {"$in": [*prefs.markets, "Global"]}
-    return await db.findings.find(q, {"_id": 0}).sort("published_at", -1).limit(200).to_list(200)
+# ---------- sending ----------
 
-
-async def send_digest_to(member: dict, base: str, run_key: str) -> bool:
-    since = member.get("last_digest_at") or (utcnow() - timedelta(days=1))
-    findings = await findings_for(member, since)
-    if not findings or not member.get("email"):
+async def send_digest_to(member: dict, base: str, day: str, record: bool = True) -> bool:
+    """Send this person's email for `day`. `record=False` (the admin's test) leaves what they were sent
+    unchanged, so the real email still holds those findings."""
+    if not member.get("email"):
         return False
-    subject, html = render_digest(member, findings, base)
-    await send_email(to=[member["email"]], subject=subject, html=html,
-                     idempotency_key=f"digest-{member['user_id']}-{run_key}")
-    await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"last_digest_at": utcnow()}})
+    findings = safe_items(await choose_for(member), base)
+    subject, html, text = render_digest(member, findings, base)
+    key = f"daily-{member['user_id']}-{day}" if record else f"test-{member['user_id']}-{utcnow():%Y%m%d%H%M}"
+    await send_email(to=[member["email"]], subject=subject, html=html, text=text, idempotency_key=key)
+    if record:
+        await record_sent(member["user_id"], findings, day)
+        await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"last_digest_at": utcnow()}})
     return True
 
 
-async def send_scheduled_digests(base: str, slot: int, run_key: str) -> int:
+async def send_scheduled_digests(base: str, day: str) -> int:
     sent = 0
     async for member in db.users.find({**IN_ENV, "prefs.email_on": True, "email": {"$nin": [None, ""]}}, {"_id": 0}):
         member["role"] = member.get("role") or "member"
-        per_day = (member.get("prefs") or {}).get("digest_per_day", 1) if has_pro_access(member) else 1
-        if slot not in SLOT_MAP.get(per_day, [0]):
-            continue
         try:
-            if await send_digest_to(member, base, run_key):
+            if await send_digest_to(member, base, day):
                 sent += 1
         except HTTPException as exc:
-            logger.warning("Digest to %s stopped: %s", member["user_id"], exc.detail)
+            logger.warning("Email to %s stopped: %s", member["user_id"], exc.detail)
             if exc.status_code in (429, 503):
-                break  # rate limit / billing: stop this run, the next sweep picks up the rest
+                break  # rate limit or billing: stop this run
         except ValueError as exc:
-            logger.error("Digest blocked by email guard: %s", exc)
-    logger.info("Digest slot %s: %s emails sent", slot, sent)
+            logger.error("Email blocked by the email guard: %s", exc)
+    logger.info("Daily email %s: %s sent", day, sent)
     return sent

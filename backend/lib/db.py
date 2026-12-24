@@ -44,6 +44,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("status", ASCENDING), ("at", DESCENDING)], name="status_at"),
         IndexModel([("finding_id", ASCENDING)], name="finding_id"),
     ],
+    # What each person's daily email held (F8.1b): one row per person and finding, so nothing is sent twice.
+    "sent_findings": [
+        IndexModel([("user_id", ASCENDING), ("finding_id", ASCENDING)], name="user_finding", unique=True),
+    ],
     "sweeps": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("status", ASCENDING), ("started_at", DESCENDING)], name="status_started"),

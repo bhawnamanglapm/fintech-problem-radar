@@ -6,7 +6,8 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pymongo.errors import DuplicateKeyError
 
 from lib.db import db
-from lib.digest import send_digest_to, send_scheduled_digests, slot_for_now
+from lib.dates import today_iso
+from lib.digest import send_digest_to, send_scheduled_digests
 from lib.members import IN_ENV, RANK, ROLES, effective_role, is_pro, require_role
 from lib.sweep import execute_sweep, running_sweep, start_sweep
 from models.schemas import AdminUser, AdminUsers, RoleIn, SweepRun, utcnow
@@ -45,13 +46,13 @@ async def sweep_history(admin: dict = Depends(require_role("admin"))):
 
 @router.post("/admin/digest-test")
 async def digest_test(request: Request, admin: dict = Depends(require_role("admin"))):
-    """Send the admin their own digest of the last 24h, to preview the email."""
+    """Send the admin the email they would get now, to preview it. It doesn't count as sent: their real
+    email still holds the same findings."""
     last = admin.get("last_test_digest_at")
     if last and utcnow() - last.replace(tzinfo=utcnow().tzinfo) < timedelta(minutes=1):
         raise HTTPException(429, "Wait a minute before sending another test")
     await db.users.update_one({"user_id": admin["user_id"]}, {"$set": {"last_test_digest_at": utcnow()}})
-    member = {**admin, "last_digest_at": utcnow() - timedelta(days=1)}
-    sent = await send_digest_to(member, app_base(request), f"test-{utcnow().strftime('%Y%m%d%H%M')}")
+    sent = await send_digest_to(admin, app_base(request), today_iso(), record=False)
     return {"sent": sent, "to": admin.get("email", "")}
 
 
@@ -82,9 +83,9 @@ async def set_role(user_id: str, body: RoleIn, admin: dict = Depends(require_rol
 
 # ---------- scheduled sweep (GitHub Actions: .github/workflows/scheduled-sweep.yml) ----------
 
-async def _sweep_then_digest(run_id: str, base: str, slot: int, run_key: str) -> None:
+async def _sweep_then_digest(run_id: str, base: str) -> None:
     await execute_sweep(run_id)
-    await send_scheduled_digests(base, slot, run_key)
+    await send_scheduled_digests(base, today_iso())
 
 
 @router.post("/cron/sweep")
@@ -109,5 +110,5 @@ async def cron_sweep(request: Request, background: BackgroundTasks):
     if await running_sweep():
         return {"accepted": True, "skipped": "sweep already running"}
     run = await start_sweep("schedule")
-    background.add_task(_sweep_then_digest, run.id, app_base(request), slot_for_now(), run_key)
+    background.add_task(_sweep_then_digest, run.id, app_base(request))
     return {"accepted": True, "sweep_id": run.id}
