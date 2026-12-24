@@ -355,6 +355,17 @@ export interface ClaimProblem {
   why: string;
 }
 
+/** What Claude found comparing a researched finding with its source page. Advice for the editor. */
+export interface SourceReview {
+  verdict: "safe" | "fix" | "reject";
+  note: string;
+  at: string;
+}
+
+export interface BulkResult {
+  results: { id: string; ok: boolean; title: string | null; detail: string }[];
+}
+
 export interface ClaimCheck {
   outcome: "passed" | "review";
   reason: string;
@@ -376,6 +387,7 @@ export interface ReviewItem extends Finding {
   check_result: string | null;
   source_check: SourceCheck | null;
   claim_check: ClaimCheck | null;
+  source_review?: SourceReview | null;
   sensitive: Sensitive | null;
   check_reasons: string[];
   published_at: string | null;

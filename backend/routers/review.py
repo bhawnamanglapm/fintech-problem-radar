@@ -21,8 +21,8 @@ from lib.approval import link_holder
 from lib.db import db
 from lib.dedupe import clean_url
 from lib.members import require_role
-from models.schemas import (ErrorReport, Finding, FindingEdit, ReportItem, ResolveIn, ReviewDetail, ReviewEntry,
-                            ReviewIn, ReviewItem, ReviewQueue, Status, utcnow)
+from models.schemas import (BulkReviewIn, ErrorReport, Finding, FindingEdit, ReportItem, ResolveIn, ReviewDetail, ReviewEntry,
+                            ReviewIn, ReviewItem, ReviewQueue, SourceReview, Status, utcnow)
 
 router = APIRouter()
 STATUSES: tuple[str, ...] = ("pending", "published", "rejected", "withdrawn")
@@ -125,6 +125,21 @@ async def reject(finding_id: str, body: ReviewIn, admin: dict = Depends(require_
     return await _move("reject", finding_id, body, admin)
 
 
+@router.post("/admin/review/bulk")
+async def bulk_review(body: BulkReviewIn, admin: dict = Depends(require_role("admin"))):
+    """Approve or reject the ticked findings. Each follows the single-finding rules; one problem never stops the rest."""
+    if body.action == "reject" and len(body.reason.strip()) < MIN_REASON:
+        raise HTTPException(422, "Give a reason to reject findings")
+    results = []
+    for finding_id in dict.fromkeys(body.ids):
+        try:
+            done = await _move(body.action, finding_id, ReviewIn(reason=body.reason), admin, only_from=("pending",))
+            results.append({"id": finding_id, "ok": True, "title": done.title, "detail": done.status})
+        except HTTPException as exc:
+            results.append({"id": finding_id, "ok": False, "title": None, "detail": str(exc.detail)})
+    return {"results": results}
+
+
 @router.post("/admin/findings/{finding_id}/withdraw", response_model=ReviewItem)
 async def withdraw(finding_id: str, body: ReviewIn, admin: dict = Depends(require_role("admin"))):
     return await _move("withdraw", finding_id, body, admin)
@@ -158,6 +173,7 @@ class LinkFinding(BaseModel):
     source_name: str = ""
     published_date: Optional[str] = None
     check_reasons: list[str] = []
+    source_review: Optional[SourceReview] = None
 
 
 async def _from_link(request: Request, token: str) -> tuple[str, dict]:
@@ -188,6 +204,58 @@ async def decide_review_link(body: LinkDecision, request: Request):
 # ---------- choices made by replying to Claude (apply-decisions.yml) ----------
 
 BY_CLAUDE = {"user_id": "claude-app", "email": "reply in the Claude app"}  # who the review history names
+
+
+class ClaudeEdit(BaseModel):
+    source_url: str
+    reason: str = Field(min_length=3, max_length=1000)
+    changes: dict
+
+
+class ClaudeReview(BaseModel):
+    source_url: str
+    review: SourceReview
+
+
+async def _pending_by_url(url: str) -> dict | None:
+    key = clean_url(url)
+    return await db.findings.find_one({"is_demo": False, "status": "pending", "url_key": key}, {"_id": 0}) if key else None
+
+
+async def apply_edits(edits: list[ClaudeEdit]) -> list[dict]:
+    """Wording fixes the editor agreed to in the Claude app. Only findings nobody has published yet."""
+    results = []
+    for e in edits:
+        row = {"source_url": e.source_url, "action": "edit"}
+        doc = await _pending_by_url(e.source_url)
+        if not doc:
+            row["result"] = "skipped: not waiting for review"
+        elif set(e.changes) - set(EDITABLE):
+            row["result"] = "skipped: a field that can't be edited"
+        else:
+            row["title"] = doc["title"]
+            try:
+                await edit(doc["id"], FindingEdit(**e.changes, reason=e.reason), BY_CLAUDE)
+                row["result"] = "edited"
+            except ValidationError:
+                row["result"] = "skipped: a value that isn't allowed"
+            except HTTPException as exc:
+                row["result"] = f"skipped: {exc.detail}"
+        results.append(row)
+    return results
+
+
+async def apply_reviews(reviews: list[ClaudeReview]) -> list[dict]:
+    """Claude's comparison with the source, stored on findings still waiting. It changes nothing a reader sees."""
+    results = []
+    for r in reviews:
+        doc = await _pending_by_url(r.source_url)
+        if doc:
+            await db.findings.update_one({"id": doc["id"], "status": "pending"},
+                                         {"$set": {"source_review": r.review.model_dump()}})
+        results.append({"source_url": r.source_url, "action": "review",
+                        "result": r.review.verdict if doc else "skipped: not waiting for review"})
+    return results
 
 
 async def apply_decisions(approve: list[str], reject: list[str]) -> list[dict]:

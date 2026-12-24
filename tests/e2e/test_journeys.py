@@ -157,6 +157,29 @@ def test_editor_approves_edits_and_withdraws_a_finding(page: Page, editor, findi
     assert actions == ["approve", "edit", "withdraw"], actions
 
 
+def test_editor_approves_the_safe_findings_together(page: Page, editor, findings):
+    safe = [findings("outage", status="pending") for _ in range(2)]
+    unsure = findings("outage", status="pending")
+    DB.findings.update_many({"id": {"$in": [f.id for f in safe]}}, {"$set": {"source_review": {
+        "verdict": "safe", "note": "Matches", "at": safe[0].found_at}}})
+    others = [d["id"] for d in DB.findings.find({"is_demo": False, "status": "pending", "source_review.verdict": "safe",
+                                                 "id": {"$nin": [f.id for f in safe]}})]
+    assert not others, "another test left a safe pending finding"
+
+    page.goto("/admin/review")
+    page.get_by_test_id("review-select-all").click()
+    page.get_by_test_id("review-bulk-approve").click()
+    expect(page.get_by_test_id("review-bulk-warning")).to_contain_text(unsure.title)  # not marked safe: say so
+    page.keyboard.press("Escape")
+    page.get_by_test_id("review-select-safe").click()
+    page.get_by_test_id("review-bulk-approve").click()
+    expect(page.get_by_test_id("review-bulk-warning")).to_have_count(0)
+    page.get_by_test_id("review-bulk-confirm").click()
+    wait_until(lambda: DB.findings.count_documents({"id": {"$in": [f.id for f in safe]}, "status": "published"}) == 2,
+               what="both to be published")
+    assert DB.findings.find_one({"id": unsure.id})["status"] == "pending"
+
+
 # ---------- F13: an editor links two findings; readers see the problem was seen before ----------
 
 def test_editor_links_findings_and_readers_see_the_problem_history(page: Page, editor, findings):

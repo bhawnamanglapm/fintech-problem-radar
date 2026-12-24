@@ -3,6 +3,7 @@ import os
 from datetime import timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from pydantic import TypeAdapter, ValidationError
 from pymongo.errors import DuplicateKeyError
 
 from lib.approval import queue_and_email
@@ -14,7 +15,7 @@ from lib.metrics import Metrics, compute as compute_metrics
 from lib import monitoring
 from lib.costs import month_spend
 from lib.sweep import execute_sweep, running_sweep, start_sweep
-from routers.review import apply_decisions
+from routers.review import ClaudeEdit, ClaudeReview, apply_decisions, apply_edits, apply_reviews
 from models.schemas import (Alert, AdminUser, AdminUsers, EmailProblem, EmailReport, EmailRun, RoleIn, Spend, SweepRun,
                             utcnow)
 
@@ -79,7 +80,8 @@ async def cron_findings(request: Request, background: BackgroundTasks):
 
 @router.post("/cron/decisions")
 async def cron_decisions(request: Request):
-    """The editor's choices from the Claude app, sent by apply-decisions.yml. Answers what happened to each one.
+    """The editor's choices from the Claude app, sent by apply-decisions.yml: wording fixes, Claude's source
+    comparisons, then approvals and rejections. Answers what happened to each one.
     Not deduplicated by run id: only a pending finding can be decided, so a repeat changes nothing."""
     _check_cron_secret(request)
     try:
@@ -88,9 +90,17 @@ async def cron_decisions(request: Request):
         body = None
     lists = [body.get(k, []) for k in ("approve", "reject")] if isinstance(body, dict) else []
     if (not lists or not all(isinstance(x, list) and all(isinstance(u, str) for u in x) for x in lists)
-            or not 1 <= sum(map(len, lists)) <= MAX_DECISIONS):
+            or sum(map(len, lists)) > MAX_DECISIONS):
         raise HTTPException(400, f"Send approve and reject lists of source addresses, up to {MAX_DECISIONS} in all")
-    return {"results": await apply_decisions(*lists)}
+    try:
+        edits = TypeAdapter(list[ClaudeEdit]).validate_python(body.get("edits") or [])
+        reviews = TypeAdapter(list[ClaudeReview]).validate_python(body.get("reviews") or [])
+    except ValidationError as exc:
+        raise HTTPException(400, "edits or reviews are not in the right form") from exc
+    if not (any(lists) or edits or reviews) or max(len(edits), len(reviews)) > MAX_DECISIONS:
+        raise HTTPException(400, f"Send 1 to {MAX_DECISIONS} choices, edits or reviews")
+    done = await apply_edits(edits) + await apply_reviews(reviews)
+    return {"results": done + await apply_decisions(*lists)}
 
 
 @router.get("/admin/alerts", response_model=list[Alert])

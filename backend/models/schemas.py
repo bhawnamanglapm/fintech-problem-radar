@@ -125,6 +125,14 @@ class ClaimProblem(BaseModel):
     why: str
 
 
+class SourceReview(BaseModel):
+    """What Claude found when it compared a researched finding with its source page (research.py). It is advice for
+    the editor: it never publishes anything."""
+    verdict: Literal["safe", "fix", "reject"]
+    note: str = Field("", max_length=600)
+    at: datetime = Field(default_factory=utcnow)
+
+
 class ClaimCheck(BaseModel):
     """The result of comparing a finding's claims with its page text (F4.2). 'review' means an editor should
     look before it is published: a claim is unsupported, the page could not be compared, or the check failed."""
@@ -150,6 +158,7 @@ class Finding(FindingPublic):
     check_result: Optional[str] = None
     source_check: Optional[SourceCheck] = None
     claim_check: Optional[ClaimCheck] = None
+    source_review: Optional[SourceReview] = None
     sensitive: Optional[Sensitive] = None
     check_reasons: list[str] = []  # why check_result is "review": each check that did not pass (F4.3)
     published_at: Optional[datetime] = None
@@ -490,6 +499,12 @@ ReviewActionName = Literal["approve", "reject", "withdraw", "edit", "link", "unl
 class ReviewIn(BaseModel):
     """Approve, reject or withdraw. A reason is required to reject or withdraw (it is kept, never shown publicly)."""
     reason: str = Field("", max_length=1000)
+
+
+class BulkReviewIn(ReviewIn):
+    """Approve or reject several pending findings at once."""
+    ids: list[str] = Field(min_length=1, max_length=50)
+    action: Literal["approve", "reject"]
 
 
 class FindingEdit(BaseModel):

@@ -118,6 +118,11 @@ A scheduled Claude task researches new findings every morning. It uses your Clau
    account gets one email with everything waiting. **Approve** and **Reject** open a page that asks you to confirm; no
    sign-in needed. The links work for 7 days, so don't forward the email. The same findings wait in
    **Admin > Review**. There is nothing to merge and no redeploy.
+   - **Several at once:** on **Admin > Review**, tick **Select all**, or **Select safe** for only the ones that matched
+     their source, then **Approve selected**.
+   - **What the labels mean:** each morning Claude opens every source page again and marks the finding *Safe to approve*
+     or *Needs a fix* (with what to change); stories the source doesn't support are left out. It is Claude checking its
+     own research, so still open the source for anything sensitive.
    - **On a notification:** turn it on once per phone at **Admin > Notifications on this device**. On Android and
      computers, Approve and Reject on the notification act at once. iPhones show no buttons: tap it to open the
      finding. On iPhone, first add the site to the Home Screen from Safari and open it from there.

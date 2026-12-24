@@ -99,7 +99,7 @@ async def notify(user_id: str, payload: dict, base: str) -> int:
 
 async def push_new_findings(findings: list[dict], base: str) -> int:
     """One notification per finding to each admin who turned them on. Returns how many were accepted."""
-    from lib.approval import new_link  # here, not at the top: approval imports this file
+    from lib.approval import new_link, verdict_line  # here, not at the top: approval imports this file
     if not findings or not base.startswith("https://"):
         return 0
     sent = 0
@@ -110,7 +110,7 @@ async def push_new_findings(findings: list[dict], base: str) -> int:
         for f in findings[:MAX_PUSHES]:
             link = await new_link(base, f["id"], user_id)
             meta = " · ".join(x for x in (f.get("market"), f"severity {f['severity']}/5", f.get("source_name")) if x)
-            sent += await notify(user_id, {"title": f["title"], "body": f"{meta}\n{f.get('summary', '')[:300]}",
+            sent += await notify(user_id, {"title": f["title"], "body": f"{verdict_line(f)[0][:120]}\n{meta}\n{f.get('summary', '')[:300]}",
                                            "token": link.split("#t=")[1], "tag": f"review-{f['id']}"}, base)
         rest = len(findings) - MAX_PUSHES
         if rest > 0:

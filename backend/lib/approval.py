@@ -62,7 +62,22 @@ def _meta(f: dict) -> str:
                                   f"severity {int(f['severity'])}/5", f.get("published_date") or "") if x)
 
 
+VERDICTS = {"safe": ("Checked against the source: safe to approve", "#047857"),
+            "fix": ("Needs a fix before approving", "#b45309"),
+            "reject": ("The source does not support this", "#b91c1c")}
+
+
+def verdict_line(f: dict) -> tuple[str, str]:
+    """(text, colour) for Claude's comparison with the source page. Without one, the editor compares it."""
+    review = f.get("source_review")
+    if not review:
+        return "Not compared with the source yet", MUTED
+    text, colour = VERDICTS[review["verdict"]]
+    return text + (f". {review['note']}" if review.get("note") else ""), colour
+
+
 def _item_html(f: dict, link: str) -> str:
+    verdict, colour = verdict_line(f)
     name = f.get("source_name") or "the source"
     source = _anchor(f["source_url"], f"Read the source: {name}", "Read the source") \
         if _https_ok(f.get("source_url", "")) else escape(name)
@@ -74,6 +89,8 @@ def _item_html(f: dict, link: str) -> str:
             f'{escape(f["title"])}</p>'
             f'<p style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 0">'
             f'{escape(_cut(f.get("summary", ""), SUMMARY_CHARS))}</p>{idea}'
+            f'<p style="{FONT};font-size:13px;font-weight:bold;line-height:1.5;color:{colour};margin:8px 0 0">'
+            f'{escape(verdict)}</p>'
             f'<p style="{FONT};font-size:14px;margin:8px 0 0">{source}</p>'
             f'{_button(link + "&v=approve", "Approve", "#047857")}{_button(link + "&v=reject", "Reject", "#b91c1c")}'
             '</td></tr>')
@@ -81,7 +98,7 @@ def _item_html(f: dict, link: str) -> str:
 
 def _item_text(f: dict, link: str) -> str:
     return "\n".join([_meta(f), f["title"], _cut(f.get("summary", ""), SUMMARY_CHARS),
-                      f"Source: {f.get('source_url') or ''}",
+                      verdict_line(f)[0], f"Source: {f.get('source_url') or ''}",
                       f"Approve: {link}&v=approve", f"Reject: {link}&v=reject"])
 
 
