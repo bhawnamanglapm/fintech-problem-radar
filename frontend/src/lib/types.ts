@@ -201,6 +201,10 @@ export interface Trends {
   top_brands: CountItem[];
   /** "Unknown" when a finding has no market. */
   markets: CountItem[];
+  /** F13.2: problems seen more than once, most often first; and how many touched each market and category. */
+  repeated: RepeatedProblem[];
+  repeated_by_market: CountItem[];
+  repeated_by_category: CountItem[];
 }
 
 export interface MarketCount {
@@ -229,10 +233,11 @@ export interface CategoryRun {
   cost_usd: number;
 }
 
-/** What one kind of AI call used: "search" is the web-search call, "claims" the claim checks. estimated is true
+/** What one kind of AI call used: "search" is the web-search call, "claims" the claim checks, "grouping" the call
+ *  linking new findings to earlier problems (F13.1a). estimated is true
  *  when a price had to be guessed (a model not in the price table, or prompt-cache tokens). */
 export interface AIUsage {
-  purpose: "search" | "claims";
+  purpose: "search" | "claims" | "grouping";
   model: string;
   calls: number;
   input_tokens: number;
@@ -277,10 +282,21 @@ export interface SweepRun {
   error: string | null;
   /** One entry per category; empty on sweeps before F3.2. */
   categories: Partial<Record<Category, CategoryRun>>;
-  /** All categories' AI cost in US dollars (F11.2); 0 on sweeps before it. */
+  /** All categories' and the grouping call's AI cost in US dollars (F11.2, F13.1a); 0 on sweeps before F11.2. */
   cost_usd: number;
   searches: number;
   cost_estimated: boolean;
+  /** Linking new findings to earlier problems (F13.1a); null on sweeps before F13. */
+  grouping: GroupingRun | null;
+}
+
+export interface GroupingRun {
+  status: "done" | "skipped" | "failed";
+  reason: string;
+  linked: number;
+  groups_created: number;
+  usage: AIUsage[];
+  cost_usd: number;
 }
 
 export interface AdminUser {
@@ -352,12 +368,14 @@ export interface ReviewItem extends Finding {
   published_at: string | null;
   reviewed_by: string | null;
   review_reason: string | null;
+  /** The problem group it belongs to (F13), or null. */
+  group_id: string | null;
 }
 
 export interface ReviewEntry {
   id: string;
   finding_id: string;
-  action: "approve" | "reject" | "withdraw" | "edit";
+  action: "approve" | "reject" | "withdraw" | "edit" | "link" | "unlink" | "rename";
   by: string;
   at: string;
   reason: string;
@@ -414,4 +432,63 @@ export interface FindingEdit {
   confidence?: Confidence;
   buyer?: string;
   correction?: string;
+}
+
+// ---------- problem history (F13) ----------
+
+/** Findings about the same underlying problem. created_by is "ai" (the sweep), "seed", or the editor's email. */
+export interface ProblemGroup {
+  id: string;
+  problem: string;
+  is_demo: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Another finding about the same problem (F13.1c). */
+export interface RelatedFinding {
+  id: string;
+  title: string;
+  category: Category;
+  market: Market | null;
+  found_at: string;
+  published_date: string | null;
+}
+
+/** The other published findings that share a finding's problem. problem is null when it has none. */
+export interface SeenBefore {
+  problem: string | null;
+  /** Published findings in the group, this one included. */
+  total: number;
+  markets: Market[];
+  /** Found before this one, newest first. */
+  earlier: RelatedFinding[];
+  /** Found after it, oldest first. */
+  later: RelatedFinding[];
+}
+
+export interface GroupMember extends RelatedFinding {
+  status: Status;
+}
+
+/** The editor's view of a finding's group (F13.1b). */
+export interface FindingGroup {
+  group: ProblemGroup | null;
+  members: GroupMember[];
+  suggestions: GroupMember[];
+}
+
+/** A problem seen in more than one published finding (F13.2). */
+export interface RepeatedProblem {
+  group_id: string;
+  problem: string;
+  count: number;
+  /** In market order, "Unknown" last. */
+  markets: string[];
+  categories: Category[];
+  first_seen: string;
+  last_seen: string;
+  latest_id: string;
+  latest_title: string;
 }

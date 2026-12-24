@@ -24,6 +24,15 @@ function SweepCost({ s }: { s: SweepRun }) {
   return <span title={detail}>{s.cost_estimated ? "~" : ""}{usd(s.cost_usd)}</span>;
 }
 
+/** The sweep's error, and what linking new findings to earlier problems did (F13.1a). */
+function sweepNote(s: SweepRun): string {
+  const g = s.grouping;
+  const parts = [s.error ?? ""];
+  if (g?.status === "done" && g.linked) parts.push(`${g.linked} linked to earlier problems`);
+  if (g?.status === "failed") parts.push(g.reason);
+  return parts.filter(Boolean).join("; ");
+}
+
 /** This month's AI spend against the limit (F11.2b). */
 function SpendLine({ spend }: { spend: Spend }) {
   return (
@@ -178,7 +187,7 @@ export default function Admin() {
                   <TableCell>{s.found}</TableCell>
                   <TableCell>{s.added}</TableCell>
                   <TableCell className="font-mono text-xs" data-testid="admin-sweep-cost"><SweepCost s={s} /></TableCell>
-                  <TableCell className="max-w-xs truncate text-xs text-slate-500">{s.error ?? ""}</TableCell>
+                  <TableCell className="max-w-xs truncate text-xs text-slate-500" title={sweepNote(s)} data-testid="admin-sweep-note">{sweepNote(s)}</TableCell>
                 </TableRow>
               ))}
               {sweeps.data?.length === 0 && <TableRow><TableCell colSpan={7} className="text-slate-500">No sweeps yet.</TableCell></TableRow>}

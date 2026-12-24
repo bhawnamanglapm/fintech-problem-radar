@@ -13,7 +13,7 @@ import { MonoLabel } from "@/components/Radar";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { CATEGORIES, CATEGORY_META } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
-import type { Confidence, ErrorReport, FindingEdit, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
+import type { Confidence, ErrorReport, FindingEdit, FindingGroup, GroupMember, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
 
 const STATUSES: Status[] = ["pending", "published", "rejected", "withdrawn"];
 const MARKETS: Market[] = ["India", "US", "UK", "EU", "Singapore", "Global"];
@@ -140,6 +140,95 @@ function EditForm({ f, onSaved }: { f: ReviewItem; onSaved: () => void }) {
   );
 }
 
+/** The finding's problem group (F13.1b): link it with another finding, take it out, or rename the group. */
+function GroupPanel({ f, onChanged }: { f: ReviewItem; onChanged: () => void }) {
+  const qc = useQueryClient();
+  const key = ["review-group", f.id];
+  const q = useQuery({ queryKey: key, queryFn: () => apiGet<FindingGroup>(`/admin/findings/${f.id}/group`) });
+  const [reason, setReason] = useState("");
+  const [name, setName] = useState("");
+  const [otherId, setOtherId] = useState("");
+  useEffect(() => { setReason(""); setName(""); setOtherId(""); }, [f.id]);
+  const done = (message: string) => (data: FindingGroup) => {
+    qc.setQueryData(key, data);
+    toast.success(message);
+    setReason("");
+    setName("");
+    setOtherId("");
+    onChanged();
+  };
+  const failed = (e: unknown) => toast.error(errorText(e));
+  const link = useMutation({
+    mutationFn: (other: string) => apiPost<FindingGroup>(`/admin/findings/${f.id}/link`, { other_id: other, reason: reason.trim(), problem: name.trim() || null }),
+    onSuccess: done("Linked"), onError: failed,
+  });
+  const unlink = useMutation({
+    mutationFn: () => apiPost<FindingGroup>(`/admin/findings/${f.id}/unlink`, { reason: reason.trim() }),
+    onSuccess: done("Taken out of the group"), onError: failed,
+  });
+  const rename = useMutation({
+    mutationFn: () => apiPatch<FindingGroup>(`/admin/findings/${f.id}/group`, { problem: name.trim(), reason: reason.trim() }),
+    onSuccess: done("Group renamed"), onError: failed,
+  });
+  const g = q.data;
+  const busy = link.isPending || unlink.isPending || rename.isPending;
+  const reasonOk = reason.trim().length >= MIN_REASON;
+  const row = (m: GroupMember) => (
+    <span>
+      {m.title}
+      <span className="text-slate-500"> · {m.status} · {m.market ?? "no market"} · {new Date(m.found_at).toLocaleDateString()}</span>
+    </span>
+  );
+  return (
+    <section className="space-y-3 rounded-md border border-slate-800 p-4" data-testid="review-group">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Problem group</p>
+      {g?.group ? (
+        <>
+          <p className="text-sm text-slate-300">
+            <b className="text-white" data-testid="review-group-name">{g.group.problem}</b>
+            <span className="text-slate-500"> · made by {g.group.created_by}</span>
+          </p>
+          <ul className="space-y-1 text-sm text-slate-300" data-testid="review-group-members">
+            {g.members.map((m) => (
+              <li key={m.id} data-testid={`review-group-member-${m.id}`}>{row(m)}{m.id === f.id && <span className="text-sky-300"> (this finding)</span>}</li>
+            ))}
+          </ul>
+        </>
+      ) : <p className="text-sm text-slate-500">{q.isError ? "Could not load the group." : "Not in a group: no earlier finding about the same problem is linked."}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm text-slate-400">Why (kept in the history)
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} data-testid="review-group-reason" />
+        </label>
+        <label className="block text-sm text-slate-400">{g?.group ? "New name for the group" : "Name the problem (when neither finding is in a group)"}
+          <Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. UPI payments failing while money is debited" data-testid="review-group-name-input" />
+        </label>
+      </div>
+      {g?.group && (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={!reasonOk || name.trim().length < 3 || busy} onClick={() => rename.mutate()} data-testid="review-group-rename">Rename group</Button>
+          <Button size="sm" variant="outline" disabled={!reasonOk || busy} onClick={() => unlink.mutate()} data-testid="review-group-unlink">Take this finding out</Button>
+        </div>
+      )}
+      <div>
+        <p className="text-sm text-slate-400">Similar findings to link with</p>
+        {g && g.suggestions.length === 0 && <p className="mt-1 text-sm text-slate-500">None found.</p>}
+        <ul className="mt-1 space-y-1.5 text-sm text-slate-300" data-testid="review-group-suggestions">
+          {g?.suggestions.map((s) => (
+            <li key={s.id} className="flex items-start justify-between gap-2">
+              {row(s)}
+              <Button size="sm" variant="outline" disabled={!reasonOk || busy} onClick={() => link.mutate(s.id)} data-testid={`review-group-link-${s.id}`}>Link</Button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-2 flex gap-2">
+          <Input value={otherId} onChange={(e) => setOtherId(e.target.value)} placeholder="Or paste another finding's id" aria-label="Another finding's id" data-testid="review-group-other-id" />
+          <Button size="sm" variant="outline" disabled={!reasonOk || !otherId.trim() || busy} onClick={() => link.mutate(otherId.trim())} data-testid="review-group-link-id">Link</Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Reports({ reports, onResolved }: { reports: ErrorReport[]; onResolved: () => void }) {
   const resolve = useMutation({
     mutationFn: (id: string) => apiPost<ErrorReport>(`/admin/reports/${id}/resolve`, { note: "" }),
@@ -242,6 +331,7 @@ function Detail({ id, onChanged }: { id: string; onChanged: () => void }) {
         </section>
         <section><EditForm f={f} onSaved={refresh} /></section>
       </div>
+      <GroupPanel f={f} onChanged={refresh} />
       {f.correction_note && (
         <p className="rounded-md border border-sky-500/30 bg-sky-500/5 p-3 text-sm text-slate-300" data-testid="review-correction-note">
           <span className="text-sky-300">Public correction{f.corrected_at ? ` (${fmt(f.corrected_at)})` : ""}: </span>{f.correction_note}
@@ -255,7 +345,8 @@ function Detail({ id, onChanged }: { id: string; onChanged: () => void }) {
             {history.map((h) => (
               <li key={h.id}>
                 <span className="font-mono text-xs text-slate-500">{fmt(h.at)}</span> {h.by}: {h.action}
-                {h.action === "edit" ? ` (${Object.keys(h.changes).join(", ")})` : ` (${h.from_status} → ${h.to_status})`}
+                {h.action === "edit" ? ` (${Object.keys(h.changes).join(", ")})`
+                  : ["link", "unlink", "rename"].includes(h.action) ? " (problem group)" : ` (${h.from_status} → ${h.to_status})`}
                 {h.reason && <span className="text-slate-500">: {h.reason}</span>}
               </li>
             ))}

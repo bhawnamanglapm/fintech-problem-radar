@@ -148,3 +148,39 @@ def test_editor_approves_edits_and_withdraws_a_finding(page: Page, editor, findi
 
     actions = [r["action"] for r in DB.finding_reviews.find({"finding_id": f.id}).sort("at", 1)]
     assert actions == ["approve", "edit", "withdraw"], actions
+
+
+# ---------- F13: an editor links two findings; readers see the problem was seen before ----------
+
+def test_editor_links_findings_and_readers_see_the_problem_history(page: Page, editor, findings):
+    from datetime import datetime, timedelta, timezone
+
+    words = "UPI payments failing while money is debited"
+    earlier = findings("outage", title=f"{findings.tag} {words} at a wallet", market="India",
+                       found_at=datetime.now(timezone.utc) - timedelta(days=5))
+    later = findings("outage", title=f"{findings.tag} {words} at a bank app", market="UK")
+    problem = f"UPI failures {findings.tag}"
+
+    page.goto("/admin/review")
+    _open(page, "published", later.id)
+    page.get_by_test_id("review-group-reason").fill("Same failure at another firm")
+    page.get_by_test_id("review-group-name-input").fill(problem)
+    page.get_by_test_id(f"review-group-link-{earlier.id}").click()
+    expect(page.get_by_test_id("review-group-name")).to_have_text(problem)
+    expect(page.get_by_test_id(f"review-group-member-{earlier.id}")).to_be_visible()
+    group_id = wait_until(lambda: DB.findings.find_one({"id": later.id})["group_id"], what="the link")
+    assert DB.findings.find_one({"id": earlier.id})["group_id"] == group_id
+
+    page.goto(f"/finding/{later.id}")
+    expect(page.get_by_test_id("finding-seen-before")).to_be_visible()
+    expect(page.get_by_test_id("finding-seen-before-problem")).to_have_text(problem)
+    expect(page.get_by_test_id("finding-seen-before-markets")).to_have_text("India, UK")
+    page.get_by_test_id(f"finding-seen-before-item-{earlier.id}").click()
+    page.wait_for_url(f"**/finding/{earlier.id}")
+    expect(page.get_by_test_id("finding-title")).to_have_text(earlier.title)
+    expect(page.get_by_test_id("finding-seen-before")).to_contain_text("Seen again since")
+
+    page.goto("/trends")
+    row = page.get_by_test_id(f"trends-repeated-{group_id}")
+    expect(row).to_contain_text(problem)
+    expect(row).to_contain_text("seen 2 times")

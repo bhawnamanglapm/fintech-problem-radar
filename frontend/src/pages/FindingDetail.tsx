@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, Building2, CalendarClock, CalendarDays, Copy, ExternalLink, Flag, Lightbulb, MapPin, PencilLine, Share2, Sparkles, Users, AlertTriangle, Wrench } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CalendarClock, CalendarDays, Copy, ExternalLink, Flag, History, Lightbulb, MapPin, PencilLine, Share2, Sparkles, Users, AlertTriangle, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
@@ -16,7 +16,7 @@ import { ApiError, apiGet, apiPost } from "@/lib/api";
 import { CONFIDENCE_META, KEY_DATE_LABELS, SEVERITY_META } from "@/lib/constants";
 import { useBoardAccess } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import type { Finding } from "@/lib/types";
+import type { Finding, RelatedFinding, SeenBefore } from "@/lib/types";
 
 /** Marks text written by the AI model, not taken from the source (F6.3c). */
 function AiLabel({ what, testId }: { what: string; testId?: string }) {
@@ -33,6 +33,42 @@ function Section({ icon: Icon, title, children, testId, ai }: { icon: typeof Use
       <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-slate-400"><Icon className="size-3.5" />{title}{ai && <AiLabel what={ai} />}</p>
       <div className="mt-3 text-[15px] leading-relaxed text-slate-300">{children}</div>
     </div>
+  );
+}
+
+/** "Seen before" (F13.1c): other published findings about the same underlying problem, and where it happened. */
+function SeenBeforeBox({ id, demo }: { id: string; demo: boolean }) {
+  const q = useQuery({
+    queryKey: ["seen-before", demo, id],
+    queryFn: () => apiGet<SeenBefore>(demo ? `/demo/findings/${id}/seen-before` : `/findings/${id}/seen-before`),
+    retry: false,
+  });
+  const s = q.isError ? undefined : q.data;
+  if (!s?.problem || s.total < 2) return null;
+  const base = demo ? "/demo/finding" : "/finding";
+  const list = (items: RelatedFinding[], label: string, testId: string) => (
+    <div className="mt-3">
+      <p className="text-sm text-slate-400">{label}</p>
+      <ul className="mt-1 space-y-1.5" data-testid={testId}>
+        {items.map((r) => (
+          <li key={r.id} className="text-sm">
+            <Link to={`${base}/${r.id}`} className="text-sky-400 hover:text-sky-300" data-testid={`finding-seen-before-item-${r.id}`}>{r.title}</Link>
+            <span className="text-slate-500"> · {r.market ?? "market not given"} · found {new Date(r.found_at).toLocaleDateString()}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <Section icon={History} title={s.earlier.length ? "Seen before" : "Seen again since"} testId="finding-seen-before" ai="Linked by AI or an editor">
+      <p>
+        This problem has come up in <span className="text-slate-100">{s.total} findings</span>
+        {s.markets.length > 0 && <> across <span className="text-slate-100" data-testid="finding-seen-before-markets">{s.markets.join(", ")}</span></>}:
+        {" "}<span className="text-slate-100" data-testid="finding-seen-before-problem">{s.problem}</span>.
+      </p>
+      {s.earlier.length > 0 && list(s.earlier, "Earlier", "finding-seen-before-earlier")}
+      {s.later.length > 0 && list(s.later, "Since then", "finding-seen-before-later")}
+    </Section>
   );
 }
 
@@ -200,6 +236,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                     </div>
                   ) : <p className="text-slate-500">None named.</p>}
                 </Section>
+                <SeenBeforeBox id={f.id} demo={demo} />
                 <div className="rounded-lg border border-slate-800 bg-panel p-5" data-testid="finding-source">
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Source</p>
                   <a href={f.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 break-all text-sky-400 hover:text-sky-300" data-testid="finding-source-link">

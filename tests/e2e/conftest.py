@@ -164,7 +164,8 @@ def editor(page, people) -> str:
 
 @pytest.fixture
 def findings():
-    """Makes findings for one test, all titled with one tag; removes them and their history afterwards."""
+    """Makes findings for one test, all titled with one tag; removes them, their history and problem groups
+    afterwards."""
     tag = f"e2e{uuid.uuid4().hex[:8]}"
     made: list[str] = []
 
@@ -187,6 +188,8 @@ def findings():
 
     make.tag = tag
     yield make
+    groups = [g for g in DB.findings.distinct("group_id", {"id": {"$in": made}}) if g]
+    DB.problem_groups.delete_many({"$or": [{"id": {"$in": groups}}, {"problem": {"$regex": tag}}]})
     DB.findings.delete_many({"id": {"$in": made}})
     DB.finding_reviews.delete_many({"finding_id": {"$in": made}})
     DB.error_reports.delete_many({"finding_id": {"$in": made}})
