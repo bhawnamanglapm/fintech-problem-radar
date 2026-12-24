@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { RadarDot } from "@/components/Radar";
+import { AnalyticsBanner, AnalyticsChoiceButton } from "@/components/AnalyticsConsent";
 import { useAuth } from "@/lib/auth";
 import { useMe, usePublicConfig, useReviewCount } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
@@ -156,6 +157,7 @@ export function Footer() {
           <Link to="/privacy" data-testid="footer-privacy-link" className="hover:text-white">Privacy</Link>
           <Link to="/terms" data-testid="footer-terms-link" className="hover:text-white">Terms</Link>
           <Link to="/contact" data-testid="footer-contact-link" className="hover:text-white">Contact</Link>
+          <AnalyticsChoiceButton />
         </div>
       </div>
     </footer>
@@ -169,6 +171,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
       <Navbar />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
       <Footer />
+      <AnalyticsBanner />
     </div>
   );
 }

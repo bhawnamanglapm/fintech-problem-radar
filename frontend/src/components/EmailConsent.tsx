@@ -8,6 +8,7 @@ import { apiPut } from "@/lib/api";
 import { errorDetail } from "@/lib/auth";
 import { useMe } from "@/lib/hooks";
 import type { Me } from "@/lib/types";
+import { track } from "@/lib/analytics";
 
 /** The first screen after sign-up asks once about the daily email (F9.1b). The box starts unticked; the
  * wording comes from the server, which records it with the choice. Shown until the person answers. */
@@ -25,6 +26,7 @@ export function EmailConsentPrompt() {
       }),
     onSuccess: (data) => {
       qc.setQueryData(["me"], data);
+      track("preferences_saved");
       toast.success(agree ? "Done. The daily email starts with the next send, at 03:30 UTC." : "No email. You can turn it on from your account page.");
     },
     onError: (e) => toast.error(errorDetail(e, "Could not save your choice")),

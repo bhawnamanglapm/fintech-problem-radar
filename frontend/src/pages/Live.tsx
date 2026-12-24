@@ -9,12 +9,23 @@ import { RunSweepButton } from "@/components/RunSweep";
 import { useBoardAccess, useMe, useStats } from "@/lib/hooks";
 import { timeAgo } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
+import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { track } from "@/lib/analytics";
 
 export default function Live() {
   const { isSignedIn } = useAuth();
   const me = useMe();
   const stats = useStats();
   const { allowed, checking } = useBoardAccess();
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {  // Google sign-in lands here with ?new=1 when it created the account (F10.2)
+    if (params.get("new") !== "1") return;
+    track("account_confirmed");
+    const next = new URLSearchParams(params);
+    next.delete("new");
+    setParams(next, { replace: true });
+  }, [params, setParams]);
 
   return (
     <PageShell>

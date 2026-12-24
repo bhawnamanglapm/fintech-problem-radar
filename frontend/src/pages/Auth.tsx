@@ -10,12 +10,14 @@ import { RadarScope, MonoLabel } from "@/components/Radar";
 import { ApiError, apiPost } from "@/lib/api";
 import { errorDetail, useAuth } from "@/lib/auth";
 import { beginSession } from "@/lib/session";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { usePublicConfig } from "@/lib/hooks";
 
 interface OkMessage {
   ok: boolean;
   message?: string;
+  new_account?: boolean; // the sign-in that created the account (F10.2)
 }
 
 const IS_LOCAL = ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -47,20 +49,21 @@ function AuthLayout({ children }: { children: React.ReactNode }) {
 function useFinishSignIn() {
   const { refresh } = useAuth();
   const navigate = useNavigate();
-  return async () => {
+  return async (data?: OkMessage) => {
+    if (data?.new_account) track("account_confirmed");
     beginSession();
     await refresh();
     navigate("/live", { replace: true });
   };
 }
 
-function GoogleButton() {
+function GoogleButton({ signUp = false }: { signUp?: boolean }) {
   const { googleEnabled } = useAuth();
   if (!googleEnabled) return null;
   return (
     <>
       {/* A full page visit: the backend sends the browser on to Google and back. */}
-      <a href="/api/auth/google/start" className={cn(buttonVariants({ variant: "outline" }), "w-full")} data-testid="auth-google-button">
+      <a href="/api/auth/google/start" onClick={() => signUp && track("sign_up_started")} className={cn(buttonVariants({ variant: "outline" }), "w-full")} data-testid="auth-google-button">
         Continue with Google
       </a>
       <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
@@ -117,7 +120,10 @@ function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (usePassword) passwordSignIn.mutate();
-    else link.mutate(email.trim());
+    else {
+      if (signUp) track("sign_up_started");
+      link.mutate(email.trim());
+    }
   };
 
   return (
@@ -133,7 +139,7 @@ function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       )}
 
       <div className="mt-6">
-        <GoogleButton />
+        <GoogleButton signUp={signUp} />
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="auth-email">Email</Label>

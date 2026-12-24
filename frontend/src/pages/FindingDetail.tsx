@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { VoteBox } from "@/components/VoteBox";
 import { useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -208,6 +209,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
                   <p className="mt-3 text-xs text-amber-200/70">Not verified — gathered by an AI model with web search. Check the source before you act.</p>
                   <ReportError findingId={f.id} />
                 </div>
+                {!demo && <VoteBox findingId={f.id} />}
               </div>
 
               <div className="lg:col-span-5">

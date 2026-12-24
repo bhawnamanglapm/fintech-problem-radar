@@ -58,6 +58,17 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("at", ASCENDING)], name="expires", expireAfterSeconds=7 * 24 * 3600),
     ],
+    # "Was this useful?" (F10.1): one row per person and finding.
+    "votes": [
+        IndexModel([("user_id", ASCENDING), ("finding_id", ASCENDING)], name="user_finding", unique=True),
+        IndexModel([("at", DESCENDING)], name="at"),
+    ],
+    # Product events (F10.2); deleted after about 13 months.
+    "events": [
+        IndexModel([("at", ASCENDING)], name="expires", expireAfterSeconds=395 * 24 * 3600),
+        IndexModel([("name", ASCENDING), ("at", DESCENDING)], name="name_at"),
+        IndexModel([("user_id", ASCENDING)], name="user_id", sparse=True),
+    ],
     "digest_runs": [
         IndexModel([("at", DESCENDING)], name="at"),
     ],

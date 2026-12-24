@@ -15,6 +15,7 @@ import { ApiError, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES, CATEGORY_META, MARKETS } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
 import type { Category, Me, Prefs, StatusOut } from "@/lib/types";
+import { track } from "@/lib/analytics";
 
 type ChoosableMarket = Prefs["markets"][number];
 
@@ -33,6 +34,7 @@ export default function Account() {
       apiPut<Me>("/me/prefs", { ...p, consent_version: p.email_on ? me.data?.consent_version : null, consent_source: "account page" }),
     onSuccess: (data) => {
       qc.setQueryData(["me"], data);
+      track("preferences_saved");
       toast.success("Preferences saved");
     },
     onError: (e) => {

@@ -80,7 +80,7 @@ async def verify_link(body: VerifyIn, request: Request, response: Response):
         raise HTTPException(400, "This sign-in link has expired or was already used. Ask for a new one.")
     user = await auth.upsert_user(email)
     await auth.start_session(response, user["user_id"])
-    return {"ok": True}
+    return {"ok": True, "new_account": user["new_account"]}
 
 
 @router.post("/password")
@@ -201,7 +201,7 @@ async def google_callback(request: Request, state: str = "", code: str = "", err
         return _google_failed()
     # Only the verified address is kept: not Google's account id, name or tokens.
     user = await auth.upsert_user(claims["email"])
-    resp = RedirectResponse(f"{auth.app_url()}/live", status_code=302)
+    resp = RedirectResponse(f"{auth.app_url()}/live{'?new=1' if user['new_account'] else ''}", status_code=302)
     resp.delete_cookie(OAUTH_COOKIE, path=OAUTH_COOKIE_PATH)
     await auth.start_session(resp, user["user_id"])
     return resp

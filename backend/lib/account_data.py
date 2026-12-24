@@ -1,8 +1,8 @@
 """Deleting an account (F9.3): everything stored about the person goes, or loses its link to them.
 
 Deleted: the account itself (email, password hash, preferences, consent history), sign-in sessions on every
-device, unused sign-in links, sign-in rate-limit counters keyed by their email or account, saved views, and the
-records of which findings each daily email held.
+device, unused sign-in links, sign-in rate-limit counters keyed by their email or account, saved views, the
+records of which findings each daily email held, their "useful" votes and the events tied to their account.
 Kept, without the person: "Report an error" messages they sent (the email and account are removed; the message
 is about a public finding) and the editors' change history (an editor's name becomes "deleted account").
 Kept as they are: payment records (plan, status and Razorpay ids, with the account id but no email), which may
@@ -32,6 +32,8 @@ async def delete_member(member: dict) -> dict[str, int]:
         "saved_views": (await db.saved_views.delete_many({"user_id": uid})).deleted_count,
         "sent_findings": (await db.sent_findings.delete_many({"user_id": uid})).deleted_count,
         "digest_sends": (await db.digest_sends.delete_many({"user_id": uid})).deleted_count,
+        "votes": (await db.votes.delete_many({"user_id": uid})).deleted_count,
+        "events": (await db.events.delete_many({"user_id": uid})).deleted_count,
     }
     keys = [f"pw-set:{uid}"] + ([f"link-email:{email}", f"pw-email:{email}"] if email else [])
     counts["auth_hits"] = (await db.auth_hits.delete_many(

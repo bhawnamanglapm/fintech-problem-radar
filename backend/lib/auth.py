@@ -128,22 +128,26 @@ def check_password_rules(password: str) -> None:
 # ---------- users ----------
 
 async def upsert_user(email: str) -> dict:
-    """The account for a verified email: created on first sign-in. ADMIN_EMAIL addresses get the admin role."""
+    """The account for a verified email: created on first sign-in. ADMIN_EMAIL addresses get the admin role.
+    The returned dict has new_account=True (not stored) when this sign-in created the account (F10.2)."""
     email = normalise_email(email)
     admin = email in admin_emails()
+    new = False
     try:
-        user = await db.users.find_one_and_update(
+        before = await db.users.find_one_and_update(
             {"email": email},
             {"$setOnInsert": {"user_id": uuid.uuid4().hex, "email": email, "role": "admin" if admin else "member",
                               "created_at": utcnow(), "unsub_token": secrets.token_urlsafe(24),
                               "prefs": Prefs().model_dump()}},
-            upsert=True, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
+            upsert=True, projection={"_id": 0}, return_document=ReturnDocument.BEFORE)
+        new = before is None
     except DuplicateKeyError:  # two first sign-ins at once: the other one created it
-        user = await db.users.find_one({"email": email}, {"_id": 0})
+        pass
+    user = await db.users.find_one({"email": email}, {"_id": 0})
     if admin and user.get("role") != "admin":
         await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"role": "admin"}})
         user["role"] = "admin"
-    return user
+    return {**user, "new_account": new}
 
 
 # ---------- sign-in links ----------

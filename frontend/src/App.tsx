@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import AuthProvider from "@/components/auth/AuthProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { PageViews } from "@/components/AnalyticsConsent";
 import Landing from "@/pages/Landing";
 import Demo from "@/pages/Demo";
 import Live from "@/pages/Live";
@@ -13,12 +14,14 @@ import Admin from "@/pages/Admin";
 import Review from "@/pages/Review";
 import { NotFound, Unsubscribe } from "@/pages/Misc";
 import { Contact, Privacy, Terms } from "@/pages/Legal";
+import VotePage from "@/pages/Vote";
 import { SignInPage, SignUpPage, VerifyPage } from "@/pages/Auth";
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
 export default function App() {
   return (
     <AuthProvider>
+      <PageViews />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/demo" element={<Demo />} />
@@ -35,6 +38,7 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/vote" element={<VotePage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="/auth/verify" element={<VerifyPage />} />

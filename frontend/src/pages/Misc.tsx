@@ -5,11 +5,12 @@ import { MailX, MailCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
 import { apiPost } from "@/lib/api";
+import { track } from "@/lib/analytics";
 
 export function Unsubscribe() {
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
-  const unsub = useMutation({ mutationFn: () => apiPost("/unsubscribe", { token }) });
+  const unsub = useMutation({ mutationFn: () => apiPost("/unsubscribe", { token }), onSuccess: () => track("unsubscribe") });
   const { mutate } = unsub;
   useEffect(() => {
     if (token) mutate();

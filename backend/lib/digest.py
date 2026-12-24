@@ -17,6 +17,7 @@ from email_guard import _HOSTISH, _assert_safe_email, _host_ok, _same_site
 from emailer import EMAIL_FROM_NAME, send_email
 from lib.dates import today_iso
 from lib.db import db
+from lib.feedback import vote_link
 from lib.members import IN_ENV
 from models.schemas import CATEGORIES, CHOOSABLE_MARKETS, Prefs, utcnow
 
@@ -129,7 +130,16 @@ def _anchor(href: str, text: str, fallback: str) -> str:
     return f'<a href="{escape(href)}" style="color:{LINK};text-decoration:underline">{escape(text)}</a>'
 
 
-def _item_html(f: dict, base: str) -> str:
+def _vote_html(f: dict, base: str, member: dict | None) -> str:
+    """Useful? Yes · No (F10.1c). Each link opens a page that asks to confirm, so link scanners don't vote."""
+    yes, no = (vote_link(base, member, f["id"], v) if member else None for v in (True, False))
+    if not yes or not no:
+        return ""
+    return (f' &nbsp;·&nbsp; Useful? <a href="{escape(yes)}" style="color:{LINK}">Yes</a> '
+            f'/ <a href="{escape(no)}" style="color:{LINK}">No</a>')
+
+
+def _item_html(f: dict, base: str, member: dict | None = None) -> str:
     meta = " · ".join(x for x in (CATEGORY_LABELS.get(f["category"], ""), f.get("market") or "",
                                   f"severity {int(f['severity'])}/5") if x)
     source_name = f.get("source_name") or (urlparse(f.get("source_url") or "").hostname or "the source")
@@ -148,17 +158,21 @@ def _item_html(f: dict, base: str) -> str:
         f'<p style="{FONT};font-size:16px;font-weight:bold;line-height:1.35;color:{INK};margin:4px 0 0">{escape(f["title"])}</p>'
         f'<p style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 0">{escape(_cut(f.get("summary", ""), PROBLEM_CHARS))}</p>'
         f'{idea}'
-        f'<p style="{FONT};font-size:13px;color:{MUTED};margin:8px 0 0">Source: {source}{when} &nbsp;·&nbsp; {page}</p>'
+        f'<p style="{FONT};font-size:13px;color:{MUTED};margin:8px 0 0">Source: {source}{when} &nbsp;·&nbsp; {page}'
+        f'{_vote_html(f, base, member)}</p>'
         '</td></tr>')
 
 
-def _item_text(f: dict, base: str) -> str:
+def _item_text(f: dict, base: str, member: dict | None = None) -> str:
     lines = [f"{CATEGORY_LABELS.get(f['category'], '')} · {f.get('market') or ''} · severity {int(f['severity'])}/5",
              f["title"], _cut(f.get("summary", ""), PROBLEM_CHARS)]
     if f.get("product_idea"):
         lines.append(f"Product idea: {_cut(f['product_idea'], IDEA_CHARS)}")
     lines.append(f"Source: {f.get('source_name') or ''} {f.get('source_url') or ''}".strip())
     lines.append(f"Finding: {base}/finding/{f['id']}")
+    yes = vote_link(base, member, f["id"], True) if member else None
+    if yes:
+        lines.append(f"Useful? Yes: {yes}  No: {vote_link(base, member, f['id'], False)}")
     return "\n".join(lines)
 
 
@@ -191,7 +205,7 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         heading = f"{n} fintech problems today"
         lead = "Picked by severity across your markets and categories. Each one links to its source."
     unsub = f"{base}/unsubscribe?token={member.get('unsub_token', '')}"
-    rows = "".join(_item_html(f, base) for f in findings)
+    rows = "".join(_item_html(f, base, member) for f in findings)
     html = (
         f'<div style="display:none;max-height:0;overflow:hidden">{escape(lead)}</div>'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9">'
@@ -213,7 +227,7 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         f'<a href="{escape(unsub)}" style="color:#64748b">Unsubscribe</a></p>'
         '</td></tr></table></td></tr></table>')
     text = "\n\n".join([
-        heading, lead, *(_item_text(f, base) for f in findings),
+        heading, lead, *(_item_text(f, base, member) for f in findings),
         f"Open the live board: {base}/live",
         "Summaries and product ideas are written by an AI model and may contain errors. Check each source before you act. "
         "This is not legal or investment advice.",

@@ -3,12 +3,14 @@ import { ArrowUpRight, Building2, MapPin, Lightbulb } from "lucide-react";
 import { CategoryBadge, SeverityBadge } from "@/components/Radar";
 import { timeAgo } from "@/lib/constants";
 import type { Finding } from "@/lib/types";
+import { track } from "@/lib/analytics";
 
 export function FindingCard({ f, demo }: { f: Finding; demo: boolean }) {
   const href = demo ? `/demo/finding/${f.id}` : `/finding/${f.id}`;
   return (
     <Link
       to={href}
+      onClick={() => track("finding_clicked", { finding_id: f.id })}
       data-testid={`finding-card-${f.id}`}
       className="group flex flex-col rounded-lg border border-slate-800 bg-panel p-5 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-sky-500/50 hover:bg-[#151e2f] animate-fade-up"
     >

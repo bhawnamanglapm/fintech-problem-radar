@@ -58,16 +58,32 @@ export function Privacy() {
         <li><strong>Your choices.</strong> The categories and markets you pick, saved views of the board, and whether you want the daily email.</li>
         <li><strong>Your consent to the daily email.</strong> When you tick or untick the box, or unsubscribe, we record the choice, the time, the wording you saw and where you made it, so we can show that you asked for it.</li>
         <li><strong>Daily email records.</strong> Which findings each email held, so you never get the same one twice, and whether each day's email was sent, skipped or failed. If our email provider tells us an email bounced or was marked as spam, we stop the email and note why.</li>
+        <li><strong>Your "useful" votes.</strong> Which findings you said were useful or not, and whether you voted on the site or from an email.</li>
+        <li>
+          <strong>Visits.</strong> We count pages opened and a few actions (starting sign-up, saving preferences, opening a finding, voting,
+          unsubscribing) to learn whether the service is useful. We store the page's path but never what you searched for, and never your email
+          address. Unless you allow analytics, these counts carry nothing that identifies you or your browser. If you allow it, they also carry a
+          random id kept in your browser and, when you're signed in, your account, so we can count how many people come back each week.
+        </li>
         <li><strong>Error reports you send.</strong> The message, the finding it is about and the email address if you give one.</li>
         <li><strong>Payments, if you buy Pro.</strong> Razorpay handles your card or bank details; we never see them. We keep the plan, its status and Razorpay's reference numbers.</li>
-        <li><strong>Sign-in safety.</strong> To stop people guessing sign-in links and passwords, we count attempts per email address and per internet (IP) address. Each count is deleted within an hour.</li>
+        <li><strong>Abuse protection.</strong> To stop people guessing sign-in links and passwords or flooding the site, we count sign-in attempts per email address and per internet (IP) address, and visit counts sent per IP address. Each count is deleted within an hour.</li>
       </ul>
 
-      <h2>Cookies</h2>
+      <h2>Cookies and browser storage</h2>
       <p>
         One cookie, <code>radar_session</code>, keeps you signed in for up to 30 days, or until you sign out. While you sign in with Google, a
-        second cookie lasts up to 10 minutes. There are no advertising or tracking cookies. The site loads nothing from other companies, except Razorpay's
+        second cookie lasts up to 10 minutes. There are no advertising cookies. The site loads nothing from other companies, except Razorpay's
         payment window when you choose to buy Pro.
+      </p>
+      <p>
+        Your browser's storage keeps your answer to "May we count your visits?" and, only if you said yes, the random id described above. You can
+        change your answer with "Analytics choice" at the bottom of every page; saying no deletes the id. If your browser sends a Global Privacy
+        Control signal, we treat it as no and don't ask.
+      </p>
+      <p>
+        Our emails contain no tracking images or tracking links. The Yes and No links under each finding are personal, so a vote counts as yours;
+        opening one records nothing until you press Confirm.
       </p>
 
       <h2>Who else handles your data</h2>
@@ -86,6 +102,7 @@ export function Privacy() {
       <h2>How long we keep it</h2>
       <ul>
         <li>Sign-in links work once and expire after 15 minutes.</li>
+        <li>Visit counts are deleted after about 13 months.</li>
         <li>Everything else about you stays until you delete your account.</li>
       </ul>
 
@@ -94,7 +111,7 @@ export function Privacy() {
         <li><strong>Stop the email</strong> with the unsubscribe link in any email (no sign-in needed), or untick the box on your <Link to="/account" className="text-sky-400 underline underline-offset-2">account page</Link>.</li>
         <li>
           <strong>Delete your account</strong> on your account page. It removes your account, choices, consent history, password, saved views, email
-          records and sign-in records at once, and signs you out on every device. We keep: error reports you sent, with your email and account
+          records, votes, the visit counts tied to your account and sign-in records at once, and signs you out on every device. We keep: error reports you sent, with your email and account
           removed; editors' records of changes to findings; and payment records, which may have to be kept for accounting. If you have Pro, cancel
           it first so it can't renew.
         </li>
