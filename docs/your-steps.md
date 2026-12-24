@@ -1,7 +1,7 @@
-# Your steps: the 23 tasks left
+# Your steps: the tasks left
 
-Everything that code can do is built: 155 of the 178 subtasks in `docs/backlog.xlsx` are done. Each of the 23 left
-needs something only you can give: an account, a key, money, a decision, a legal review or real people.
+Everything that code can do is built. Each task left needs something only you can give: an account, a key, money, a
+decision, a legal review or real people. Tasks already done are marked below; `plan/` has the current count.
 
 Do them roughly in this order. Each part needs the one before it. Where a longer guide already exists, the step
 links to it rather than repeating it.
@@ -79,6 +79,11 @@ plan allows one webhook, and the travel radar uses it; a separate Resend account
 **Done when:** an address outside your Resend account receives the test email.
 
 ### F11.3d Set up backups and test one restore
+
+**When:** just before you invite beta readers (F12.4d), not now. Decided 2026-12-25: until real people sign up, little
+in the database would be lost. The demo samples reload by themselves, and the 10 starter findings are in
+`backend/starter_findings.json`; only editors' changes to them would need redoing. Once members join, their accounts,
+email choices, consent records, votes and saved findings can't be recreated.
 
 1. Decide where backups run and are kept: Atlas's own backups if your plan has them, or `backend/backup.py dump` run
    on a schedule from a private computer. **Never** keep backups in this repo or in GitHub Actions: they hold
@@ -263,8 +268,10 @@ The pages are written and live as drafts: `/privacy`, `/terms`, `/contact`.
 ### F12.4d Release to beta users first
 
 1. Keep `PRO_GATE=off`, so beta readers can use everything without paying.
-2. Send the readers the site's address once F12.4a and F12.4c are done.
-3. Collect their feedback: the votes on findings, error reports, and replies to your invite.
+2. Take a backup and test the restore (F11.3d) first, so the first backup is of data worth keeping and the restore is
+   proven before anyone depends on it.
+3. Send the readers the site's address once F11.3d, F12.4a and F12.4c are done.
+4. Collect their feedback: the votes on findings, error reports, and replies to your invite.
 
 **Done when:** the beta readers are using the live site.
 
