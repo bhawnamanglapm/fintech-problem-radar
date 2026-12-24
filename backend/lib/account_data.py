@@ -20,7 +20,9 @@ CAN_RENEW = {"authenticated", "active", "pending", "halted", "paused"}
 
 
 def plan_can_renew(member: dict) -> bool:
-    return (member.get("subscription") or {}).get("status") in CAN_RENEW
+    sub = member.get("subscription") or {}
+    # Cancelled at the end of the paid period (F16.1d): it runs out without charging again.
+    return sub.get("status") in CAN_RENEW and not sub.get("ends_at")
 
 
 async def delete_member(member: dict) -> dict[str, int]:

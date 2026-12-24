@@ -251,6 +251,7 @@ class Me(BaseModel):
     pro_gate: bool = False
     plan: Optional[str] = None
     subscription_status: Optional[str] = None
+    pro_ends_at: Optional[datetime] = None  # set once Pro is cancelled: it stays on until this time (F16.1d)
     prefs: Prefs
     email_blocked: Optional[str] = None  # why email stopped: "bounced" or "marked as spam" (F8.3b)
     email_consent: Optional[EmailConsent] = None  # None: never asked, so the first screen asks (F9.1b)
@@ -599,6 +600,18 @@ class VerifyIn(BaseModel):
 class StatusOut(BaseModel):
     ok: bool
     status: str
+    ends_at: Optional[datetime] = None  # cancel: when Pro stops
+
+
+class PlanOut(BaseModel):
+    plan: Literal["monthly", "yearly"]
+    amount: int  # paise
+    currency: str
+    period: str
+
+
+class PlansOut(BaseModel):
+    plans: list[PlanOut]
 
 
 class UnsubscribeIn(BaseModel):

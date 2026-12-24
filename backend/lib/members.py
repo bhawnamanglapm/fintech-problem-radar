@@ -1,6 +1,7 @@
 """Roles, Pro entitlement and the current_member dependency (the app's own sign-in, lib/auth.py)."""
 
 import os
+from datetime import datetime, timezone
 
 from fastapi import Depends, HTTPException, Request
 
@@ -11,7 +12,9 @@ ROLES = ["admin", "member"]
 DEFAULT_ROLE = "member"
 RETIRED_ROLES: dict[str, str] = {}
 RANK = {r: len(ROLES) - i for i, r in enumerate(ROLES)}
-PRO_STATUSES = ("authenticated", "active")
+# pending: a renewal charge failed and Razorpay is retrying it (cards and UPI: once a day for 3 days, then halted).
+# Pro stays on while it retries; halted ends it (F16.1d).
+PRO_STATUSES = ("authenticated", "active", "pending")
 
 # Records made on a developer's computer are kept apart from the live site's.
 ENV = "preview" if is_local() else "live"
@@ -29,8 +32,20 @@ def pro_gate_on() -> bool:
     return os.environ.get("PRO_GATE", "off").strip().lower() in ("on", "true", "1", "yes")
 
 
+def pro_ends_at(member: dict) -> datetime | None:
+    """When a cancelled-at-period-end plan stops (F16.1d). Razorpay's subscription.cancelled webhook ends it on time;
+    this date ends it even if that webhook is late or lost."""
+    ends = (member.get("subscription") or {}).get("ends_at")
+    if isinstance(ends, datetime) and ends.tzinfo is None:
+        ends = ends.replace(tzinfo=timezone.utc)
+    return ends if isinstance(ends, datetime) else None
+
+
 def is_pro(member: dict) -> bool:
-    return (member.get("subscription") or {}).get("status") in PRO_STATUSES
+    if (member.get("subscription") or {}).get("status") not in PRO_STATUSES:
+        return False
+    ends = pro_ends_at(member)
+    return ends is None or datetime.now(timezone.utc) < ends
 
 
 async def current_member(user: dict = Depends(require_user)) -> dict:

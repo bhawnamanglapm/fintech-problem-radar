@@ -14,7 +14,7 @@ from lib.consent import (CONSENT_TEXT, CONSENT_VERSION, consent_given, email_on,
 from lib.db import db
 from lib.digest import render_welcome
 from lib.email_events import block_addresses, block_reason, signature_ok
-from lib.members import current_member, has_pro_access, pro_gate_on, require_pro
+from lib.members import current_member, has_pro_access, pro_ends_at, pro_gate_on, require_pro
 from models.schemas import (AlertsOff, DeleteAccountIn, EmailConsent, FindingPublic, Me, Prefs, PrefsIn, SavedItem,
                             SavedList, SavedState, SavedView, SavedViewIn, UnsubscribeIn, ViewAlertIn, utcnow)
 from routers.admin import app_base
@@ -29,6 +29,7 @@ def to_me(member: dict) -> Me:
     consent = member.get("email_consent")
     return Me(user_id=member["user_id"], email=member.get("email", ""), role=member["role"],
               is_pro=has_pro_access(member), pro_gate=pro_gate_on(), plan=sub.get("plan"), subscription_status=sub.get("status"),
+              pro_ends_at=pro_ends_at(member),
               prefs=Prefs(**{**(member.get("prefs") or {}), "email_on": email_on(member)}),
               email_blocked=(member.get("email_blocked") or {}).get("reason"),
               email_consent=EmailConsent(**consent) if consent else None,
