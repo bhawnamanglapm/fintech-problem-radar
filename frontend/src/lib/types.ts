@@ -43,6 +43,12 @@ export interface Finding {
 }
 
 export interface FindingTeaser {
+  market: Market | null;
+  source_url: string;
+  source_name: string;
+  published_date: string | null;
+  published_at: string | null;
+  product_idea: string;
   id: string;
   title: string;
   category: Category;

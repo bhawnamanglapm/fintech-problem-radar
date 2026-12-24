@@ -50,7 +50,8 @@ def board():
     with httpx.Client(base_url=API_URL, timeout=30) as anon:
         before = _stats(anon)
     docs = {
-        "live_published": _finding(tag, "live published", "published", False, found_at=later + timedelta(days=1)),
+        "live_published": _finding(tag, "live published", "published", False, found_at=later + timedelta(days=1),
+                                   published_at=later + timedelta(days=1)),
         "live_pending": _finding(tag, "live pending", "pending", False, found_at=later),
         "live_withdrawn": _finding(tag, "live withdrawn", "withdrawn", False, found_at=later),
         "demo_published": _finding(tag, "demo published", "published", True),
@@ -97,6 +98,15 @@ def test_recent_headlines_leave_out_hidden_findings(board):
     shown = [f["id"] for f in board["client"].get("/public/recent").json()]
     assert board["ids"]["live_published"] in shown
     assert not {board["ids"]["live_pending"], board["ids"]["live_withdrawn"]} & set(shown)
+
+
+def test_homepage_shows_three_live_findings_with_source_and_idea(board):
+    """F6.1: at most three, live only (never the demo samples), each with what a visitor needs to check it."""
+    recent = board["client"].get("/public/recent").json()
+    assert len(recent) <= 3 and board["ids"]["demo_published"] not in [f["id"] for f in recent]
+    [mine] = [f for f in recent if f["id"] == board["ids"]["live_published"]]
+    assert mine["market"] == "UK" and mine["product_idea"] == "p" and mine["published_at"]
+    assert mine["source_url"].startswith("https://quiet.example/") and mine["source_name"].startswith("Source ")
 
 
 def test_filters_leave_out_hidden_findings(board):

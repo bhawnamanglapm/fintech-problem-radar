@@ -81,12 +81,15 @@ async def public_stats():
     )
 
 
+RECENT_COUNT = 3
+
+
 @router.get("/public/recent", response_model=list[FindingTeaser])
 async def public_recent():
-    """Headlines only (no source, no idea) from the latest sweeps: newest first, then by severity."""
-    docs = await db.findings.find(public_query(False), {"_id": 0}).sort([("found_at", -1), ("severity", -1)]).limit(6).to_list(6)
-    if not docs:
-        docs = await db.findings.find(public_query(True), {"_id": 0}).sort([("severity", -1)]).limit(6).to_list(6)
+    """The newest published live findings for the homepage, with source and product idea (F6.1). Never the demo
+    samples: with no live findings the list is empty and the page says so."""
+    docs = await db.findings.find(public_query(False), {"_id": 0}) \
+        .sort([("published_at", -1), ("severity", -1)]).limit(RECENT_COUNT).to_list(RECENT_COUNT)
     return [FindingTeaser(**d) for d in docs]
 
 

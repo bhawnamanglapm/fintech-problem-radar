@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Show } from "@/components/auth/AuthProvider";
-import { ArrowRight, Check, Mail, Radar as RadarIcon, Search, Sparkles, ShieldAlert } from "lucide-react";
+import { ArrowRight, ExternalLink, Lightbulb, Mail, Search, ShieldAlert } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PageShell } from "@/components/Layout";
 import { CategoryBadge, MonoLabel, RadarDot, RadarScope, SeverityBadge } from "@/components/Radar";
@@ -12,11 +12,10 @@ import { cn } from "@/lib/utils";
 import type { FindingTeaser } from "@/lib/types";
 
 const FAQ = [
-  ["What does it cost?", "The account and the daily email are free. Pro is ₹1 a month or ₹1 a year. It renews automatically until you cancel, and you can cancel any time on your account page."],
   ["How do I sign in?", "With a link we email you, with Google, or with a password you add later. Your email address is your account."],
   ["How do I stop the emails?", "Every email has an unsubscribe link, and you can switch emails off on your account page any time."],
-  ["Can I trust what it finds?", "The items are gathered by an AI model with live web search and are not verified. Every finding links to its source — check it before you act."],
-  ["How often does it sweep?", "Five scheduled sweeps a day (UTC 00:30, 05:30, 10:30, 15:30, 20:30). Free members get one digest a day; Pro members choose 1 to 5."],
+  ["Can I trust what it finds?", "Findings are gathered by an AI model with live web search and may contain errors. Automatic checks hold back anything doubtful for an editor, and every finding links to its source — check it before you act. Spotted a mistake? Use \"Report an error\" on the finding."],
+  ["How often does it sweep?", "Up to five scheduled sweeps a day (UTC 00:30, 05:30, 10:30, 15:30, 20:30)."],
 ];
 
 function Stat({ label, value, testId }: { label: string; value: string | number; testId: string }) {
@@ -109,7 +108,7 @@ export default function Landing() {
           <span data-testid="proof-sweeps"><span className="text-white">{s?.sweeps_total ?? "—"}</span> sweeps run</span>
           <span data-testid="proof-findings"><span className="text-white">{s?.findings_total ?? "—"}</span> problems logged</span>
           <span data-testid="proof-members"><span className="text-white">{s?.subscribers ?? "—"}</span> members</span>
-          <span className="text-emerald-400/80">Every finding sourced · nothing invented</span>
+          <span className="text-amber-200/80" data-testid="proof-ai-note">AI-gathered · every finding sourced · may contain errors</span>
         </div>
       </section>
 
@@ -140,23 +139,43 @@ export default function Landing() {
           <div>
             <MonoLabel>From the latest sweeps</MonoLabel>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight">What it found recently</h2>
-            <p className="mt-2 text-slate-400">Headlines only. Sources, impact and product ideas are on the live board for Pro members.</p>
+            <p className="mt-2 text-slate-400">The three newest published findings, each with its source. Check the source before you act.</p>
           </div>
           <Link to="/live" className={cn(buttonVariants({ variant: "outline" }), "gap-2")} data-testid="recent-open-live-button">
             Open the live board <ArrowRight className="size-4" />
           </Link>
         </div>
-        <div className="mt-8 divide-y divide-slate-800 rounded-lg border border-slate-800 bg-panel" data-testid="recent-findings-list">
-          {recent.isPending && <p className="p-5 text-sm text-slate-500">Loading the latest sweep…</p>}
-          {(recent.isError || recent.data?.length === 0) && <p className="p-5 text-sm text-slate-500">The first sweep hasn't landed yet — see the sample demo meanwhile.</p>}
-          {!recent.isError && recent.data?.map((f) => (
-            <div key={f.id} className="flex flex-wrap items-center gap-3 px-5 py-4" data-testid={`recent-finding-${f.id}`}>
-              <CategoryBadge category={f.category} />
-              <SeverityBadge severity={f.severity} />
-              <p className="min-w-0 flex-1 basis-72 text-slate-200">{f.title}</p>
-              <span className="font-mono text-xs text-slate-500">{f.region} · {timeAgo(f.found_at)}</span>
-            </div>
-          ))}
+        <div className="mt-8" data-testid="recent-findings-list">
+          {recent.isPending && <div className="h-48 animate-pulse rounded-lg border border-slate-800 bg-panel" />}
+          {recent.isError && <p className="rounded-lg border border-slate-800 bg-panel p-5 text-sm text-slate-400">The latest findings could not be loaded. Try again in a moment.</p>}
+          {recent.data?.length === 0 && (
+            <p className="rounded-lg border border-slate-800 bg-panel p-5 text-sm text-slate-400" data-testid="recent-empty">
+              No findings have been published yet. <Link to="/demo" className="text-sky-400 hover:text-sky-300">See the sample demo</Link> to know what to expect.
+            </p>
+          )}
+          {!!recent.data?.length && (
+            <ul className="grid gap-4 md:grid-cols-3">
+              {recent.data.map((f) => (
+                <li key={f.id} className="flex flex-col rounded-lg border border-slate-800 bg-panel p-5" data-testid={`recent-finding-${f.id}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CategoryBadge category={f.category} />
+                    <SeverityBadge severity={f.severity} />
+                    <span className="font-mono text-xs text-slate-400">{f.market ?? f.region}</span>
+                  </div>
+                  <Link to={`/finding/${f.id}`} className="mt-3 font-heading text-lg font-semibold leading-snug text-white hover:text-sky-300">{f.title}</Link>
+                  {f.product_idea && (
+                    <p className="mt-3 flex gap-2 text-sm text-emerald-200/90"><Lightbulb className="mt-0.5 size-4 shrink-0" />{f.product_idea}</p>
+                  )}
+                  <div className="mt-auto pt-4 text-xs text-slate-400">
+                    <a href={f.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all text-sky-400 hover:text-sky-300" data-testid="recent-source-link">
+                      {f.source_name || f.source_url} <ExternalLink className="size-3 shrink-0" />
+                    </a>
+                    <p className="mt-1">{f.published_date ? `Published ${f.published_date} · ` : ""}found {timeAgo(f.published_at ?? f.found_at)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
@@ -171,7 +190,7 @@ export default function Landing() {
             {[
               { icon: Search, t: "It sweeps the web", d: "Up to five times a day an AI model searches news, forums and regulator sites for fresh fintech problems." },
               { icon: ShieldAlert, t: "It sorts and scores", d: "Duplicates are dropped. Each problem gets a category, a 1–5 severity, the region and the brands affected." },
-              { icon: Mail, t: "You get the findings", d: "A daily digest with counts and headlines. With Pro: the live board, deep finding pages and trends." },
+              { icon: Mail, t: "You get the findings", d: "The live board, a page for each finding with its source, trends, and a daily email if you want one." },
             ].map((step, i) => (
               <li key={step.t} className="rounded-lg border border-slate-800 bg-panel p-5" data-testid={`how-step-${i + 1}`}>
                 <span className="font-mono text-xs text-emerald-400">0{i + 1}</span>
@@ -181,38 +200,6 @@ export default function Landing() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      {/* Plans */}
-      <section className="mx-auto max-w-7xl px-5 pt-28 lg:px-8" id="plans">
-        <MonoLabel>Plans</MonoLabel>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight">Free, or every sweep with Pro</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-[1fr_1.25fr]">
-          <div className="rounded-lg border border-slate-800 bg-panel p-6" data-testid="plan-card-free">
-            <p className="font-heading text-xl font-semibold">Free</p>
-            <p className="mt-1 text-3xl font-bold">₹0</p>
-            <ul className="mt-5 flex flex-col gap-2.5 text-sm text-slate-300">
-              {["One digest email a day after the first sweep", "Counts per category and the headlines", "The sample demo board, any time", "Trends summary"].map((x) => (
-                <li key={x} className="flex gap-2"><Check className="size-4 shrink-0 text-slate-500" />{x}</li>
-              ))}
-            </ul>
-            <Link to="/sign-up" className={cn(buttonVariants({ variant: "outline" }), "mt-6 w-full")} data-testid="plan-free-cta">Create free account</Link>
-          </div>
-          <div className="relative rounded-lg border border-emerald-500/40 bg-gradient-to-b from-emerald-500/10 to-panel p-6" data-testid="plan-card-pro">
-            <span className="absolute right-5 top-5 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-widest text-emerald-300">
-              <Sparkles className="size-3" /> Pro
-            </span>
-            <p className="font-heading text-xl font-semibold">Pro</p>
-            <p className="mt-1 text-3xl font-bold">₹1 <span className="text-base font-normal text-slate-400">a month or ₹1 a year</span></p>
-            <ul className="mt-5 grid gap-2.5 text-sm text-slate-200 sm:grid-cols-2">
-              {["The live board, any time", "Search, filters and saved views", "Deep finding pages with impact & idea", "Full trends dashboard", "1 to 5 digests a day", "Choose your categories"].map((x) => (
-                <li key={x} className="flex gap-2"><Check className="size-4 shrink-0 text-emerald-400" />{x}</li>
-              ))}
-            </ul>
-            <Link to="/pricing" className={cn(buttonVariants(), "mt-6 w-full gap-2")} data-testid="plan-pro-cta"><RadarIcon className="size-4" /> Get Pro</Link>
-            <p className="mt-3 text-xs text-slate-500">No GST charged. Renews automatically until you cancel; cancel any time on your account page.</p>
-          </div>
         </div>
       </section>
 

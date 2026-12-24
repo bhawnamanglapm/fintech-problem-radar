@@ -152,12 +152,19 @@ class Finding(FindingPublic):
 
 
 class FindingTeaser(BaseModel):
+    """A finding on the homepage (F6.1): enough to judge it, with its source to check it."""
     id: str
     title: str
     category: Category
     severity: int
     region: str
     found_at: datetime
+    market: Optional[Market] = None
+    source_url: str = ""
+    source_name: str = ""
+    published_date: Optional[str] = None
+    published_at: Optional[datetime] = None
+    product_idea: str = ""
 
 
 class FindingList(BaseModel):
