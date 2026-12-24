@@ -1,4 +1,5 @@
-"""Real, sourced findings for a live board that has none yet, researched on 24 December 2026 without a paid sweep.
+"""Real, sourced findings for a live board that has none yet, researched on 24 and 25 December 2026 without a paid
+sweep.
 
 They follow the sweep's rules (lib/sweep.py): the same clean-up, the same list of official sources and the same
 source page check, which drops anything more than 14 days old. No AI is called, so the claim check has not run and
