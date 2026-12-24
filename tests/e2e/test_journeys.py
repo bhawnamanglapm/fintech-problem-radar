@@ -1,0 +1,150 @@
+"""The main journeys in a real browser (F12.2): a visitor, a subscriber and an editor. Free: no AI call, no email
+sent, no outside site opened."""
+
+import time
+
+import httpx
+from playwright.sync_api import Page, expect
+
+from conftest import API_URL, DB, follow_link, new_email
+
+
+def wait_until(check, timeout: float = 10.0, what: str = "the change"):
+    """Poll the database until `check()` is truthy; returns its value."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        value = check()
+        if value:
+            return value
+        time.sleep(0.2)
+    raise AssertionError(f"timed out waiting for {what}")
+
+
+# ---------- F12.2a: a visitor ----------
+
+def test_visitor_browses_filters_opens_a_finding_and_its_source(page: Page, findings):
+    outage = findings("outage", demo=True)
+    other = findings("industry", demo=True)
+
+    page.goto("/")
+    expect(page.get_by_test_id("hero-title")).to_be_visible()
+    page.get_by_test_id("hero-try-demo-button").click()
+    page.wait_for_url("**/demo**")
+
+    page.get_by_test_id("filter-search-input").fill(findings.tag)
+    expect(page.get_by_test_id(f"finding-card-{outage.id}")).to_be_visible()
+    expect(page.get_by_test_id(f"finding-card-{other.id}")).to_be_visible()
+    page.get_by_test_id("filter-category-outage").click()
+    expect(page.get_by_test_id(f"finding-card-{other.id}")).to_have_count(0)
+    expect(page.get_by_test_id(f"finding-card-{outage.id}")).to_be_visible()
+
+    page.get_by_test_id(f"finding-card-{outage.id}").get_by_test_id("finding-card-title").click()
+    page.wait_for_url(f"**/demo/finding/{outage.id}")
+    expect(page.get_by_test_id("finding-title")).to_have_text(outage.title)
+
+    source = page.get_by_test_id("finding-source-link")
+    expect(source).to_have_attribute("href", outage.source_url)
+    expect(source).to_have_attribute("target", "_blank")
+    with page.context.expect_page() as opened:
+        source.click()
+    tab = opened.value
+    tab.wait_for_load_state()
+    assert tab.url == outage.source_url
+    expect(tab.locator("h1")).to_have_text("Source")
+
+
+# ---------- F12.2b: a subscriber ----------
+
+def test_subscriber_signs_up_consents_sets_preferences_unsubscribes_and_deletes(page: Page, people):
+    email = new_email("subscriber")
+    people.append(email)
+
+    # sign up: the form asks for a link by email; the test then follows the link the email would carry
+    page.goto("/sign-up")
+    page.get_by_test_id("auth-email-input").fill(email)
+    page.get_by_test_id("auth-submit-button").click()
+    expect(page.get_by_test_id("auth-check-email")).to_be_visible()
+    follow_link(page, email)
+
+    # consent: asked on the first screen, unticked until the person ticks it
+    prompt = page.get_by_test_id("email-consent-prompt")
+    expect(prompt).to_be_visible()
+    page.get_by_test_id("email-consent-checkbox").click()
+    page.get_by_test_id("email-consent-save-button").click()
+    expect(prompt).to_be_hidden()
+    user = wait_until(lambda: DB.users.find_one({"email": email, "email_consent.given": True}), what="consent")
+    assert user["email_consent"]["source"] == "first screen" and user["prefs"]["email_on"] is True
+
+    # preferences: drop one category and one market
+    page.goto("/account")
+    expect(page.get_by_test_id("account-email")).to_contain_text(email)
+    assert "industry" in user["prefs"]["categories"] and "India" in user["prefs"]["markets"]
+    page.get_by_test_id("account-category-industry").click()
+    page.get_by_test_id("account-market-India").click()
+    page.get_by_test_id("account-save-prefs-button").click()
+    prefs = wait_until(lambda: (lambda p: p if "industry" not in p["categories"] else None)(
+        DB.users.find_one({"email": email})["prefs"]), what="the saved preferences")
+    assert "India" not in prefs["markets"] and "outage" in prefs["categories"] and prefs["email_on"] is True
+
+    # unsubscribe from the link in an email: no sign-in needed
+    page.goto(f"/unsubscribe?token={user['unsub_token']}")
+    expect(page.get_by_test_id("unsubscribe-status")).to_have_text("You're unsubscribed")
+    user = wait_until(lambda: DB.users.find_one({"email": email, "email_consent.given": False}), what="the withdrawal")
+    assert user["email_consent"]["source"] == "unsubscribe link"
+
+    # delete the account: the person types their email to confirm
+    page.goto("/account")
+    page.get_by_test_id("account-delete-button").click()
+    page.get_by_test_id("account-delete-confirm-input").fill(email)
+    page.get_by_test_id("account-delete-confirm-button").click()
+    page.wait_for_url("**/?deleted=1")
+    wait_until(lambda: DB.users.find_one({"email": email}) is None, what="the account to be deleted")
+    assert httpx.get(f"{API_URL}/me", cookies={c["name"]: c["value"] for c in page.context.cookies()}).status_code == 401
+
+
+# ---------- F12.2c: an editor (and F12.4b: a bad finding is down within five minutes) ----------
+
+def _open(page: Page, tab: str, finding_id: str) -> None:
+    page.get_by_test_id(f"review-tab-{tab}").click()
+    page.get_by_test_id(f"review-item-{finding_id}").click()
+    expect(page.get_by_test_id("review-detail")).to_be_visible()
+
+
+def test_editor_approves_edits_and_withdraws_a_finding(page: Page, editor, findings):
+    f = findings("outage", status="pending")
+    public = f"{API_URL}/findings/{f.id}"
+    assert httpx.get(public).status_code == 404  # pending: not public
+
+    page.goto("/admin/review")
+    _open(page, "pending", f.id)
+    page.get_by_test_id("review-approve-button").click()
+    page.get_by_test_id("review-reason-confirm").click()  # a note is optional when approving
+    wait_until(lambda: DB.findings.find_one({"id": f.id, "status": "published"}), what="approval")
+    assert httpx.get(public).status_code == 200
+
+    # edit a public finding: it needs a reason and a public correction note
+    _open(page, "published", f.id)
+    new_title = f"{findings.tag} outage card payments declined for two days"
+    page.get_by_test_id("review-edit-title").fill(new_title)
+    page.get_by_test_id("review-edit-reason").fill("The source says two days")
+    page.get_by_test_id("review-edit-correction").fill("The title said one day; the source says two days.")
+    page.get_by_test_id("review-edit-save").click()
+    doc = wait_until(lambda: DB.findings.find_one({"id": f.id, "title": new_title}), what="the edit")
+    assert doc["correction_note"] == "The title said one day; the source says two days."
+    assert httpx.get(public).json()["title"] == new_title
+
+    # withdraw it: timed from opening the review page to the finding leaving the public site
+    started = time.monotonic()
+    page.goto("/admin/review")
+    _open(page, "published", f.id)
+    page.get_by_test_id("review-withdraw-button").click()
+    page.get_by_test_id("review-reason-input").fill("The source retracted the story")
+    page.get_by_test_id("review-reason-confirm").click()
+    wait_until(lambda: DB.findings.find_one({"id": f.id, "status": "withdrawn"}), what="the withdrawal")
+    assert httpx.get(public).status_code == 404
+    took = time.monotonic() - started
+    print(f"\nwithdrawn and off the public site {took:.1f} seconds after opening the review page")
+    assert took < 300, f"withdrawing took {took:.0f} seconds"
+
+    actions = [r["action"] for r in DB.finding_reviews.find({"finding_id": f.id}).sort("at", 1)]
+    assert actions == ["approve", "edit", "withdraw"], actions
