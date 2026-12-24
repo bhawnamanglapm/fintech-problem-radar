@@ -2,7 +2,9 @@
 
 An AI radar that finds recent, sourced fintech problems worldwide and turns each one into a product idea.
 
-**Current state:** built from the Travel Problem Radar code and running locally under the fintech name. Findings are sorted into four fintech categories; the 12 sample findings are fintech stories with placeholder company names, and the AI prompt asks for fintech stories across India, the US, the UK, the EU and Singapore with the new fields; it has not yet been tried in a real (paid) sweep (F3.1). It is set up to run on Render ([Put it online](#put-it-online-render-and-mongodb-atlas)), and goes live once those steps are done. The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
+**Current state:** built and tested on a local computer; not online yet. The radar looks for fintech problems in four categories across India, the US, the UK, the EU and Singapore. Each finding goes through AI checks, and any finding the checks hold back waits for an editor before it goes public. Members choose what they follow, get a daily email, and can unsubscribe or delete their account. Editors see corrections, metrics, AI cost and alerts. Over 600 backend tests and three browser journeys run on every pull request ([docs/release.md](docs/release.md)).
+
+Not done yet, because each needs you: putting it online ([Put it online](#put-it-online-render-and-mongodb-atlas)), a first real (paid) sweep (F3.1), and the email domain. The plan covers the rest; see [What's changing](#whats-changing) and `plan/`.
 
 ## Stack
 
@@ -26,6 +28,10 @@ An AI radar that finds recent, sourced fintech problems worldwide and turns each
 4. Fill in `backend\.env`: `ADMIN_EMAIL`, `ANTHROPIC_API_KEY` and `WEBHOOK_CRON_SECRET` (any long random text). Optional: `SWEEP_SEARCHES_PER_CATEGORY` (default 5), `SWEEP_ITEMS_PER_CATEGORY` (6) and `SWEEP_TIMEOUT_SECONDS` (300) limit what each sweep spends; lower them to spend less.
 5. Run the task **Load sample findings** (Terminal > Run Task).
 6. Press F5 and choose **Run the whole app**.
+
+### Run the tests
+
+With the backend running on 8001, run `.venv\Scripts\python -m pytest` in `backend` for the backend tests ([backend/tests/README.md](backend/tests/README.md)). Run `backend\.venv\Scripts\python -m pytest tests/e2e` in the project folder for the browser journeys ([tests/e2e/README.md](tests/e2e/README.md)). Neither costs anything: the tests can't reach the AI, the email service or any other site.
 
 ### Sign in on your computer
 
@@ -117,8 +123,9 @@ To test them, open **Actions > Scheduled sweep** or **Actions > Daily email**, t
 | `backend/lib/auth.py` | Sessions, sign-in links, passwords, rate limits |
 | `backend/lib/digest.py` | Daily email |
 | `backend/emailer.py` | Sends email through Resend |
-| `.github/workflows/` | The scheduled sweep |
+| `.github/workflows/` | The scheduled sweep, the daily email, and the checks on every pull request (`ci.yml`) |
 | `render.yaml` | How Render builds and runs the app |
+| `tests/e2e/` | Browser journeys: a visitor, a subscriber and an editor |
 | `frontend/src/pages/` | One file per page |
 | `frontend/src/lib/constants.ts` | Category names, icons and colours |
 | `docs/backlog.xlsx` | Features, tasks, subtasks and finding fields |
