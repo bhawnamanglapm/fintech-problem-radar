@@ -154,6 +154,7 @@ To test it, open **Actions > Scheduled sweep > Run workflow**. GitHub may start 
 - Open board (F6.2): `PRO_GATE` (off by default) lets anyone browse published findings, finding pages and trends without an account while the product is free; lists load 50 at a time.
 - Finding page (F6.3): every reader field from the plan (market, confidence, publisher and date, other sources, key date, buyer, existing solutions), AI-written text labelled, and a per-finding tab title and link preview written by the server.
 - Accessibility checked with axe-core on every page (no problems found), with readable contrast, named form fields, a visible focus outline, a skip link and layouts that fit a 360-pixel phone; a screen-reader pass is still to do (docs/accessibility-check.md).
+- The board filters by several markets and categories at once (a market choice includes Global findings), every filter is kept in the page address so a filtered board can be shared by link, and market replaces region everywhere.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
