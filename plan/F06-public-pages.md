@@ -21,11 +21,11 @@ _Copied from `docs/backlog.xlsx` on 2026-12-23. Keep the two in step when you ch
 
 - **Done when:** Anyone can browse published findings without an account or Pro plan
 - **Depends on:** F5.1
-- **Code:** Change. Main files: Live.tsx, Board.tsx, findings.py
+- **Code:** Change. Main files: backend/lib/members.py, backend/routers/findings.py, frontend/src/components/Board.tsx, frontend/src/pages/Live.tsx, frontend/src/lib/hooks.ts, backend/tests/test_open_board.py
 
-- [ ] **[F6.2a](F06-public-pages/F6.2-open-the-findings-list/F6.2a-add-a-setting-that-turns-the-pro-gate-off.md)** Add a setting that turns the Pro gate off (Backend)
-- [ ] **[F6.2b](F06-public-pages/F6.2-open-the-findings-list/F6.2b-load-results-in-pages-instead-of-up-to-300-at-once.md)** Load results in pages instead of up to 300 at once (Backend)
-- [ ] **[F6.2c](F06-public-pages/F6.2-open-the-findings-list/F6.2c-remove-pro-messages-and-add-loading-empty-and.md)** Remove Pro messages and add loading, empty and error states (Frontend)
+- [x] **[F6.2a](F06-public-pages/F6.2-open-the-findings-list/F6.2a-add-a-setting-that-turns-the-pro-gate-off.md)** Add a setting that turns the Pro gate off (Backend)
+- [x] **[F6.2b](F06-public-pages/F6.2-open-the-findings-list/F6.2b-load-results-in-pages-instead-of-up-to-300-at-once.md)** Load results in pages instead of up to 300 at once (Backend)
+- [x] **[F6.2c](F06-public-pages/F6.2-open-the-findings-list/F6.2c-remove-pro-messages-and-add-loading-empty-and.md)** Remove Pro messages and add loading, empty and error states (Frontend)
 
 ## [F6.3 Update the finding page](F06-public-pages/F6.3-update-the-finding-page/README.md)
 
