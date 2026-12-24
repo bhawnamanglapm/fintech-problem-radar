@@ -166,6 +166,7 @@ To test them, open **Actions > Scheduled sweep** or **Actions > Daily email**, t
 - Email failures (F8.3): every daily email is recorded; a temporary Resend failure is retried on the next run (up to 3 tries, same email, no duplicates); a Resend webhook at /api/webhooks/resend stops email to an address after a permanent bounce or spam complaint; emails carry one-click unsubscribe headers; the Admin page lists recent runs and unsent emails.
 - Accounts and privacy (F9): the daily email is off until the person ticks an unticked box, and each choice (given or withdrawn, time, wording version, screen) is recorded; unsubscribing records the withdrawal; people can delete their account from the account page; draft privacy, terms and contact pages are linked in the footer (set CONTACT_EMAIL for the address they show).
 - Feedback and analytics (F10): a "Was this useful?" vote on finding pages and in the daily email (email links ask to confirm); a few product events, tied to a browser or account only when the person allows analytics; and a weekly metrics table on the admin page. Definitions and targets: docs/metrics.md.
+- Failure alerts to the editors (failed or empty sweep, failed email run, no sweep, AI limit), a /api/health check, AI cost per sweep with a monthly limit (MONTHLY_AI_LIMIT_USD), request limits on search, votes and unsubscribe, and backend/backup.py for backups; see docs/operations.md (F11)
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
