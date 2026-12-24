@@ -28,7 +28,7 @@ export default function Trends() {
 
         {gate === true && !isSignedIn && (
           <div className="mt-8">
-            <ProGate testId="trends-sign-in-gate" title="Sign in to see trends" body="Free members get the category and severity summary; Pro members get the full dashboard: findings over time, sweep frequency, most-affected brands and regions." />
+            <ProGate testId="trends-sign-in-gate" title="Sign in to see trends" body="Free members get the category and severity summary; Pro members get the full dashboard: findings over time, sweep frequency, most-affected brands and markets." />
           </div>
         )}
         {(gate === undefined || (canAsk && q.isPending)) && <div className="mt-8 h-72 rounded-lg border border-slate-800 bg-panel animate-pulse" />}
@@ -62,13 +62,13 @@ export default function Trends() {
                 <ChartCard title="Findings per day · last 30 days" testId="chart-daily" className="lg:col-span-4"><DailyArea t={t} /></ChartCard>
                 <ChartCard title="Most-affected brands" testId="chart-brands" className="lg:col-span-2"><RankList items={t.top_brands} testId="trends-brands-list" /></ChartCard>
                 <ChartCard title="Sweeps per day" testId="chart-sweeps" className="lg:col-span-3"><SweepBars t={t} /></ChartCard>
-                <ChartCard title="Regions" testId="chart-regions" className="lg:col-span-3"><RankList items={t.regions} testId="trends-regions-list" /></ChartCard>
+                <ChartCard title="Markets" testId="chart-markets" className="lg:col-span-3"><RankList items={t.markets} testId="trends-markets-list" /></ChartCard>
               </div>
             ) : (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-dashed border-slate-700 p-6" data-testid="trends-upsell">
                 <div className="flex items-center gap-3">
                   <Lock className="size-5 text-emerald-300" />
-                  <p className="text-slate-300">Findings over time, sweep frequency, most-affected brands and regions are part of Pro.</p>
+                  <p className="text-slate-300">Findings over time, sweep frequency, most-affected brands and markets are part of Pro.</p>
                 </div>
                 <Link to="/pricing" className={buttonVariants()} data-testid="trends-get-pro-button">Get Pro for ₹1</Link>
               </div>

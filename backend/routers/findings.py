@@ -8,8 +8,9 @@ from lib import auth
 from lib.db import db
 from lib.dates import today_iso
 from lib.members import board_access, current_member, has_pro_access, pro_gate_on
-from models.schemas import (CATEGORIES, CorrectionItem, PublicConfig, CountItem, DailyPoint, ErrorReport, ErrorReportIn, Facets,
-                            FindingList, FindingPublic, FindingTeaser, PublicStats, SweepPoint, Trends, utcnow)
+from models.schemas import (CATEGORIES, MARKETS, CorrectionItem, PublicConfig, CountItem, DailyPoint, ErrorReport, ErrorReportIn, Facets,
+                            FindingList, FindingPublic, FindingTeaser, PublicStats, SweepPoint, Trends, split_choices,
+                            utcnow)
 
 router = APIRouter()
 
@@ -33,26 +34,38 @@ def public_query(is_demo: bool) -> dict:
     return {"is_demo": is_demo, "status": "published"}
 
 
-def build_query(is_demo: bool, q: str, category: str, severity_min: int, region: str, brand: str) -> dict:
+def choices(value: str, allowed: list[str], name: str) -> list[str]:
+    """A comma-separated filter from the page address; an unknown value is a 422 naming it."""
+    try:
+        return split_choices(value, allowed, name)
+    except ValueError as e:
+        raise HTTPException(422, str(e).capitalize()) from None
+
+
+def build_query(is_demo: bool, q: str, categories: list[str], severity_min: int, markets: list[str],
+                brand: str) -> dict:
+    """Every filter must match (F7.1a): any of the categories and any of the markets. A Global finding spans
+    several markets, so choosing any market includes it."""
     query: dict = public_query(is_demo)
     if q.strip():
         rx = {"$regex": re.escape(q.strip()), "$options": "i"}
         query["$or"] = [{"title": rx}, {"summary": rx}, {"companies": rx}, {"product_idea": rx}, {"impact": rx}]
-    if category in CATEGORIES:
-        query["category"] = category
+    if categories:
+        query["category"] = {"$in": categories}
     if severity_min:
         query["severity"] = {"$gte": severity_min}
-    if region:
-        query["region"] = region
+    if markets:
+        query["market"] = {"$in": sorted({*markets, "Global"})}
     if brand:
         query["companies"] = {"$regex": f"^{re.escape(brand)}$", "$options": "i"}
     return query
 
 
-async def list_findings(is_demo: bool, q: str, category: str, severity_min: int, region: str, brand: str,
+async def list_findings(is_demo: bool, q: str, category: str, severity_min: int, market: str, brand: str,
                         sort: str, page: int = 1, page_size: int = 50) -> FindingList:
     """One page of results (F6.2b), newest or most severe first; the id breaks ties so pages never overlap."""
-    query = build_query(is_demo, q, category, severity_min, region, brand)
+    query = build_query(is_demo, q, choices(category, CATEGORIES, "category"), severity_min,
+                        choices(market, MARKETS, "market"), brand)
     order = [("severity", -1), ("found_at", -1)] if sort == "severity" else [("found_at", -1), ("severity", -1)]
     docs = await db.findings.find(query, {"_id": 0}).sort([*order, ("id", 1)]) \
         .skip((page - 1) * page_size).limit(page_size).to_list(page_size)
@@ -63,7 +76,7 @@ async def list_findings(is_demo: bool, q: str, category: str, severity_min: int,
 
 
 PAGE_SIZE = 50
-FilterQ = dict(q=Query(""), category=Query(""), severity_min=Query(0, ge=0, le=5), region=Query(""),
+FilterQ = dict(q=Query(""), category=Query(""), severity_min=Query(0, ge=0, le=5), market=Query(""),
                brand=Query(""), sort=Query("newest", pattern="^(newest|severity)$"),
                page=Query(1, ge=1, le=1000), page_size=Query(PAGE_SIZE, ge=1, le=100))
 
@@ -107,18 +120,17 @@ async def public_recent():
 @router.get("/facets", response_model=Facets)
 async def facets(demo: bool = False):
     match = public_query(demo)
-    regions = sorted(r for r in await db.findings.distinct("region", match) if r)
     brands = Counter()
     async for d in db.findings.find(match, {"_id": 0, "companies": 1}):
         brands.update(c.strip() for c in d.get("companies", []) if c and c.strip())
-    return Facets(regions=regions, brands=[b for b, _ in brands.most_common(40)])
+    return Facets(brands=[b for b, _ in brands.most_common(40)])
 
 
 @router.get("/demo/findings", response_model=FindingList)
 async def demo_findings(q: str = FilterQ["q"], category: str = FilterQ["category"], severity_min: int = FilterQ["severity_min"],
-                        region: str = FilterQ["region"], brand: str = FilterQ["brand"], sort: str = FilterQ["sort"],
+                        market: str = FilterQ["market"], brand: str = FilterQ["brand"], sort: str = FilterQ["sort"],
                         page: int = FilterQ["page"], page_size: int = FilterQ["page_size"]):
-    return await list_findings(True, q, category, severity_min, region, brand, sort, page, page_size)
+    return await list_findings(True, q, category, severity_min, market, brand, sort, page, page_size)
 
 
 @router.get("/demo/findings/{finding_id}", response_model=FindingPublic)
@@ -131,10 +143,10 @@ async def demo_finding(finding_id: str):
 
 @router.get("/findings", response_model=FindingList)
 async def live_findings(q: str = FilterQ["q"], category: str = FilterQ["category"], severity_min: int = FilterQ["severity_min"],
-                        region: str = FilterQ["region"], brand: str = FilterQ["brand"], sort: str = FilterQ["sort"],
+                        market: str = FilterQ["market"], brand: str = FilterQ["brand"], sort: str = FilterQ["sort"],
                         page: int = FilterQ["page"], page_size: int = FilterQ["page_size"],
                         _: None = Depends(board_access)):
-    return await list_findings(False, q, category, severity_min, region, brand, sort, page, page_size)
+    return await list_findings(False, q, category, severity_min, market, brand, sort, page, page_size)
 
 
 @router.get("/findings/{finding_id}", response_model=FindingPublic)
@@ -150,7 +162,7 @@ async def trends(request: Request):
     """Open to everyone while the Pro gate is off (F6.2). With it on: signed-in members get the summary, Pro the rest."""
     full = not pro_gate_on() or has_pro_access(await current_member(await auth.require_user(request)))
     live = public_query(False)
-    docs = await db.findings.find(live, {"_id": 0, "category": 1, "severity": 1, "region": 1, "companies": 1,
+    docs = await db.findings.find(live, {"_id": 0, "category": 1, "severity": 1, "market": 1, "companies": 1,
                                          "found_at": 1}).to_list(20000)
     by_cat = Counter(d["category"] for d in docs)
     sev = Counter(d["severity"] for d in docs)
@@ -169,11 +181,11 @@ async def trends(request: Request):
     async for s in db.sweeps.find({"status": "completed"}, {"_id": 0, "started_at": 1}):
         sweeps[s["started_at"].strftime("%Y-%m-%d")] += 1
     brands = Counter(c.strip() for d in docs for c in d.get("companies", []) if c and c.strip())
-    regions = Counter(d.get("region") or "Unknown" for d in docs)
+    markets = Counter(d.get("market") or "Unknown" for d in docs)
     out.daily = daily_counts(docs, days)
     out.sweeps_daily = [SweepPoint(date=d, count=sweeps.get(d, 0)) for d in days]
     out.top_brands = [CountItem(name=b, count=n) for b, n in brands.most_common(10)]
-    out.regions = [CountItem(name=r, count=n) for r, n in regions.most_common(8)]
+    out.markets = [CountItem(name=m, count=n) for m, n in markets.most_common()]
     return out
 
 

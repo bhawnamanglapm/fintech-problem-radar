@@ -160,7 +160,7 @@ export default function Landing() {
                   <div className="flex flex-wrap items-center gap-2">
                     <CategoryBadge category={f.category} />
                     <SeverityBadge severity={f.severity} />
-                    <span className="font-mono text-xs text-slate-400">{f.market ?? f.region}</span>
+                    {f.market && <span className="font-mono text-xs text-slate-400">{f.market}</span>}
                   </div>
                   <Link to={`/finding/${f.id}`} className="mt-3 font-heading text-lg font-semibold leading-snug text-white hover:text-sky-300">{f.title}</Link>
                   {f.product_idea && (
@@ -189,7 +189,7 @@ export default function Landing() {
           <ol className="grid gap-4 sm:grid-cols-3">
             {[
               { icon: Search, t: "It sweeps the web", d: "Up to five times a day an AI model searches news, forums and regulator sites for fresh fintech problems." },
-              { icon: ShieldAlert, t: "It sorts and scores", d: "Duplicates are dropped. Each problem gets a category, a 1–5 severity, the region and the brands affected." },
+              { icon: ShieldAlert, t: "It sorts and scores", d: "Duplicates are dropped. Each problem gets a category, a 1–5 severity, the market and the brands affected." },
               { icon: Mail, t: "You get the findings", d: "The live board, a page for each finding with its source, trends, and a daily email if you want one." },
             ].map((step, i) => (
               <li key={step.t} className="rounded-lg border border-slate-800 bg-panel p-5" data-testid={`how-step-${i + 1}`}>

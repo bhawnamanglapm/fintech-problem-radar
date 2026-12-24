@@ -19,7 +19,7 @@ const ROWS: [string, boolean, boolean][] = [
   ["Live board with every sweep's findings", false, true],
   ["Full-text search, filters and saved views", false, true],
   ["Finding pages: impact, brands, source, product idea", false, true],
-  ["Full trends dashboard (over time, brands, regions)", false, true],
+  ["Full trends dashboard (over time, brands, markets)", false, true],
   ["1 to 5 digests a day, your choice", false, true],
   ["Choose which categories you receive", false, true],
 ];

@@ -83,8 +83,7 @@ def _clean_item(raw: dict) -> dict:
     """Tidy one AI item before it is checked. A small slip empties the bad field instead of losing the
     finding: keep only AI_FIELDS and text company names; empty a date that isn't a real YYYY-MM-DD date
     ("null", "Dec 2026"), and a market or confidence outside the allowed list; keep a key date only with
-    a label; keep only existing solutions with a name and an http(s) link. region mirrors market until
-    F7.1 removes it."""
+    a label; keep only existing solutions with a name and an http(s) link."""
     item = {k: v for k, v in raw.items() if k in AI_FIELDS}
     item["companies"] = [c for c in (raw.get("companies") or []) if isinstance(c, str)][:8]
     date = item.get("published_date")
@@ -107,7 +106,6 @@ def _clean_item(raw: dict) -> dict:
         if isinstance(e, dict) and isinstance(e.get("name"), str) and e["name"].strip()
         and isinstance(e.get("url"), str) and e["url"].strip().startswith(("http://", "https://"))][:5]
     item["extra_sources"] = []  # filled by duplicate merging (F3.4), not by the AI
-    item["region"] = item["market"] or ""
     return item
 
 

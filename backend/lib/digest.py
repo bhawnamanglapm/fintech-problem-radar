@@ -42,7 +42,7 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         rows.append(
             f'<tr><td style="padding:8px 0;border-bottom:1px solid #1e293b;font-family:Arial,sans-serif;font-size:14px;color:#e2e8f0">'
             f'<span style="color:#94a3b8;font-size:12px">{escape(CATEGORY_LABELS.get(f["category"], ""))} · '
-            f'severity {int(f["severity"])}/5 · {escape(f.get("region", ""))}</span><br>{title}</td></tr>')
+            f'severity {int(f["severity"])}/5 · {escape(f.get("market") or "")}</span><br>{title}</td></tr>')
     cta = (f'<a href="{escape(base)}/live" style="color:#38bdf8">Open the live board</a>' if pro else
            f'<a href="{escape(base)}/pricing" style="color:#38bdf8">Get Pro for the full board</a>')
     html = (

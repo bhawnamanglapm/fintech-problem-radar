@@ -51,7 +51,7 @@ def item():
 
     def make(status="pending", **over) -> str:
         fields = dict(title=f"{tag} Sample Ledger transfers stuck", category="outage", severity=3, market="UK",
-                      region="UK", confidence="reported", buyer="Payments teams", companies=["Sample Ledger"],
+                      confidence="reported", buyer="Payments teams", companies=["Sample Ledger"],
                       summary="Transfers were stuck for a day.", impact="i", who_affected="w", product_idea="p",
                       source_url=f"https://ledger.example/{tag}", status=status,
                       check_reasons=["sensitive: fraud (words: scam)"] if status == "pending" else [])
@@ -169,12 +169,12 @@ def test_edit_changes_only_the_given_fields_and_records_them(people, item):
                                                     "market": "India", "companies": [" Sample Ledger ", ""]})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert (body["title"], body["market"], body["region"], body["status"]) == (
-        "Sample Ledger transfers held", "India", "India", "pending")
+    assert (body["title"], body["market"], body["status"]) == ("Sample Ledger transfers held", "India", "pending")
+    assert "region" not in body  # market replaced region (F7.1)
     assert body["summary"] == "Transfers were stuck for a day." and body["companies"] == ["Sample Ledger"]
     [entry] = _history(fid)
     assert entry["action"] == "edit" and entry["reason"] == "tightened the title"
-    assert set(entry["changes"]) == {"title", "market", "region"}
+    assert set(entry["changes"]) == {"title", "market"}
     assert entry["changes"]["market"] == ["UK", "India"]
     detail = admin.get(f"/admin/findings/{fid}").json()
     assert detail["finding"]["title"] == "Sample Ledger transfers held" and detail["history"][0]["action"] == "edit"

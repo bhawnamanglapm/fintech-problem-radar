@@ -11,11 +11,25 @@ Category = Literal["customer_pain", "regulation", "outage", "industry"]
 CATEGORIES: list[str] = ["customer_pain", "regulation", "outage", "industry"]
 # The rest of a finding's fixed choices; plan/finding-fields.md describes every field.
 Market = Literal["India", "US", "UK", "EU", "Singapore", "Global"]
+MARKETS: list[str] = ["India", "US", "UK", "EU", "Singapore", "Global"]
+# The markets a person chooses from (F7). A Global finding spans several markets, so every market choice
+# includes it.
+CHOOSABLE_MARKETS: list[str] = ["India", "US", "UK", "EU", "Singapore"]
 Confidence = Literal["official", "reported", "user_complaint"]
 KeyDateLabel = Literal["takes_effect", "comments_close", "other"]
 Status = Literal["pending", "published", "rejected", "withdrawn"]
 
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def split_choices(value: str, allowed: list[str], name: str) -> list[str]:
+    """A comma-separated filter ("outage,regulation") as a list in the allowed order, without repeats.
+    Empty means no filter. An unknown value raises ValueError naming it."""
+    given = {v.strip() for v in value.split(",") if v.strip()}
+    unknown = sorted(given - set(allowed))
+    if unknown:
+        raise ValueError(f"unknown {name}: {', '.join(unknown)}")
+    return [a for a in allowed if a in given]
 
 
 def is_iso_date(value: str) -> bool:
@@ -53,7 +67,6 @@ class FindingPublic(BaseModel):
     title: str
     category: Category
     severity: int = Field(ge=1, le=5)
-    region: str
     companies: list[str] = []
     summary: str
     impact: str = ""
@@ -157,7 +170,6 @@ class FindingTeaser(BaseModel):
     title: str
     category: Category
     severity: int
-    region: str
     found_at: datetime
     market: Optional[Market] = None
     source_url: str = ""
@@ -181,7 +193,6 @@ class PublicConfig(BaseModel):
 
 
 class Facets(BaseModel):
-    regions: list[str]
     brands: list[str]
 
 
@@ -213,12 +224,24 @@ class Me(BaseModel):
 
 
 class ViewFilters(BaseModel):
+    """A saved view's filters, as the board's page address holds them. category and market are
+    comma-separated lists (F7.1); an old view's region is ignored."""
     q: str = ""
     category: str = ""
     severity_min: int = Field(0, ge=0, le=5)
-    region: str = ""
+    market: str = ""
     brand: str = ""
     sort: Literal["newest", "severity"] = "newest"
+
+    @field_validator("category")
+    @classmethod
+    def _categories(cls, v: str) -> str:
+        return ",".join(split_choices(v, CATEGORIES, "category"))
+
+    @field_validator("market")
+    @classmethod
+    def _markets(cls, v: str) -> str:
+        return ",".join(split_choices(v, MARKETS, "market"))
 
 
 class SavedViewIn(BaseModel):
@@ -258,7 +281,7 @@ class Trends(BaseModel):
     daily: list[DailyPoint] = []
     sweeps_daily: list[SweepPoint] = []
     top_brands: list[CountItem] = []
-    regions: list[CountItem] = []
+    markets: list[CountItem] = []  # "Unknown" when a finding has no market
 
 
 class MarketCount(BaseModel):

@@ -72,8 +72,8 @@ def test_prompt_says_leave_unknown_empty():
 
 def test_prompt_asks_for_every_field_the_ai_fills():
     asked = set(re.findall(r'"(\w+)":', ITEM_SCHEMA))
-    # region mirrors market and extra_sources come from duplicate merging (F3.4): the app sets both
-    assert AI_FIELDS - {"region", "extra_sources"} <= asked
+    # extra_sources come from duplicate merging (F3.4): the app sets them
+    assert "region" not in AI_FIELDS and AI_FIELDS - {"extra_sources"} <= asked
 
 
 # ---------- tidying the AI's answer ----------
@@ -81,7 +81,7 @@ def test_prompt_asks_for_every_field_the_ai_fills():
 def test_a_correct_item_passes_unchanged():
     item = _clean_item(_ai_item())
     f = Finding(**item, sweep_id="s")
-    assert f.market == "UK" and f.region == "UK" and f.confidence == "reported"
+    assert f.market == "UK" and f.confidence == "reported"
     assert f.existing_solutions[0].url == "https://example.com/router"
     assert f.buyer == "Online merchants (head of payments)"
 
@@ -92,10 +92,6 @@ def test_a_value_outside_the_list_is_emptied(field, value):
     item = _clean_item(_ai_item(**{field: value}))
     assert item[field] is None
     Finding(**item, sweep_id="s")  # the finding is kept
-
-
-def test_unknown_market_leaves_region_empty():
-    assert _clean_item(_ai_item(market=None))["region"] == ""
 
 
 def test_key_date_rules():
@@ -157,7 +153,7 @@ async def test_sweep_saves_good_items_with_the_new_fields(monkeypatch):
         saved = list(DB.findings.find({"sweep_id": run_id}, {"_id": 0}))
         assert {f["category"] for f in saved} == set(CATEGORIES)
         for f in saved:
-            assert f["market"] and f["region"] == f["market"] and f["confidence"] and f["buyer"]
+            assert f["market"] and "region" not in f and f["confidence"] and f["buyer"]
             assert f["status"] == "published" and f["check_result"] == "passed" and f["is_demo"] is False  # F4.3
     finally:
         DB.findings.delete_many({"sweep_id": run_id})

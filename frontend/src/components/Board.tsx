@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,15 @@ import type { Facets, FindingList, ViewFilters } from "@/lib/types";
 // Shared board for the demo and the live board; filters live in the URL so views are shareable. Results load
 // a page at a time (F6.2b).
 export function Board({ demo, aside }: { demo: boolean; aside?: (f: ViewFilters, set: (f: ViewFilters) => void) => React.ReactNode }) {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const filters = filtersFromParams(params);
   const qs = filtersToQuery(filters);
-  const setFilters = useCallback((f: ViewFilters) => setParams(new URLSearchParams(filtersToQuery(f)), { replace: true }), [setParams]);
+  // The address is written as is, so a shared link keeps readable commas (market=India,UK).
+  const setFilters = useCallback((f: ViewFilters) => {
+    const next = filtersToQuery(f);
+    navigate({ search: next ? `?${next}` : "" }, { replace: true });
+  }, [navigate]);
 
   const list = useInfiniteQuery({
     queryKey: ["findings", demo ? "demo" : "live", qs],

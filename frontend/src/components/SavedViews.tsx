@@ -5,14 +5,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiDelete, apiGet, apiPost } from "@/lib/api";
-import { CATEGORY_META, filtersToQuery } from "@/lib/constants";
+import { CATEGORY_META, filtersToQuery, listOf } from "@/lib/constants";
 import type { Category, SavedView, ViewFilters } from "@/lib/types";
 
 function describe(f: ViewFilters): string {
   const parts = [
-    f.category ? CATEGORY_META[f.category as Category]?.label : "",
+    listOf(f.category).map((c) => CATEGORY_META[c as Category]?.label ?? c).join(", "),
     f.severity_min ? `${f.severity_min}+ severity` : "",
-    f.region, f.brand, f.q ? `"${f.q}"` : "", f.sort === "severity" ? "most severe" : "",
+    listOf(f.market ?? "").join(", "), f.brand, f.q ? `"${f.q}"` : "", f.sort === "severity" ? "most severe" : "",
   ].filter(Boolean);
   return parts.join(" · ") || "Everything";
 }

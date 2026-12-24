@@ -26,7 +26,7 @@ def _complete(**over) -> dict:
     """A finding with every field on the tab filled in."""
     base = dict(
         title="RBI tightens rules on payment aggregator escrow accounts", category="regulation", severity=4,
-        region="India", market="India", companies=["Example Payments"],
+        market="India", companies=["Example Payments"],
         summary="The regulator issued new escrow rules for payment aggregators.",
         impact="Aggregators must change settlement flows before the deadline.",
         who_affected="Payment aggregators and the merchants they serve.",
@@ -50,7 +50,7 @@ def test_a_complete_finding_is_valid():
 
 
 def test_new_fields_are_optional_until_the_publish_checks():
-    f = Finding(title="t", category="outage", severity=2, region="India", summary="s", product_idea="p",
+    f = Finding(title="t", category="outage", severity=2, summary="s", product_idea="p",
                 source_url="https://example.com")
     assert f.status == "pending" and f.market is None and f.existing_solutions == []
 

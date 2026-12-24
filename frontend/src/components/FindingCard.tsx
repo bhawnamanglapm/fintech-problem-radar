@@ -26,7 +26,7 @@ export function FindingCard({ f, demo }: { f: Finding; demo: boolean }) {
         <span className="line-clamp-2">{f.product_idea}</span>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1"><MapPin className="size-3" />{f.region}</span>
+        {f.market && <span className="inline-flex items-center gap-1" data-testid="finding-card-market"><MapPin className="size-3" />{f.market}</span>}
         {f.companies.length > 0 && (
           <span className="inline-flex items-center gap-1 truncate max-w-[60%]"><Building2 className="size-3" />{f.companies.slice(0, 3).join(", ")}</span>
         )}

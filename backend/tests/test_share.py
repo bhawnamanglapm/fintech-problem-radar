@@ -61,10 +61,10 @@ def test_samples_say_so_and_the_gate_hides_the_summary():
 @pytest.fixture
 def published():
     tag = f"sharetest{uuid.uuid4().hex[:8]}"
-    f = Finding(title=f"{tag} Sample Bank card outage", category="outage", severity=3, market="UK", region="UK",
+    f = Finding(title=f"{tag} Sample Bank card outage", category="outage", severity=3, market="UK",
                 summary="Cards failed at tills for a morning.", impact="i", who_affected="w", product_idea="p",
                 source_url=f"https://bank.example/{tag}", status="published", published_at=utcnow())
-    hidden = Finding(title=f"{tag} Sample Bank hidden", category="outage", severity=3, market="UK", region="UK",
+    hidden = Finding(title=f"{tag} Sample Bank hidden", category="outage", severity=3, market="UK",
                      summary="Not public.", impact="i", who_affected="w", product_idea="p",
                      source_url=f"https://bank.example/{tag}/hidden")
     DB.findings.insert_many([f.model_dump(), hidden.model_dump()])

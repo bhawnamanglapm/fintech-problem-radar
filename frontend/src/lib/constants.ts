@@ -1,8 +1,31 @@
 import { UserX, Landmark, ServerCrash, Building2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { Category, Confidence, KeyDateLabel, ViewFilters } from "./types";
+import type { Category, Confidence, KeyDateLabel, Market, ViewFilters } from "./types";
 
 export const CATEGORIES: Category[] = ["customer_pain", "regulation", "outage", "industry"];
+
+/** The markets a person chooses from (F7). A Global finding spans several, so every choice includes it. */
+export const MARKETS: Market[] = ["India", "US", "UK", "EU", "Singapore"];
+const ALL_MARKETS: Market[] = [...MARKETS, "Global"];
+
+/** The items of a comma-separated filter. */
+export function listOf(value: string): string[] {
+  return value.split(",").map((v) => v.trim()).filter(Boolean);
+}
+
+/** Only the allowed items, in their order, without repeats: an old or mistyped link still opens. */
+function keepAllowed(value: string, allowed: readonly string[]): string {
+  const given = new Set(listOf(value));
+  return allowed.filter((a) => given.has(a)).join(",");
+}
+
+/** Adds the item to a comma-separated filter, or takes it out if it is there. */
+export function toggleIn(value: string, item: string, allowed: readonly string[]): string {
+  const given = new Set(listOf(value));
+  if (given.has(item)) given.delete(item);
+  else given.add(item);
+  return allowed.filter((a) => given.has(a)).join(",");
+}
 
 export const CATEGORY_META: Record<Category, { label: string; blurb: string; icon: LucideIcon; cls: string; color: string }> = {
   customer_pain: { label: "Customer pain", blurb: "Failed payments, refund and chargeback fights, KYC lockouts, surprise fees, fraud and poor support", icon: UserX, cls: "bg-[#1E3A8A] text-[#BFDBFE]", color: "#60A5FA" },
@@ -19,15 +42,16 @@ export const SEVERITY_META: Record<number, { label: string; cls: string; color: 
   1: { label: "Minor", cls: "bg-[#1E293B] text-[#CBD5E1]", color: "#94A3B8" },
 };
 
-export const EMPTY_FILTERS: ViewFilters = { q: "", category: "", severity_min: 0, region: "", brand: "", sort: "newest" };
+export const EMPTY_FILTERS: ViewFilters = { q: "", category: "", severity_min: 0, market: "", brand: "", sort: "newest" };
 
 export function filtersFromParams(p: URLSearchParams): ViewFilters {
   const sort = p.get("sort") === "severity" ? "severity" : "newest";
   return {
     q: p.get("q") ?? "",
-    category: p.get("category") ?? "",
-    severity_min: Number(p.get("severity_min") ?? 0) || 0,
-    region: p.get("region") ?? "",
+    category: keepAllowed(p.get("category") ?? "", CATEGORIES),
+    severity_min: Math.min(5, Math.max(0, Math.trunc(Number(p.get("severity_min") ?? 0) || 0))),
+    // A link from before F7.1 may say region=India: read it as the market.
+    market: keepAllowed(p.get("market") ?? p.get("region") ?? "", ALL_MARKETS),
     brand: p.get("brand") ?? "",
     sort,
   };
@@ -38,10 +62,10 @@ export function filtersToQuery(f: ViewFilters): string {
   if (f.q) p.set("q", f.q);
   if (f.category) p.set("category", f.category);
   if (f.severity_min) p.set("severity_min", String(f.severity_min));
-  if (f.region) p.set("region", f.region);
+  if (f.market) p.set("market", f.market);
   if (f.brand) p.set("brand", f.brand);
   if (f.sort !== "newest") p.set("sort", f.sort);
-  return p.toString();
+  return p.toString().replace(/%2C/g, ","); // commas read better in a shared link
 }
 
 export function timeAgo(iso: string | null): string {

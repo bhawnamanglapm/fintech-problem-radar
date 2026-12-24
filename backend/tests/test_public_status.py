@@ -23,7 +23,7 @@ HIDDEN_MANY = 200  # enough to top any list or count if the filter failed
 
 def _finding(tag: str, name: str, status: str, is_demo: bool, **over) -> dict:
     now = utcnow()
-    fields = dict(title=f"{tag} {name}", category="outage", severity=3, market="UK", region=f"Shown {tag}",
+    fields = dict(title=f"{tag} {name}", category="outage", severity=3, market="UK",
                   companies=[f"Sample Shown {tag}"], summary="s", impact="i", who_affected="w", product_idea="p",
                   product_idea_detail="d", source_url=f"https://quiet.example/{tag}/{name}",
                   source_name=f"Source {tag} {name}", is_demo=is_demo, status=status, found_at=now)
@@ -32,7 +32,7 @@ def _finding(tag: str, name: str, status: str, is_demo: bool, **over) -> dict:
     if status == "withdrawn":  # was public, then taken down
         fields.update(published_at=now, review_reason="withdrawn in a test")
     if status != "published":  # unique names that would stand out anywhere they leaked
-        fields.update(region=f"Hidden {tag}", companies=[f"Sample Hidden {tag}"])
+        fields.update(companies=[f"Sample Hidden {tag}"])
     return Finding(**{**fields, **over}).model_dump()
 
 
@@ -114,15 +114,14 @@ def test_filters_leave_out_hidden_findings(board):
     live = c.get("/facets", params={"demo": "false"}).json()
     demo = c.get("/facets", params={"demo": "true"}).json()
     for facets in (live, demo):
-        assert f"Hidden {tag}" not in facets["regions"] and f"Sample Hidden {tag}" not in facets["brands"]
-    assert f"Shown {tag}" in live["regions"] and f"Shown {tag}" in demo["regions"]
+        assert f"Sample Hidden {tag}" not in facets["brands"]
+    assert f"Sample Shown {tag}" in live["brands"] and f"Sample Shown {tag}" in demo["brands"]
 
 
 def test_trends_leave_out_hidden_findings(board):
     t = board["client"].get("/trends").json()
     assert t["is_full"] is True
     assert f"Sample Hidden {board['tag']}" not in [b["name"] for b in t["top_brands"]]
-    assert f"Hidden {board['tag']}" not in [r["name"] for r in t["regions"]]
 
 
 def test_counts_leave_out_hidden_findings(board):

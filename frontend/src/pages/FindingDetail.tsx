@@ -134,7 +134,7 @@ export default function FindingDetail({ demo }: { demo: boolean }) {
             <div className="flex flex-wrap items-center gap-2">
               <CategoryBadge category={f.category} testId="finding-category" />
               <SeverityBadge severity={f.severity} testId="finding-severity" />
-              <span className="inline-flex items-center gap-1 text-sm text-slate-400" data-testid="finding-region"><MapPin className="size-3.5" />{f.market ?? f.region}</span>
+              {f.market && <span className="inline-flex items-center gap-1 text-sm text-slate-400" data-testid="finding-market"><MapPin className="size-3.5" />{f.market}</span>}
               {f.confidence && (
                 <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs", CONFIDENCE_META[f.confidence].className)}
                       title={CONFIDENCE_META[f.confidence].help} data-testid="finding-confidence">

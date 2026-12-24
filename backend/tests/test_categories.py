@@ -25,7 +25,7 @@ TRAVEL = ["traveler_pain", "gov_policy", "website_app"]
 
 
 def _finding(**over) -> dict:
-    base = dict(title="UPI payments fail for an hour", category="outage", severity=3, region="India",
+    base = dict(title="UPI payments fail for an hour", category="outage", severity=3,
                 companies=["NPCI"], summary="s", impact="i", who_affected="w", product_idea="p",
                 product_idea_detail="d", source_url="https://example.com/a", source_name="Example")
     return {**base, **over}

@@ -16,7 +16,6 @@ export interface Finding {
   title: string;
   category: Category;
   severity: number;
-  region: string;
   companies: string[];
   summary: string;
   impact: string;
@@ -53,7 +52,6 @@ export interface FindingTeaser {
   title: string;
   category: Category;
   severity: number;
-  region: string;
   found_at: string;
 }
 
@@ -70,7 +68,6 @@ export interface PublicConfig {
 }
 
 export interface Facets {
-  regions: string[];
   brands: string[];
 }
 
@@ -105,7 +102,8 @@ export interface ViewFilters {
   q: string;
   category: string;
   severity_min: number;
-  region: string;
+  /** Comma-separated, like category (F7.1). */
+  market: string;
   brand: string;
   sort: "newest" | "severity";
 }
@@ -143,7 +141,8 @@ export interface Trends {
   daily: DailyPoint[];
   sweeps_daily: SweepPoint[];
   top_brands: CountItem[];
-  regions: CountItem[];
+  /** "Unknown" when a finding has no market. */
+  markets: CountItem[];
 }
 
 export interface MarketCount {

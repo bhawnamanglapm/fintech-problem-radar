@@ -67,11 +67,11 @@ def shelf():
     tag = f"opentest{uuid.uuid4().hex[:8]}"
     start = utcnow() - timedelta(hours=1)
     docs = [Finding(title=f"{tag} Sample Vault card declines {i}", category="outage", severity=2, market="US",
-                    region="US", companies=["Sample Vault"], summary="s", impact="i", who_affected="w",
+                    companies=["Sample Vault"], summary="s", impact="i", who_affected="w",
                     product_idea="p", source_url=f"https://vault.example/{tag}/{i}", status="published",
                     found_at=start + timedelta(minutes=i), published_at=start + timedelta(minutes=i)).model_dump()
             for i in range(7)]
-    docs.append(Finding(title=f"{tag} Sample Vault hidden", category="outage", severity=2, market="US", region="US",
+    docs.append(Finding(title=f"{tag} Sample Vault hidden", category="outage", severity=2, market="US",
                         summary="s", impact="i", who_affected="w", product_idea="p",
                         source_url=f"https://vault.example/{tag}/hidden").model_dump())
     DB.findings.insert_many(docs)

@@ -26,9 +26,8 @@ MOVES: dict[str, tuple[tuple[str, ...], str]] = {
     "withdraw": (("published",), "withdrawn"),
 }
 REQUIRED_TO_PUBLISH = ("market", "confidence", "buyer")
-# The fields an edit can change; region follows market. Only these are compared, so stored check results are
-# never reported as changes.
-EDITABLE = (*[f for f in FindingEdit.model_fields if f not in ("reason", "clear_key_date", "correction")], "region")
+# The fields an edit can change. Only these are compared, so stored check results are never reported as changes.
+EDITABLE = tuple(f for f in FindingEdit.model_fields if f not in ("reason", "clear_key_date", "correction"))
 MIN_REASON = 3
 MIN_CORRECTION = 10
 
@@ -124,15 +123,13 @@ async def withdraw(finding_id: str, body: ReviewIn, admin: dict = Depends(requir
 
 
 def _edited(doc: dict, body: FindingEdit) -> dict:
-    """The finding's fields after the edit; region follows market, as the sweep does."""
+    """The finding's fields after the edit."""
     given = body.model_dump(exclude_unset=True, exclude={"reason", "clear_key_date", "correction"})
     if "existing_solutions" in given:
         given["existing_solutions"] = [s.model_dump() for s in body.existing_solutions or []]
     if "companies" in given:
         given["companies"] = [c.strip() for c in given["companies"] or [] if c and c.strip()]
     merged = {**doc, **given}
-    if "market" in given and given["market"]:
-        merged["region"] = given["market"]
     if body.clear_key_date:
         merged["key_date"] = merged["key_date_label"] = None
     return merged

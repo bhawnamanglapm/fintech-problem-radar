@@ -129,8 +129,7 @@ def build_samples(now: datetime) -> list[Finding]:
             d["key_date"] = (now + timedelta(days=days)).date().isoformat()
         found = now - timedelta(hours=3 * i)
         # Published, so the public demo board shows them (F5.1); they are our own made-up samples.
-        out.append(Finding(**d, region=d["market"],  # region mirrors market until F7.1 removes it
-                           source_url="https://example.com/demo/", source_name="Sample sweep (demo data)",
+        out.append(Finding(**d, source_url="https://example.com/demo/", source_name="Sample sweep (demo data)",
                            published_date=None, found_at=found, is_demo=True,
                            status="published", published_at=found, check_result="passed"))
     return out

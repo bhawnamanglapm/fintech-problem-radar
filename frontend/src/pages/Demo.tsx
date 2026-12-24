@@ -21,7 +21,7 @@ export default function Demo() {
         </div>
         <MonoLabel className="mt-10">Demo board</MonoLabel>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">What a sweep looks like</h1>
-        <p className="mt-2 max-w-2xl text-slate-400">Search, filter by category, severity, region or brand, and open any card for the full problem story and product idea.</p>
+        <p className="mt-2 max-w-2xl text-slate-400">Search, filter by category, market, severity or brand, and open any card for the full problem story and product idea.</p>
         <div className="mt-4">
           <Board demo />
         </div>

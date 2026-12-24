@@ -31,7 +31,6 @@ def test_samples_are_marked_demo_and_carry_the_new_fields():
     for f in SAMPLES:
         assert f.is_demo is True
         assert f.market and f.confidence and f.buyer, f.title
-        assert f.region == f.market, f.title
         assert f.source_url == "https://example.com/demo/"
         assert f.existing_solutions == [] and f.extra_sources == []
         assert f.status == "published" and f.published_at == f.found_at  # shown on the demo board (F5.1)
