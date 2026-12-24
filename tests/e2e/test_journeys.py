@@ -128,10 +128,17 @@ def test_editor_approves_edits_and_withdraws_a_finding(page: Page, editor, findi
     page.get_by_test_id("review-edit-title").fill(new_title)
     page.get_by_test_id("review-edit-reason").fill("The source says two days")
     page.get_by_test_id("review-edit-correction").fill("The title said one day; the source says two days.")
+    # a key date needs what happens on it: with the date alone, saving waits
+    page.get_by_test_id("review-edit-key-date").fill("2027-01-18")
+    expect(page.get_by_test_id("review-edit-key-date-hint")).to_be_visible()
+    expect(page.get_by_test_id("review-edit-save")).to_be_disabled()
+    page.get_by_test_id("review-edit-key-date-label").select_option("takes_effect")
     page.get_by_test_id("review-edit-save").click()
     doc = wait_until(lambda: DB.findings.find_one({"id": f.id, "title": new_title}), what="the edit")
     assert doc["correction_note"] == "The title said one day; the source says two days."
-    assert httpx.get(public).json()["title"] == new_title
+    assert (doc["key_date"], doc["key_date_label"]) == ("2027-01-18", "takes_effect")
+    shown = httpx.get(public).json()
+    assert (shown["title"], shown["key_date"], shown["key_date_label"]) == (new_title, "2027-01-18", "takes_effect")
 
     # withdraw it: timed from opening the review page to the finding leaving the public site
     started = time.monotonic()

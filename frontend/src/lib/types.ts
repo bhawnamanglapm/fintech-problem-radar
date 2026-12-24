@@ -444,6 +444,11 @@ export interface FindingEdit {
   market?: Market;
   confidence?: Confidence;
   buyer?: string;
+  /** YYYY-MM-DD; the finding must end up with both key_date and key_date_label, or neither. */
+  key_date?: string;
+  key_date_label?: KeyDateLabel;
+  /** Remove the key date and its label. */
+  clear_key_date?: boolean;
   correction?: string;
 }
 

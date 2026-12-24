@@ -11,9 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageShell } from "@/components/Layout";
 import { MonoLabel } from "@/components/Radar";
 import { ApiError, apiGet, apiPatch, apiPost } from "@/lib/api";
-import { CATEGORIES, CATEGORY_META } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_META, KEY_DATE_LABELS } from "@/lib/constants";
 import { useMe } from "@/lib/hooks";
-import type { Confidence, ErrorReport, FindingEdit, FindingGroup, GroupMember, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
+import type { Confidence, ErrorReport, FindingEdit, FindingGroup, GroupMember, KeyDateLabel, Market, ReviewDetail, ReviewItem, ReviewQueue, Status } from "@/lib/types";
 
 const STATUSES: Status[] = ["pending", "published", "rejected", "withdrawn"];
 const MARKETS: Market[] = ["India", "US", "UK", "EU", "Singapore", "Global"];
@@ -66,6 +66,14 @@ function EditForm({ f, onSaved }: { f: ReviewItem; onSaved: () => void }) {
   const changed = Object.keys(draft).some((k) => k !== "reason" && k !== "correction");
   const wasPublic = !!f.published_at;  // readers may have seen it: the API asks for a public correction note (F5.4a)
   const noteOk = !wasPublic || (draft.correction ?? "").trim().length >= MIN_CORRECTION;
+  // The key date and its label go together (the API refuses one without the other)
+  const keyDate = draft.clear_key_date ? "" : draft.key_date ?? f.key_date ?? "";
+  const keyLabel = draft.clear_key_date ? "" : draft.key_date_label ?? f.key_date_label ?? "";
+  const keyDateOk = !keyDate === !keyLabel;
+  const setKeyDate = (patch: Partial<FindingEdit>) =>
+    setDraft((d) => { const { clear_key_date: _cleared, ...rest } = d; return { ...rest, ...patch }; });
+  const clearKeyDate = () =>
+    setDraft((d) => { const { key_date: _date, key_date_label: _label, ...rest } = d; return { ...rest, clear_key_date: true }; });
   const save = useMutation({
     mutationFn: () => apiPatch<ReviewItem>(`/admin/findings/${f.id}`, draft),
     onSuccess: () => {
@@ -123,7 +131,20 @@ function EditForm({ f, onSaved }: { f: ReviewItem; onSaved: () => void }) {
             {CONFIDENCES.map((c) => <option key={c} value={c}>{c.replace("_", " ")}</option>)}
           </select>
         </label>
+        <label className="block text-sm text-slate-400">Key date
+          <Input type="date" value={keyDate} onChange={(e) => setKeyDate({ key_date: e.target.value })} data-testid="review-edit-key-date" />
+        </label>
+        <label className="block text-sm text-slate-400">What happens on the key date
+          <select className={field} value={keyLabel} onChange={(e) => setKeyDate({ key_date_label: e.target.value as KeyDateLabel })} data-testid="review-edit-key-date-label">
+            <option value="">Not set</option>
+            {(Object.keys(KEY_DATE_LABELS) as KeyDateLabel[]).map((k) => <option key={k} value={k}>{KEY_DATE_LABELS[k]}</option>)}
+          </select>
+        </label>
       </div>
+      {(f.key_date || draft.key_date || draft.key_date_label) && !draft.clear_key_date && (
+        <Button type="button" variant="ghost" size="sm" onClick={clearKeyDate} data-testid="review-edit-key-date-clear">Remove the key date</Button>
+      )}
+      {!keyDateOk && <p className="text-sm text-amber-300" data-testid="review-edit-key-date-hint">Set both the key date and what happens on it, or neither.</p>}
       <label className="block text-sm text-slate-400">Why you're changing it (kept in the history)
         <Input value={draft.reason} onChange={(e) => set({ reason: e.target.value })} data-testid="review-edit-reason" />
       </label>
@@ -133,7 +154,7 @@ function EditForm({ f, onSaved }: { f: ReviewItem; onSaved: () => void }) {
                     placeholder="e.g. The summary said one day; the source says two days." data-testid="review-edit-correction" />
         </label>
       )}
-      <Button type="submit" variant="outline" disabled={!changed || !noteOk || draft.reason.trim().length < MIN_REASON || save.isPending} data-testid="review-edit-save">
+      <Button type="submit" variant="outline" disabled={!changed || !noteOk || !keyDateOk || draft.reason.trim().length < MIN_REASON || save.isPending} data-testid="review-edit-save">
         Save changes
       </Button>
     </form>
