@@ -175,6 +175,7 @@ To test them, open **Actions > Scheduled sweep** or **Actions > Daily email**, t
 - Feedback and analytics (F10): a "Was this useful?" vote on finding pages and in the daily email (email links ask to confirm); a few product events, tied to a browser or account only when the person allows analytics; and a weekly metrics table on the admin page. Definitions and targets: docs/metrics.md.
 - Failure alerts to the editors (failed or empty sweep, failed email run, no sweep, AI limit), a /api/health check, AI cost per sweep with a monthly limit (MONTHLY_AI_LIMIT_USD), request limits on search, votes and unsubscribe, and backend/backup.py for backups; see docs/operations.md (F11)
 - Tests that never reach the AI, email or any other site (backend/tests/README.md), browser journeys for a visitor, a subscriber and an editor (tests/e2e), CI on every pull request (.github/workflows/ci.yml), and release and rollback steps (docs/release.md) (F12)
+- Problem history (F13): after each sweep one small AI call (CHECK_MODEL, counted in the sweep's cost and the monthly limit; skipped with no AI key) links new findings to earlier ones that describe the same problem. Editors can link, unlink, merge and rename groups in Review; finding pages show "Seen before" with the markets affected; Trends lists the problems seen most often, by market and category.
 - Added the VS Code files, `setup.cmd`, a clearer `.env.example` and the `plan/` folder.
 
 Never commit `backend/.env`.
