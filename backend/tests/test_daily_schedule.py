@@ -13,6 +13,7 @@ from pymongo import MongoClient
 from starlette.requests import Request
 
 from lib import digest
+from lib.consent import entry
 from models.schemas import Finding, utcnow
 from routers import admin
 
@@ -42,7 +43,8 @@ def people(monkeypatch):
     env = f"dailyrun-{uuid.uuid4().hex[:8]}"
     monkeypatch.setattr(digest, "IN_ENV", {"env": env})
     users = [{"user_id": f"{env}-{i}", "email": f"{env}-{i}@example.com", "env": env, "role": "member",
-              "unsub_token": f"t{i}", "prefs": {"email_on": i != 2, "categories": ["industry"], "markets": ["EU"]}}
+              "unsub_token": f"t{i}", "prefs": {"email_on": i != 2, "categories": ["industry"], "markets": ["EU"]},
+              "email_consent": entry(True, "account page")}
              for i in range(3)]  # the third has email off
     DB.users.insert_many([dict(u) for u in users])
     sent = []

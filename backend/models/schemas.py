@@ -191,6 +191,7 @@ class FindingList(BaseModel):
 class PublicConfig(BaseModel):
     """What the pages need to know before anyone signs in (F6.2)."""
     pro_gate: bool
+    contact_email: Optional[str] = None  # CONTACT_EMAIL, shown on the contact and privacy pages (F9.4)
 
 
 class Facets(BaseModel):
@@ -209,10 +210,11 @@ class PublicStats(BaseModel):
 
 class Prefs(BaseModel):
     """What a member's one email a day holds (F8). Everyone starts with every category and all five markets
-    (F7.2a); an account saved before F7.2 has no markets and gets all five."""
+    (F7.2a); an account saved before F7.2 has no markets and gets all five. Email starts off: it turns on only
+    when the person ticks the consent box (F9.1a)."""
     categories: list[Category] = Field(default_factory=lambda: list(CATEGORIES))
     markets: list[ChoosableMarket] = Field(default_factory=lambda: list(CHOOSABLE_MARKETS))
-    email_on: bool = True
+    email_on: bool = False
 
     @field_validator("categories")
     @classmethod
@@ -225,6 +227,21 @@ class Prefs(BaseModel):
         return [m for m in CHOOSABLE_MARKETS if m in v]
 
 
+class PrefsIn(Prefs):
+    """Saving preferences (F9.1). Turning email on needs consent_version: the wording version the page showed
+    next to the box. consent_source says which screen the box was on."""
+    consent_version: Optional[str] = Field(None, max_length=40)
+    consent_source: Literal["first screen", "account page"] = "account page"
+
+
+class EmailConsent(BaseModel):
+    """The member's latest choice about the daily email (F9.1c, F9.2b)."""
+    given: bool
+    at: datetime
+    source: str
+    version: str
+
+
 class Me(BaseModel):
     user_id: str
     email: str
@@ -235,6 +252,14 @@ class Me(BaseModel):
     subscription_status: Optional[str] = None
     prefs: Prefs
     email_blocked: Optional[str] = None  # why email stopped: "bounced" or "marked as spam" (F8.3b)
+    email_consent: Optional[EmailConsent] = None  # None: never asked, so the first screen asks (F9.1b)
+    consent_text: str = ""     # the wording next to the box, recorded with the choice
+    consent_version: str = ""
+
+
+class DeleteAccountIn(BaseModel):
+    """Deleting an account (F9.3): the person types their email address to confirm."""
+    confirm_email: str = Field(min_length=3, max_length=320)
 
 
 class ViewFilters(BaseModel):

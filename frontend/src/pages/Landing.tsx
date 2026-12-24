@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Show } from "@/components/auth/AuthProvider";
 import { ArrowRight, ExternalLink, Lightbulb, Mail, Search, ShieldAlert } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -13,7 +15,8 @@ import type { FindingTeaser } from "@/lib/types";
 
 const FAQ = [
   ["How do I sign in?", "With a link we email you, with Google, or with a password you add later. Your email address is your account."],
-  ["How do I stop the emails?", "Every email has an unsubscribe link, and you can switch emails off on your account page any time."],
+  ["Will you email me?", "Only if you ask: the daily email stays off until you tick the box for it. Every email has a one-click unsubscribe link, and you can switch it off on your account page any time."],
+  ["How do I delete my account?", "On your account page. It deletes your account and its data straight away and signs you out everywhere. The privacy page says what is kept."],
   ["Can I trust what it finds?", "Findings are gathered by an AI model with live web search and may contain errors. Automatic checks hold back anything doubtful for an editor, and every finding links to its source — check it before you act. Spotted a mistake? Use \"Report an error\" on the finding."],
   ["How often does it sweep?", "Once a day, at 00:30 UTC. The email follows at 03:30 UTC (09:00 in India), after editors have had time to review what the checks held back."],
 ];
@@ -28,6 +31,12 @@ function Stat({ label, value, testId }: { label: string; value: string | number;
 }
 
 export default function Landing() {
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get("deleted") !== "1") return;
+    toast.success("Your account and its data are deleted.");
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   const stats = useStats();
   const recent = useQuery({ queryKey: ["public-recent"], queryFn: () => apiGet<FindingTeaser[]>("/public/recent") });
   const s = stats.isError ? undefined : stats.data;
@@ -43,7 +52,7 @@ export default function Landing() {
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1" data-testid="hero-live-pill">
               <RadarDot />
               <span className="font-mono text-[11px] uppercase tracking-widest text-emerald-300">
-                Last sweep {s?.last_sweep_at ? timeAgo(s.last_sweep_at) : "—"} · up to 5 a day
+                Last sweep {s?.last_sweep_at ? timeAgo(s.last_sweep_at) : "—"} · once a day
               </span>
             </div>
             <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-slate-50 sm:text-6xl" data-testid="hero-title">

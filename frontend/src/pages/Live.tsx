@@ -4,6 +4,7 @@ import { Board } from "@/components/Board";
 import { ProGate } from "@/components/ProGate";
 import { MonoLabel, RadarDot } from "@/components/Radar";
 import { SavedViews } from "@/components/SavedViews";
+import { EmailConsentPrompt } from "@/components/EmailConsent";
 import { RunSweepButton } from "@/components/RunSweep";
 import { useBoardAccess, useMe, useStats } from "@/lib/hooks";
 import { timeAgo } from "@/lib/constants";
@@ -34,6 +35,7 @@ export default function Live() {
             </div>
           )}
         </div>
+        {isSignedIn && <EmailConsentPrompt />}
         <div className="mt-6">
           {checking && <p className="text-sm text-slate-500">Loading…</p>}
           {!checking && allowed && (

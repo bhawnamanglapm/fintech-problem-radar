@@ -77,12 +77,12 @@ def test_markets_are_saved_and_read_back():
         with httpx.Client(base_url=API_URL, timeout=30) as c:
             _sign_in_by_link(c, email)
             assert c.get("/me").json()["prefs"]["markets"] == CHOOSABLE_MARKETS
-            r = c.put("/me/prefs", json={"digest_per_day": 1, "categories": ["regulation"], "markets": ["UK", "EU"],
-                                         "email_on": True})
+            r = c.put("/me/prefs", json={"categories": ["regulation"], "markets": ["UK", "EU"],
+                                         "email_on": False})
             assert r.status_code == 200, r.text
             assert c.get("/me").json()["prefs"]["markets"] == ["UK", "EU"]
-            bad = c.put("/me/prefs", json={"digest_per_day": 1, "categories": ["regulation"], "markets": ["Global"],
-                                           "email_on": True})
+            bad = c.put("/me/prefs", json={"categories": ["regulation"], "markets": ["Global"],
+                                           "email_on": False})
             assert bad.status_code == 422
     finally:
         user = DB.users.find_one({"email": email})

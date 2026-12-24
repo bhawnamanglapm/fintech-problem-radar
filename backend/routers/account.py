@@ -2,15 +2,20 @@ import json
 import logging
 import os
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from pymongo.errors import DuplicateKeyError
 
 from emailer import EMAIL_FROM_NAME, send_email
+from lib import auth
+from lib.account_data import delete_member, plan_can_renew
+from lib.consent import (CONSENT_TEXT, CONSENT_VERSION, consent_given, email_on, entry, record_change,
+                         withdraw_by_token)
 from lib.db import db
 from lib.digest import render_welcome
 from lib.email_events import block_addresses, block_reason, signature_ok
 from lib.members import current_member, has_pro_access, pro_gate_on, require_pro
-from models.schemas import Me, Prefs, SavedView, SavedViewIn, UnsubscribeIn, utcnow
+from models.schemas import (DeleteAccountIn, EmailConsent, Me, Prefs, PrefsIn, SavedView, SavedViewIn, UnsubscribeIn,
+                            utcnow)
 from routers.admin import app_base
 
 logger = logging.getLogger(__name__)
@@ -20,10 +25,13 @@ router = APIRouter()
 
 def to_me(member: dict) -> Me:
     sub = member.get("subscription") or {}
+    consent = member.get("email_consent")
     return Me(user_id=member["user_id"], email=member.get("email", ""), role=member["role"],
               is_pro=has_pro_access(member), pro_gate=pro_gate_on(), plan=sub.get("plan"), subscription_status=sub.get("status"),
-              prefs=Prefs(**(member.get("prefs") or {})),
-              email_blocked=(member.get("email_blocked") or {}).get("reason"))
+              prefs=Prefs(**{**(member.get("prefs") or {}), "email_on": email_on(member)}),
+              email_blocked=(member.get("email_blocked") or {}).get("reason"),
+              email_consent=EmailConsent(**consent) if consent else None,
+              consent_text=CONSENT_TEXT, consent_version=CONSENT_VERSION)
 
 
 async def _send_welcome(member: dict, base: str) -> None:
@@ -35,9 +43,42 @@ async def _send_welcome(member: dict, base: str) -> None:
 
 
 @router.get("/me", response_model=Me)
-async def me(request: Request, background: BackgroundTasks, member: dict = Depends(current_member)):
-    # Welcome email exactly once per account: the atomic flag flip decides who sends it.
-    if member.get("email") and not member.get("welcome_sent"):
+async def me(member: dict = Depends(current_member)):
+    return to_me(member)
+
+
+@router.put("/me/prefs", response_model=Me)
+async def update_prefs(prefs: PrefsIn, member: dict = Depends(current_member), request: Request = None,
+                       background: BackgroundTasks = None):
+    """Anyone signed in chooses their categories and markets (F7.2b) and whether they get the daily email (F8).
+    Email turns on only with the consent box ticked (F9.1): the request carries the wording version the page
+    showed, and the choice is recorded with the time and the screen it was made on."""
+    if not isinstance(prefs, PrefsIn):  # called from code with plain Prefs
+        prefs = PrefsIn(**prefs.model_dump())
+    if not prefs.categories:
+        raise HTTPException(422, "Pick at least one category")
+    if not prefs.markets:
+        raise HTTPException(422, "Pick at least one market")
+    stored = Prefs(**prefs.model_dump(include=set(Prefs.model_fields))).model_dump()
+    choice = None
+    if prefs.email_on and not email_on(member):
+        if not prefs.consent_version:
+            raise HTTPException(422, "Tick the box to agree to the daily email")
+        if prefs.consent_version != CONSENT_VERSION:
+            raise HTTPException(409, "The wording next to the email box has changed. Reload the page and tick it again.")
+        choice = entry(True, prefs.consent_source, prefs.consent_version)
+    elif not prefs.email_on and consent_given(member):
+        choice = entry(False, prefs.consent_source)  # withdrawn (F9.2b)
+    elif not prefs.email_on and member.get("email_consent") is None and prefs.consent_source == "first screen":
+        choice = entry(False, "first screen")  # "no thanks": saved, so the first screen stops asking
+    change = record_change(choice, prefs=stored) if choice else {"$set": {"prefs": stored}}
+    member = {**member, "prefs": stored, **({"email_consent": choice} if choice else {})}
+    if prefs.email_on:  # turning email back on after a bounce is the person's choice (F8.3b)
+        change["$unset"] = {"email_blocked": ""}
+        member.pop("email_blocked", None)
+    await db.users.update_one({"user_id": member["user_id"]}, change)
+    if choice and choice["given"] and member.get("email") and background is not None and request is not None:
+        # The welcome email confirms the choice, once per account: the atomic flag flip decides who sends it.
         res = await db.users.update_one({"user_id": member["user_id"], "welcome_sent": {"$ne": True}},
                                         {"$set": {"welcome_sent": True}})
         if res.modified_count:
@@ -45,25 +86,25 @@ async def me(request: Request, background: BackgroundTasks, member: dict = Depen
     return to_me(member)
 
 
-@router.put("/me/prefs", response_model=Me)
-async def update_prefs(prefs: Prefs, member: dict = Depends(current_member)):
-    """Anyone signed in chooses their categories and markets (F7.2b). There is one email a day for everyone (F8)."""
-    if not prefs.categories:
-        raise HTTPException(422, "Pick at least one category")
-    if not prefs.markets:
-        raise HTTPException(422, "Pick at least one market")
-    change: dict = {"$set": {"prefs": prefs.model_dump()}}
-    if prefs.email_on:  # turning email back on after a bounce is the person's choice (F8.3b)
-        change["$unset"] = {"email_blocked": ""}
-        member = {k: v for k, v in member.items() if k != "email_blocked"}
-    await db.users.update_one({"user_id": member["user_id"]}, change)
-    return to_me({**member, "prefs": prefs.model_dump()})
+@router.post("/me/delete")
+async def delete_account(body: DeleteAccountIn, request: Request, response: Response,
+                         member: dict = Depends(current_member)):
+    """Delete the signed-in account and everything stored about the person (F9.3), and sign them out
+    everywhere. They type their email address to confirm."""
+    auth.check_origin(request)
+    if auth.normalise_email(body.confirm_email) != (member.get("email") or ""):
+        raise HTTPException(422, "Type your email address exactly as it is shown to confirm")
+    if plan_can_renew(member):
+        raise HTTPException(409, "Cancel your Pro plan first, so it can't renew, then delete the account")
+    counts = await delete_member(member)
+    await auth.end_session(request, response)  # the session row is already gone; this clears the cookie
+    logger.info("Account deleted: %s", counts)
+    return {"ok": True}
 
 
 @router.post("/unsubscribe")
 async def unsubscribe(body: UnsubscribeIn):
-    res = await db.users.update_one({"unsub_token": body.token}, {"$set": {"prefs.email_on": False}})
-    if not res.matched_count:
+    if not await withdraw_by_token(body.token, "unsubscribe link"):
         raise HTTPException(404, "This unsubscribe link is not valid")
     return {"ok": True}
 
@@ -72,8 +113,7 @@ async def unsubscribe(body: UnsubscribeIn):
 async def unsubscribe_one_click(token: str = Query(min_length=8)):
     """The List-Unsubscribe-Post target (RFC 8058, F8.3c): Gmail and others post here, with no cookie, when the
     person presses their own Unsubscribe button. The token is in the address the header gives."""
-    res = await db.users.update_one({"unsub_token": token}, {"$set": {"prefs.email_on": False}})
-    if not res.matched_count:
+    if not await withdraw_by_token(token, "one-click unsubscribe"):
         raise HTTPException(404, "This unsubscribe link is not valid")
     return {"ok": True}
 

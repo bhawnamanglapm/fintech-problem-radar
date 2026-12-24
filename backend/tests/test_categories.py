@@ -117,7 +117,7 @@ def signed_in():
 
 
 def test_prefs_with_a_travel_category_are_refused(signed_in):
-    prefs = {"digest_per_day": 1, "categories": FINTECH, "email_on": True}
+    prefs = {"categories": FINTECH, "email_on": False}
     assert signed_in.put("/me/prefs", json={**prefs, "categories": ["traveler_pain"]}).status_code == 422
     ok = signed_in.put("/me/prefs", json=prefs)
     assert ok.status_code == 200, ok.text

@@ -28,12 +28,26 @@ export default function Account() {
   }, [me.data]);
 
   const save = useMutation({
-    mutationFn: (p: Prefs) => apiPut<Me>("/me/prefs", p),
+    // Ticking the box is consent (F9.1): send the wording version shown next to it, which the server records.
+    mutationFn: (p: Prefs) =>
+      apiPut<Me>("/me/prefs", { ...p, consent_version: p.email_on ? me.data?.consent_version : null, consent_source: "account page" }),
     onSuccess: (data) => {
       qc.setQueryData(["me"], data);
       toast.success("Preferences saved");
     },
-    onError: (e) => toast.error(e instanceof ApiError && e.status === 402 ? "That setting is a Pro feature" : errorDetail(e, "Could not save preferences")),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 409) qc.invalidateQueries({ queryKey: ["me"] });
+      toast.error(errorDetail(e, "Could not save preferences"));
+    },
+  });
+  const [confirmEmail, setConfirmEmail] = useState("");
+  const remove = useMutation({
+    mutationFn: (email: string) => apiPost<{ ok: boolean }>("/me/delete", { confirm_email: email }),
+    onSuccess: () => {
+      qc.clear();
+      window.location.assign("/?deleted=1"); // a fresh page load forgets the signed-in state
+    },
+    onError: (e) => toast.error(errorDetail(e, "Could not delete the account")),
   });
   const cancel = useMutation({
     mutationFn: () => apiPost<StatusOut>("/billing/cancel"),
@@ -119,9 +133,9 @@ export default function Account() {
                 Tick the box below and save to start it again.
               </p>
             )}
-            <label className="mt-4 flex items-center gap-3">
-              <Checkbox checked={prefs.email_on} onCheckedChange={(v: boolean) => setPrefs({ ...prefs, email_on: !!v })} data-testid="account-email-on-checkbox" />
-              <span className="text-slate-200">Send me the daily email</span>
+            <label className="mt-4 flex items-start gap-3">
+              <Checkbox checked={prefs.email_on} onCheckedChange={(v: boolean) => setPrefs({ ...prefs, email_on: !!v })} className="mt-0.5" data-testid="account-email-on-checkbox" />
+              <span className="text-slate-200" data-testid="account-consent-text">{m?.consent_text || "Send me the daily email"}</span>
             </label>
             <p className="mt-1.5 text-xs text-slate-500">
               One email a day at 03:30 UTC (09:00 in India) with up to 8 of the most severe new problems in your choices below. On a quiet day it's a short note.
@@ -191,6 +205,57 @@ export default function Account() {
               {savePassword.isPending && <Loader2 className="size-4 animate-spin" />} Save password
             </Button>
           </form>
+        </section>
+
+        <section className="mt-5 rounded-lg border border-red-500/30 bg-panel p-6" data-testid="account-delete-section">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Delete account</p>
+          <p className="mt-3 text-sm text-slate-400">
+            Deletes your account, preferences, saved views, password and email history, and signs you out on every device.
+            It can't be undone. See the <Link to="/privacy" className="text-sky-400 underline underline-offset-2">privacy page</Link> for what is kept.
+          </p>
+          {paidPro && <p className="mt-2 text-sm text-amber-300" data-testid="account-delete-cancel-first">Cancel Pro above first, so it can't renew.</p>}
+          <Dialog onOpenChange={(open) => !open && setConfirmEmail("")}>
+            <DialogTrigger render={<Button variant="destructive" className="mt-4" disabled={paidPro} data-testid="account-delete-button" />}>Delete my account</DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Delete your account?</DialogTitle>
+                <DialogDescription>
+                  Everything listed on this page is deleted now and can't be brought back. To confirm, type your email address.
+                </DialogDescription>
+              </DialogHeader>
+              <form
+                id="delete-account-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  remove.mutate(confirmEmail);
+                }}
+                className="flex flex-col gap-1.5"
+              >
+                <Label htmlFor="delete-confirm-email">Your email address</Label>
+                <Input
+                  id="delete-confirm-email"
+                  type="email"
+                  autoComplete="off"
+                  value={confirmEmail}
+                  onChange={(e) => setConfirmEmail(e.target.value)}
+                  placeholder={m?.email}
+                  data-testid="account-delete-confirm-input"
+                />
+              </form>
+              <DialogFooter>
+                <DialogClose render={<Button variant="ghost" data-testid="account-delete-keep-button" />}>Keep my account</DialogClose>
+                <Button
+                  type="submit"
+                  form="delete-account-form"
+                  variant="destructive"
+                  disabled={remove.isPending || confirmEmail.trim().toLowerCase() !== (m?.email ?? "").toLowerCase()}
+                  data-testid="account-delete-confirm-button"
+                >
+                  {remove.isPending && <Loader2 className="size-4 animate-spin" />} Delete forever
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </section>
       </div>
     </PageShell>

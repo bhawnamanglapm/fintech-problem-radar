@@ -65,6 +65,8 @@ export interface FindingList {
 
 export interface PublicConfig {
   pro_gate: boolean;
+  /** CONTACT_EMAIL on the server, for the contact and privacy pages (F9.4). */
+  contact_email: string | null;
 }
 
 export interface Facets {
@@ -99,6 +101,18 @@ export interface Me {
   prefs: Prefs;
   /** Why the daily email stopped: "bounced" or "marked as spam" (F8.3b). */
   email_blocked: string | null;
+  /** The latest choice about the daily email; null until the person answers (F9.1). */
+  email_consent: EmailConsent | null;
+  /** The wording next to the consent box, and its version, recorded with the choice. */
+  consent_text: string;
+  consent_version: string;
+}
+
+export interface EmailConsent {
+  given: boolean;
+  at: string;
+  source: string;
+  version: string;
 }
 
 export interface EmailRun {

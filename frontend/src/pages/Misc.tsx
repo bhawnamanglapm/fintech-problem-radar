@@ -22,8 +22,15 @@ export function Unsubscribe() {
         <h1 className="mt-4 text-3xl font-bold" data-testid="unsubscribe-status">
           {!token || unsub.isError ? "This link isn't valid" : ok ? "You're unsubscribed" : "Unsubscribing…"}
         </h1>
-        <p className="mt-2 text-slate-400">{ok ? "No more digest emails. You can switch them back on from your account page any time." : "You can manage emails from your account page."}</p>
-        <Link to="/account" className={`${buttonVariants({ variant: "outline" })} mt-6`} data-testid="unsubscribe-account-link">Go to account</Link>
+        <p className="mt-2 text-slate-400">{ok ? "No more daily emails. You can switch them back on from your account page any time." : "You can manage emails from your account page."}</p>
+        {ok && (
+          <p className="mt-6 text-sm text-slate-400" data-testid="unsubscribe-preferences-note">
+            Only wanted fewer or different problems? Pick your markets and categories instead, then tick the email box again.
+          </p>
+        )}
+        <Link to="/account" className={`${buttonVariants({ variant: "outline" })} mt-4`} data-testid="unsubscribe-account-link">
+          {ok ? "Change what I get" : "Go to account"}
+        </Link>
       </div>
     </PageShell>
   );

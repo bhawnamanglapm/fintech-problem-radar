@@ -20,7 +20,8 @@ from starlette.requests import Request
 
 from lib import digest
 from lib.email_events import block_reason, signature_ok
-from models.schemas import Finding, Prefs, utcnow
+from lib.consent import CONSENT_VERSION, entry
+from models.schemas import Finding, Prefs, PrefsIn, utcnow
 from routers import account
 from tests.conftest import API_URL
 
@@ -101,7 +102,7 @@ def _signed(event: dict, msg_id: str, secret: str = TEST_SECRET) -> Request:
 def subscriber():
     uid = f"bounce-{uuid.uuid4().hex[:8]}"
     user = {"user_id": uid, "email": f"{uid}@example.com", "role": "member", "unsub_token": f"unsub-{uid}",
-            "prefs": Prefs().model_dump()}
+            "prefs": {**Prefs().model_dump(), "email_on": True}, "email_consent": entry(True, "account page")}
     DB.users.insert_one(dict(user))
     yield user
     DB.users.delete_many({"user_id": uid})
@@ -150,7 +151,7 @@ async def test_turning_email_back_on_clears_the_stop(subscriber):
     DB.users.update_one({"user_id": subscriber["user_id"]},
                         {"$set": {"prefs.email_on": False, "email_blocked": {"reason": "bounced", "at": utcnow()}}})
     member = DB.users.find_one({"user_id": subscriber["user_id"]}, {"_id": 0})
-    me = await account.update_prefs(Prefs(email_on=True), member)
+    me = await account.update_prefs(PrefsIn(email_on=True, consent_version=CONSENT_VERSION), member)
     assert me.email_blocked is None and me.prefs.email_on
     assert "email_blocked" not in DB.users.find_one({"user_id": subscriber["user_id"]})
 
@@ -181,7 +182,7 @@ def run(monkeypatch):
     env = f"retry-{uuid.uuid4().hex[:8]}"
     monkeypatch.setattr(digest, "IN_ENV", {"env": env})
     user = {"user_id": f"{env}-u", "email": f"{env}@example.com", "env": env, "role": "member", "unsub_token": f"{env}-tok",
-            "prefs": {"email_on": True, "categories": ["regulation"], "markets": ["UK"]}}
+            "prefs": {"email_on": True, "categories": ["regulation"], "markets": ["UK"]}, "email_consent": entry(True, "account page")}
     DB.users.insert_one(dict(user))
     docs = [Finding(title=f"{env} rule {i}", category="regulation", severity=3, market="UK", summary="s", product_idea="p",
                     source_url=f"https://uk.example.com/{env}/{i}", status="published",

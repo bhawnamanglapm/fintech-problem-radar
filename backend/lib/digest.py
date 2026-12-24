@@ -206,14 +206,18 @@ def render_digest(member: dict, findings: list[dict], base: str) -> tuple[str, s
         f'<p style="{FONT};font-size:14px;margin:18px 0 0"><a href="{b}/live" style="color:{LINK}">Open the live board</a> '
         f'&nbsp;·&nbsp; <a href="{b}/account" style="color:{LINK}">Choose your markets and categories</a></p>'
         f'<p style="{FONT};font-size:12px;line-height:1.5;color:#64748b;margin:22px 0 0">Summaries and product ideas are '
-        'written by an AI model and may contain errors. Check each source before you act.<br>'
-        f'Sent by {escape(EMAIL_FROM_NAME)}. We never ask for your password or card details by email. '
+        'written by an AI model and may contain errors. Check each source before you act. '
+        'This is not legal or investment advice.<br>'
+        f'Sent by {escape(EMAIL_FROM_NAME)} because you asked for the daily email. We never ask for your password '
+        f'or card details by email. <a href="{b}/account" style="color:#64748b">Change what you get</a> &nbsp;·&nbsp; '
         f'<a href="{escape(unsub)}" style="color:#64748b">Unsubscribe</a></p>'
         '</td></tr></table></td></tr></table>')
     text = "\n\n".join([
         heading, lead, *(_item_text(f, base) for f in findings),
         f"Open the live board: {base}/live",
-        "Summaries and product ideas are written by an AI model and may contain errors. Check each source before you act.",
+        "Summaries and product ideas are written by an AI model and may contain errors. Check each source before you act. "
+        "This is not legal or investment advice.",
+        f"Change what you get: {base}/account",
         f"Unsubscribe: {unsub}"])
     return subject, html, text
 
@@ -224,8 +228,8 @@ def render_welcome(member: dict, base: str) -> str:
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0f17">'
         '<tr><td style="padding:28px;font-family:Arial,sans-serif;color:#e2e8f0">'
         f'<p style="font-size:12px;letter-spacing:2px;color:#10b981;margin:0">{escape(EMAIL_FROM_NAME.upper())}</p>'
-        '<h1 style="font-size:22px;color:#f8fafc;margin:8px 0 14px">Your radar is on</h1>'
-        '<p style="font-size:14px;line-height:1.6">Thanks for joining. Every day an AI model with web search looks for '
+        '<h1 style="font-size:22px;color:#f8fafc;margin:8px 0 14px">Your daily email is on</h1>'
+        '<p style="font-size:14px;line-height:1.6">Thanks for signing up. Every day an AI model with web search looks for '
         'real fintech problems: what customers complain about, new rules from regulators, outages and broken apps, and shifts in the industry.</p>'
         '<p style="font-size:14px;line-height:1.6">You will get one short email a day with up to 8 of the most severe problems '
         'in your markets and categories, each with its source and a product idea. Choose your markets on your account page.</p>'
@@ -361,7 +365,8 @@ async def send_daily_emails(base: str, day: str | None = None) -> dict:
     sweep_fresh = bool(finished and now - finished < SWEEP_FRESH)
     counts = Counter()
     stopped = None
-    async for member in db.users.find({**IN_ENV, "prefs.email_on": True, "email": {"$nin": [None, ""]}}, {"_id": 0}):
+    async for member in db.users.find({**IN_ENV, "prefs.email_on": True, "email_consent.given": True,  # F9.1
+                                        "email": {"$nin": [None, ""]}}, {"_id": 0}):
         try:
             counts[await send_daily_email(member, base, day, sweep_fresh)] += 1
         except HTTPException as exc:
