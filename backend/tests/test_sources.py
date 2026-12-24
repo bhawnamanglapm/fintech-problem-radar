@@ -50,9 +50,9 @@ def test_code_list_matches_the_research_document():
         assert ("Permission needed" in row) == (s.linking == "permission_needed"), s.name
 
 
-def test_rbi_and_mas_wait_for_permission():
+def test_rbi_mas_and_npci_wait_for_permission():
     assert {s.name for s in OFFICIAL_SOURCES if s.linking == "permission_needed"} == {
-        "Reserve Bank of India", "Monetary Authority of Singapore"}
+        "Reserve Bank of India", "Monetary Authority of Singapore", "National Payments Corporation of India"}
 
 
 # ---------- matching links ----------

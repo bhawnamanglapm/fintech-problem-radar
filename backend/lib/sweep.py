@@ -373,7 +373,7 @@ async def _save_items(items: list[dict], category: str, run_id: str, result: Cat
 
 def _source_problem(f: Finding) -> str | None:
     """Why a finding's link can't be used, or None.
-    - No finding may link to a listed body still awaiting link permission (RBI, MAS): their policies ask for it.
+    - No finding may link to a listed body still awaiting link permission (RBI, MAS, NPCI): their policies ask for it.
     - A regulation finding must link to an official site whose linking is allowed. A body awaiting permission
       may instead be named in companies with a news link; that finding is 'reported', not 'official'."""
     on_list = source_for(f.source_url)

@@ -208,8 +208,8 @@ The git half was tested on 2026-12-24. The Render half needs the app online.
   See `docs/release.md`, "Require the checks".
 - **Uptime monitor:** point a free uptime monitor at `APP_URL/api/health`, and have it alert on errors and on
   `"status":"degraded"`. See `docs/operations.md`, "Health check".
-- **Check `X-Forwarded-For` on Render:** request limits use its first entry. See `docs/operations.md`,
-  "Request limits".
+- **Request limits on Render:** done 2026-12-24 in code; they now use the address Cloudflare sets. See
+  `docs/operations.md`, "Request limits".
 - **Free plan sleep:** Render's free service sleeps after 15 idle minutes, and a sweep running when it sleeps fails.
   If sweeps fail this way, the plan that stays on is $7 a month (Render's pricing, December 2026).
 
@@ -220,14 +220,13 @@ The git half was tested on 2026-12-24. The Render half needs the app online.
 ### F3.3e Send the regulator letters, and read two sites' terms
 
 1. Open `docs/link-permission-requests.md`. Fill in the [brackets] in each draft.
-2. Send each one through the contact route on that body's policy page: RBI and MAS (link permission), SEBI (notice
+2. Send each one through the contact route on that body's policy page: RBI, MAS and NPCI (link permission), SEBI (notice
    only) and the FCA (consent for the automated link check).
-3. When RBI or MAS says yes, tell Claude: its `linking` changes to allowed in `backend/lib/sources.py`. When the FCA
+3. When RBI, MAS or NPCI says yes, tell Claude: its `linking` changes to allowed in `backend/lib/sources.py`. When the FCA
    says yes, its `automated` changes to allowed.
-4. Read NPCI's disclaimer page and FATF's terms page in a browser. Note what they allow in
-   `docs/official-sources.md`.
+4. Done 2026-12-24: NPCI's and FATF's terms were read and noted in `docs/official-sources.md`. NPCI needs permission.
 
-**Done when:** all four are sent and the NPCI and FATF rows are confirmed. The replies can come later.
+**Done when:** all five are sent. The replies can come later.
 
 ### F9.4a Legal review of privacy, terms and contact
 
