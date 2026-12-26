@@ -1,0 +1,187 @@
+[
+ {
+  "title": "RBI directions require automatic ₹100-a-day compensation when failed payments are reversed late",
+  "category": "regulation",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Reserve Bank of India"
+  ],
+  "summary": "The Reserve Bank of India issued customer protection directions for digital payments on 24 December 2026, and they took effect immediately. When a failed domestic payment covered by the rules is not reversed within the set time, the customer must get ₹100 for each day of delay. The money must be credited without the customer having to complain.",
+  "impact": "Deadlines depend on the payment type: one day after the transaction for UPI and IMPS transfers, and five days for UPI merchant payments and failed cash withdrawals. Third-party UPI apps must also let users raise complaints inside the app.",
+  "who_affected": "Customers with failed domestic digital payments, and the banks, wallets and payment companies that must reverse them.",
+  "buyer": "Banks, wallets and UPI apps (heads of payment operations and compliance)",
+  "product_idea": "A failed-payment clock that tracks each reversal deadline and credits compensation automatically",
+  "product_idea_detail": "A service that matches failed payments across UPI, IMPS, cards and cash machines, applies the right deadline and triggers the daily credit when it is missed. Banks and wallets would pay to avoid breaches and support calls. Build deadline tracking for UPI first.",
+  "source_url": "https://www.business-standard.com/finance/news/new-rbi-rules-100-daily-compensation-delayed-digital-payment-reversals-126122500111_1.html",
+  "source_name": "Business Standard",
+  "published_date": "2026-12-25",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Based on a news report of the directions. The article does not say whether days are calendar or working days, or whether the ₹100 compensation is new."
+  }
+ },
+ {
+  "title": "Nexi says hackers stole payment transaction data, including card details and some security codes",
+  "category": "outage",
+  "severity": 4,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "Nexi"
+  ],
+  "summary": "Italian payments group Nexi said it had established with a high degree of certainty that some payment transaction data, including card details, was stolen. Nexi detected the incident on 10 December 2026 and disclosed it in a company blog post dated 21 December. Nexi says the incident is contained.",
+  "impact": "Card security codes were compromised in a limited number of cases, and contact details in even fewer. Nexi says the data alone cannot complete payments that need app or biometric approval. It has stepped up anti-fraud checks and told authorities and card networks.",
+  "who_affected": "Cardholders whose payment transaction data was taken, and the banks that must watch for misuse.",
+  "buyer": "Card issuers and payment processors (fraud and incident response teams)",
+  "product_idea": "A breach-response tool that turns a list of exposed cards into targeted protection",
+  "product_idea_detail": "A tool that takes exposed card records from a processor, scores each by what was taken, and prompts the issuer to replace the card or tighten checks. Issuers would pay to cut fraud without reissuing every card. Build the scoring and customer alert first.",
+  "source_url": "https://brecorder.com/news/40455315/hackers-stole-payment-data-in-cyber-incident-at-italys-nexi-company-blog-says",
+  "source_name": "Business Recorder (Reuters)",
+  "published_date": "2026-12-25",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Mostly the company's own account, reported by Reuters. The report gives no number of people affected; figures may change."
+  }
+ },
+ {
+  "title": "Germany's Hanseatic Bank keeps its app and online banking offline over Christmas for technical updates",
+  "category": "outage",
+  "severity": 3,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "Hanseatic Bank"
+  ],
+  "summary": "Hanseatic Bank customers in Germany cannot use its app or online banking over the Christmas holidays. The bank says it is making technical updates to improve security and reliability. It expects access to return after the holidays but has given no exact date.",
+  "impact": "Customers cannot check transactions or change card settings and spending limits online, and new online applications are paused. Card payments and cash withdrawals still work. Cards locked in the app beforehand stay blocked until the customer contacts the bank.",
+  "who_affected": "Hanseatic Bank credit card and savings customers who manage their money online.",
+  "buyer": "Card issuers and digital banks (heads of digital banking and customer support)",
+  "product_idea": "A standby self-service page for essential card controls during long maintenance",
+  "product_idea_detail": "A small, separately hosted service that lets customers unlock a card, see recent transactions and move savings while the main app is down. Banks would pay to reduce calls and complaints. Build card unlock with strong identity checks first.",
+  "source_url": "https://euroweeklynews.com/world-news/germany-news/german-bank-keeps-app-offline-over-christmas-as-customers-lose-access-to-accounts.html",
+  "source_name": "Euro Weekly News",
+  "published_date": "2026-12-25",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Based on one news report of the bank's notice; the return date is not set."
+  }
+ },
+ {
+  "title": "WalletConnect says intruders accessed personal details of some people who paid with WalletConnect Pay",
+  "category": "outage",
+  "severity": 3,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "WalletConnect",
+   "Reown"
+  ],
+  "summary": "WalletConnect disclosed that an unauthorised party accessed some of its internal systems on 21 and 22 December 2026. Personal details of some WalletConnect Pay users who had made a payment were exposed. So were contact details and project IDs of some customers, partners and developers.",
+  "impact": "The company did not say how many people were affected or which personal details were taken. It found no evidence that wallet connections or transactions were compromised, but warned that phishing messages may use accurate personal details. The investigation continues.",
+  "who_affected": "Some people who paid through WalletConnect Pay, and some users of the WalletConnect and Reown dashboards.",
+  "buyer": "Crypto payment providers and wallets (security and trust teams)",
+  "product_idea": "A verified-message check that shows whether a security alert really came from the payment provider",
+  "product_idea_detail": "A lookup inside the wallet where users can confirm that a message was sent by the provider, with a warning when it was not. Wallets and payment firms would pay to limit phishing after a breach. Build the in-wallet message log first.",
+  "source_url": "https://crypto.news/walletconnect-breach-pay-user-dashboard-data/",
+  "source_name": "crypto.news",
+  "published_date": "2026-12-24",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The company's own disclosure, reported by crypto.news. The number of people affected is not known and may change."
+  }
+ },
+ {
+  "title": "Maine approves 139 claims from Bitcoin ATM scam victims, who should recover about 71% of losses",
+  "category": "customer_pain",
+  "severity": 4,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "Bitcoin Depot"
+  ],
+  "summary": "Maine has so far approved 139 claims from people who lost money in scams that used Bitcoin Depot kiosks. The payments come from a $1.9 million state settlement with the company. Those victims reported more than $2.6 million in losses and are expected to recover about 71% of it.",
+  "impact": "The average payment is expected to be more than $13,600. Maine now limits kiosk transactions to $1,000 a day, caps fees and requires operators to refund scam victims. A state regulator said most operators have since removed their machines from Maine.",
+  "who_affected": "People in Maine scammed through crypto kiosks; the victims in the state's data were aged 20 to 94.",
+  "buyer": "Crypto kiosk operators and money transmitters (heads of compliance and fraud)",
+  "product_idea": "A scam check that pauses risky cash-to-crypto deposits before the money leaves",
+  "product_idea_detail": "A kiosk and app step that asks who told the customer to pay, checks the receiving wallet and holds suspicious deposits for a call back. Operators would pay to reduce refunds they must cover. Build the hold and call-back flow first.",
+  "source_url": "https://wgme.com/news/i-team/maine-victims-lost-millions-in-bitcoin-atm-scam-heres-how-much-theyre-getting-back",
+  "source_name": "CBS13 WGME",
+  "published_date": "2026-12-17",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Claims data was obtained by the TV station. More claims may be approved, so figures may change."
+  }
+ },
+ {
+  "title": "Singapore police recover about US$3.84 million in stolen crypto within six hours of a report",
+  "category": "outage",
+  "severity": 3,
+  "market": "Singapore",
+  "confidence": "official",
+  "companies": [
+   "Singapore Police Force",
+   "Tether"
+  ],
+  "summary": "Singapore police received a report on 25 November 2026 that a cryptocurrency management system had been accessed without permission. About US$4 million in crypto had been moved out of the victim's wallets. Working with Tether, police recovered 3,837,149 USDT within six hours of the report.",
+  "impact": "Police say about 96% of the reported loss was saved. The funds were traced across several wallets and blockchain networks, and had been converted to USDT and gathered in a single wallet. The police statement does not say how the system was accessed.",
+  "who_affected": "The unnamed victim, and others who hold crypto and need a fast response after a theft.",
+  "buyer": "Crypto custodians, exchanges and corporate treasuries (heads of security)",
+  "product_idea": "A rapid-response kit that traces stolen crypto and sends freeze requests to issuers and police",
+  "product_idea_detail": "A tool that packages wallet addresses, transaction records and a tracing map into one report the moment a theft is detected. Custodians would pay because recovery depends on speed. Build the evidence pack and issuer contact list first.",
+  "source_url": "https://www.police.gov.sg/media-hub/news/2026/12/20261224_police_recover_more_than_usd_3.8_million_in_stolen_cryptocurrency_within_six_hours_through_close_collaboration_with_industry_partner_tether",
+  "source_name": "Singapore Police Force",
+  "published_date": "2026-12-24",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Police statement. It does not say who the victim is or how the system was accessed."
+  }
+ },
+ {
+  "title": "Persia International Bank asks a UK court for administration, nearly 15 months after sanctions returned",
+  "category": "industry",
+  "severity": 3,
+  "market": "UK",
+  "confidence": "official",
+  "companies": [
+   "Persia International Bank",
+   "Bank of England"
+  ],
+  "summary": "Persia International Bank told the Bank of England on 22 December 2026 that its board had petitioned the court for an administration order. UK sanctions were reimposed on the bank on 29 September 2025. Its regulator also restricted its business that day, including limits on taking deposits.",
+  "impact": "If the court agrees, the UK deposit protection scheme will pay eligible deposits up to £120,000, or up to £240,000 for joint accounts where permitted. Payouts must follow the sanctions that apply. The Bank of England's statement does not say what caused the filing beyond the challenges the bank faces.",
+  "who_affected": "Depositors of Persia International Bank, a UK subsidiary of Bank Mellat and Bank Tejarat.",
+  "buyer": "Deposit protection schemes, insolvency firms and banks (heads of operations and sanctions compliance)",
+  "product_idea": "A payout tool that checks deposit eligibility and sanctions rules together when a bank fails",
+  "product_idea_detail": "A service that takes a failed bank's customer file, applies protection limits, screens for sanctions and shows each depositor their status. Administrators and protection schemes would pay for faster, safer payouts. Build the combined eligibility check first.",
+  "source_url": "https://www.bankofengland.co.uk/news/2026/december/bank-of-england-statement-persia-international-bank-plc",
+  "source_name": "Bank of England",
+  "published_date": "2026-12-22",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Official statement. The court had not yet decided, and the statement does not say sanctions caused the filing."
+  }
+ }
+]
