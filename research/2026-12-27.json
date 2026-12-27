@@ -1,0 +1,163 @@
+[
+  {
+    "title": "Pune police probe a ₹92.54 crore cyber fraud at Bank of Maharashtra involving 57 banks",
+    "category": "outage",
+    "severity": 5,
+    "market": "India",
+    "confidence": "reported",
+    "companies": [
+      "Bank of Maharashtra"
+    ],
+    "summary": "Pune police are investigating a ₹92.54 crore cyber fraud at Bank of Maharashtra. The attackers allegedly compromised the bank's systems for authorising and authenticating transactions to get into corporate customers' accounts. The stolen money was moved through 1,113 transactions involving 57 banks.",
+    "impact": "Investigators are examining nearly 60,000 accounts. Around 30 people have been questioned, but no arrests had been made at the time of the report. The full extent of the operation is not yet clear.",
+    "who_affected": "Corporate customers of the bank whose accounts were accessed, and the 57 banks involved in the transactions.",
+    "buyer": "Banks (heads of transaction banking, fraud and security)",
+    "product_idea": "An independent check that holds unusual bulk payouts even when they look properly approved",
+    "product_idea_detail": "A monitor that sits outside the bank's approval system and pauses payouts when a corporate account suddenly pays many new accounts at many banks. Banks would pay because an attacker who controls the approval system can approve their own payments. Build the new-payee burst alert and call-back step first.",
+    "source_url": "https://www.nationalheraldindia.com/national/pune-police-widen-bank-of-maharashtra-fraud-probe-as-money-trail-spans-57-banks",
+    "source_name": "National Herald",
+    "published_date": "2026-12-25",
+    "key_date": null,
+    "key_date_label": null,
+    "existing_solutions": [],
+    "source_review": {
+      "verdict": "safe",
+      "note": "Early police account, credited to PTI inputs; the method is alleged and figures may change. The report does not mention any money recovered."
+    }
+  },
+  {
+    "title": "Bank of India halts online and mobile fund transfers after an attempted cyber breach",
+    "category": "outage",
+    "severity": 4,
+    "market": "India",
+    "confidence": "reported",
+    "companies": [
+      "Bank of India"
+    ],
+    "summary": "Bank of India temporarily stopped fund transfers and the adding of new payees on its retail internet banking, retail mobile banking and corporate internet banking. It had detected an attempted breach in the transaction process of its Universal Application, and believed some customers' login details might have been exposed.",
+    "impact": "The bank called the step a precaution and said it had acted to protect affected customers. It said that, on current information, the incident had no significant effect on domestic operations, financial results or business continuity. A detailed assessment is under way.",
+    "who_affected": "Bank of India retail and corporate customers who send money online, especially those whose login details may have been exposed.",
+    "buyer": "Banks (heads of digital banking and customer security)",
+    "product_idea": "A targeted lockdown tool that protects exposed customers without stopping transfers for everyone",
+    "product_idea_detail": "A service that scores each login for signs of compromise and limits only risky accounts, with a quick way to re-verify and get transfers back. Banks would pay to avoid switching off a whole channel. Build the risk list and re-verification flow first.",
+    "source_url": "https://www.tribuneindia.com/news/business/bank-of-india-suspends-digital-fund-transfers-after-cyber-alert-sbi-life-spots-suspicious-activity/amp/?utm=relatedarticles",
+    "source_name": "The Tribune",
+    "published_date": "2026-12-25",
+    "key_date": null,
+    "key_date_label": null,
+    "existing_solutions": [],
+    "source_review": {
+      "verdict": "safe",
+      "note": "Mostly the bank's own account. The page shows an update time of 25 December, not a first publication time, and does not say whether services are back. The link is the page's mobile version."
+    }
+  },
+  {
+    "title": "Maybank takes its Maybank2u website offline until further notice and cuts online transfer limits",
+    "category": "outage",
+    "severity": 4,
+    "market": "Global",
+    "confidence": "reported",
+    "companies": [
+      "Maybank"
+    ],
+    "summary": "Malaysia's Maybank has kept its Maybank2u web banking site offline until further notice, citing precautions against evolving cyber incidents. It first planned nightly maintenance until 4 January 2027, then extended the downtime to the morning of 26 December 2026, and then removed the end time.",
+    "impact": "The MAE app, cash machines and branches still work. From 26 December, the daily limit for FPX online payments falls from RM50,000 to RM30,000. Overseas transfer limits depend on the customer's existing limit: RM100,000 falls to RM30,000, and RM150,000 falls to RM50,000.",
+    "who_affected": "Maybank customers who bank through the website, and those who make large online or overseas transfers.",
+    "buyer": "Banks (heads of digital channels and customer communication)",
+    "product_idea": "A service-status page that shows customers what still works, the current limits and other ways to pay",
+    "product_idea_detail": "A hosted page and alert feed that lists each banking channel, its current limits and the best alternative for each task. Banks would pay to cut support calls during long outages. Build the status page with limit changes and alerts first.",
+    "source_url": "https://soyacincau.com/2026/12/26/maybank2u-web-down-further-notice-mae-still-available-xrs/",
+    "source_name": "SoyaCincau",
+    "published_date": "2026-12-26",
+    "key_date": null,
+    "key_date_label": null,
+    "existing_solutions": [],
+    "source_review": {
+      "verdict": "safe",
+      "note": "The article describes no specific attack on Maybank. Malaysia is not one of the site's markets, so the market is set to Global. The site may have come back since."
+    }
+  },
+  {
+    "title": "Expense platform Spendesk says an intruder viewed names, IBANs and account balances",
+    "category": "outage",
+    "severity": 4,
+    "market": "EU",
+    "confidence": "reported",
+    "companies": [
+      "Spendesk"
+    ],
+    "summary": "French expense management company Spendesk had an intrusion on 13 December 2026 and first contacted customers on 15 December. On 17 December it found the access was wider than first thought and included a tool that produces spending statistics. It says names, email addresses, IBANs and account balance information were viewed.",
+    "impact": "Spendesk says individual card transactions and card numbers did not leak and customer funds were not accessed. An earlier customer email also listed card delivery addresses and supplier invoice contacts as possibly accessible. The company has informed the French data protection authority and filed a complaint. It has not said how many companies or people are affected.",
+    "who_affected": "Businesses that use Spendesk, and the people connected to them whose details were viewed.",
+    "buyer": "Finance teams at small and mid-sized companies, and the expense platforms that serve them",
+    "product_idea": "A supplier bank-detail check that flags changed IBANs before a business pays an invoice",
+    "product_idea_detail": "A tool that compares each invoice's bank details with past payments and asks for confirmation through a known contact when they change. Finance teams would pay because leaked names and IBANs can make fake invoices more convincing. Build the change alert for one accounting system first.",
+    "source_url": "https://fuitesinfos.fr/article/2026-12-24-spendesk",
+    "source_name": "Fuites Infos",
+    "published_date": "2026-12-24",
+    "key_date": null,
+    "key_date_label": null,
+    "existing_solutions": [],
+    "source_review": {
+      "verdict": "safe",
+      "note": "Company's own account, on a French breach-news site that says its article was drafted with AI help and checked by an editor. The article was revised on 25 December, and the company's two statements list different data, so the scope may change."
+    }
+  },
+  {
+    "title": "Revolut and Monzo make up nearly 26% of fraud and scam complaints taken to the UK ombudsman",
+    "category": "customer_pain",
+    "severity": 4,
+    "market": "UK",
+    "confidence": "reported",
+    "companies": [
+      "Revolut",
+      "Monzo",
+      "Barclays",
+      "NatWest",
+      "Lloyds",
+      "Financial Ombudsman Service"
+    ],
+    "summary": "Revolut and Monzo together accounted for nearly 26% of the fraud and scam complaints escalated to the UK's Financial Ombudsman Service in the 12 months to September. NatWest, Lloyds, Barclays and HSBC together accounted for 35%. The figures come from a freedom of information request.",
+    "impact": "Revolut had 5,590 complaints, more than any other UK financial institution. Barclays had 3,236 and Monzo 3,228. The share of Revolut cases upheld has improved to under a third for non-APP fraud and under a quarter for APP scams. Revolut and Monzo both defend their record on fraud.",
+    "who_affected": "UK customers who lost money to fraud or scams and disagreed with their bank's decision.",
+    "buyer": "Banks and payment apps (heads of fraud operations and complaints)",
+    "product_idea": "A claims assistant that explains a fraud refund decision and shows what evidence is missing",
+    "product_idea_detail": "A tool that guides customers through a fraud claim, collects evidence and gives a clear reason for each decision. Banks and apps would pay to settle more cases before they reach the ombudsman. Build the evidence checklist and decision letter for push payment scams first.",
+    "source_url": "https://www.irishtimes.com/business/2026/12/26/revolut-and-monzo-account-for-a-quarter-of-uk-bank-fraud-complaints/",
+    "source_name": "The Irish Times (Financial Times)",
+    "published_date": "2026-12-26",
+    "key_date": null,
+    "key_date_label": null,
+    "existing_solutions": [],
+    "source_review": {
+      "verdict": "safe",
+      "note": "Counts are not adjusted for customer numbers and cover only cases taken to the ombudsman. The article says 'the 12 months to September' without giving the year."
+    }
+  },
+  {
+    "title": "Massachusetts sues pay-advance app EarnIn, alleging its loans exceed the state's interest rate cap",
+    "category": "customer_pain",
+    "severity": 4,
+    "market": "US",
+    "confidence": "reported",
+    "companies": [
+      "EarnIn"
+    ],
+    "summary": "The Massachusetts attorney general has sued EarnIn, an app that advances wages before payday. The lawsuit alleges that the app makes loans at rates above the state's legal cap and creates a debt trap similar to payday loans. The case was filed in Suffolk County Superior Court in December 2026.",
+    "impact": "The Boston Globe reports that nearly 174,000 people have used EarnIn in Massachusetts. One user it features usually pays $15 to $20 a month in fees, and $3.99 to $8.99 for each instant transfer. EarnIn says that taking these options away would push people towards costlier products.",
+    "who_affected": "People in Massachusetts who use EarnIn to get money before payday.",
+    "buyer": "Pay-advance apps, employers and payroll providers (product and compliance leads)",
+    "product_idea": "A fee meter that shows the yearly cost of each pay advance and puts the cheapest option first",
+    "product_idea_detail": "A component for pay-advance apps that turns fees into a yearly rate, tracks monthly spending on them and shows the cheapest transfer first. Apps would pay to lower their legal risk. Build the cost display and monthly fee alert first.",
+    "source_url": "https://www.bostonglobe.com/2026/12/26/metro/earnin-earned-wage-access-app-lawsuit/",
+    "source_name": "The Boston Globe",
+    "published_date": "2026-12-26",
+    "key_date": null,
+    "key_date_label": null,
+    "existing_solutions": [],
+    "source_review": {
+      "verdict": "safe",
+      "note": "These are allegations in a new lawsuit, not findings by a court. The fee figures are one user's experience, not data from the complaint or the company."
+    }
+  }
+]
