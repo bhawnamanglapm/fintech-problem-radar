@@ -1,0 +1,169 @@
+[
+ {
+  "title": "Maybank Singapore will repay customers after S$227,000 is moved from 138 accounts without permission",
+  "category": "outage",
+  "severity": 4,
+  "market": "Singapore",
+  "confidence": "reported",
+  "companies": [
+   "Maybank Singapore",
+   "Monetary Authority of Singapore"
+  ],
+  "summary": "Maybank Singapore says a cyber incident on its Maybank2u SG web banking platform affected about 1,160 account holders. Of these, 138 had unauthorised transfers totalling S$227,000. The bank noticed unusual activity on 24 December 2026, has restricted the platform since 25 December, and will reimburse customers whose money was moved.",
+  "impact": "The bank temporarily tightened transfer limits for all individual and corporate customers. Mobile banking, cards and ATMs still work. The bank gave no date for full web banking access, and warned of scammers offering to restore customers' digital access.",
+  "who_affected": "About 1,160 Maybank Singapore account holders, and individual and corporate customers who use its web banking or need higher transfer limits.",
+  "buyer": "Banks (heads of digital banking, fraud and customer operations)",
+  "product_idea": "A breach-response hub that shows each customer if they are affected, what is repaid and which messages are real",
+  "product_idea_detail": "A page inside the bank's mobile app that gives each customer their own status, repayment progress and a way to check whether a message really came from the bank. Banks would pay to cut call volumes and follow-on scams. Build the personal status page and message checker first.",
+  "source_url": "https://www.malaymail.com/news/singapore/2026/12/28/maybank-singapore-to-reimburse-customers-after-cyber-breach-hits-1160-over-rm700000-moved-without-authorisation/248687",
+  "source_name": "Malay Mail",
+  "published_date": "2026-12-28",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Maybank Singapore's own figures, reported by Malay Mail via CNA; numbers may change. This is separate from the Maybank2u Malaysia story sent on 27 December."
+  }
+ },
+ {
+  "title": "Saraswat Bank pauses mobile banking, internet banking and its website after a cyber incident",
+  "category": "outage",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Saraswat Bank"
+  ],
+  "summary": "Saraswat Bank, an Indian cooperative lender, temporarily suspended mobile banking, internet banking and its website on 27 December 2026. It said this was a precaution after a cyber incident. The bank said no customer account was affected and that services would return once security measures were complete.",
+  "impact": "Both retail and corporate customers lost these digital channels. The bank did not describe the incident or say when services would be back.",
+  "who_affected": "Saraswat Bank's retail and corporate customers who use its mobile or internet banking.",
+  "buyer": "Cooperative and smaller banks (heads of IT, security and digital banking)",
+  "product_idea": "A stand-by, read-only banking channel for smaller banks to switch on when the main one is paused",
+  "product_idea_detail": "A separately hosted service that shows balances as of the last safe copy, urgent contacts and live status while the main app and website are off. Smaller banks would pay because they rarely have a spare channel. Build the status page and last-known balance view first.",
+  "source_url": "https://gulfnews.com/world/asia/india/saraswat-bank-suspends-digital-services-cyber-incident-1.500797385",
+  "source_name": "Gulf News",
+  "published_date": "2026-12-27",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The bank's own statement that no account was affected; the situation may have changed since 27 December. The date shown is the page's last-updated date."
+  }
+ },
+ {
+  "title": "CSB Bank finds unauthorised transactions in some customer accounts and suspects a cyber incident",
+  "category": "outage",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "CSB Bank"
+  ],
+  "summary": "CSB Bank, a private lender based in Kerala, told stock exchanges on 24 December 2026 that it had found unauthorised transactions in some customer accounts and suspected a cyber incident. It temporarily suspended some digital banking services, which it said were working again by the time of the filing.",
+  "impact": "The bank said it had taken steps to protect affected customers and that the incident had no material impact on its finances. It did not say how many customers were affected, how much money was involved or whether any transactions were reversed.",
+  "who_affected": "CSB Bank customers with unauthorised transactions in their accounts, and those who use its digital banking.",
+  "buyer": "Banks (heads of fraud, disputes and customer service)",
+  "product_idea": "A dispute tracker that records when a customer reported fraud and shows when to expect an answer",
+  "product_idea_detail": "A tool that time-stamps each fraud report, explains the customer's liability position and shows the status of the refund. Banks would pay for fewer escalations and a clean record of when each report arrived. Build the time-stamped report and status page first.",
+  "source_url": "https://cybersecuritynews.com/csb-bank-cyber-incident/",
+  "source_name": "Cyber Security News",
+  "published_date": "2026-12-24",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Based on the bank's stock exchange filing. That there was no material impact is the bank's own claim, and the cause is not confirmed."
+  }
+ },
+ {
+  "title": "EU bans transactions with crypto exchange KuCoin Global, with a wind-down period to 7 January",
+  "category": "industry",
+  "severity": 4,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "KuCoin"
+  ],
+  "summary": "The EU added Peken Global Limited, which runs KuCoin's main platform, to its Russia sanctions list from 18 December 2026. People and companies covered by EU rules may no longer deal with it, except to wind down existing relationships by 7 January 2027. KuCoin disagrees with the decision and plans to seek a review.",
+  "impact": "KuCoin says the rules cover deposits and withdrawals, and that European banks and exchanges may block transfers. The measure is a transaction ban, not an asset freeze. KuCoin EU, a separate Austrian company, is not named in the regulation.",
+  "who_affected": "EU citizens and companies that use KuCoin Global, and EU banks and exchanges that handle transfers to or from it.",
+  "buyer": "Crypto platforms, banks and payment firms (heads of sanctions compliance)",
+  "product_idea": "A sanctions change alert that finds customers with exposure to a newly listed platform and guides their exit",
+  "product_idea_detail": "A service that watches sanctions lists, matches new names to wallets and past transfers, and gives affected customers a dated exit checklist. Compliance teams would pay because the wind-down window can be only a few weeks. Build the list watch and customer match first.",
+  "source_url": "https://bsc.news/news/kucoin-kcs-eu-sanctions-transaction-ban",
+  "source_name": "BSCN",
+  "published_date": "2026-12-19",
+  "key_date": "2027-01-07",
+  "key_date_label": "other",
+  "existing_solutions": [
+   "Chainalysis",
+   "TRM Labs",
+   "Elliptic"
+  ],
+  "source_review": {
+   "verdict": "safe",
+   "note": "A crypto news site reporting EU Council Regulation 2026/2846; the regulation itself was not opened. What the ban covers for deposits and withdrawals is KuCoin's own description."
+  }
+ },
+ {
+  "title": "Incident at tech provider CU*Answers hits an Iowa credit union; three others report similar outages",
+  "category": "outage",
+  "severity": 4,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "CU*Answers",
+   "MEMBERS1st Community Credit Union",
+   "TruNorth Federal Credit Union",
+   "Quest Federal Credit Union",
+   "Notre Dame Federal Credit Union"
+  ],
+  "summary": "A cybersecurity incident at CU*Answers, which runs online banking for US credit unions, disrupted digital services from 18 December 2026. MEMBERS1st Community Credit Union in Iowa was affected, and credit unions in Michigan, Ohio and Indiana reported similar outages. CU*Answers has not confirmed that all four share one cause.",
+  "impact": "Mobile apps, online banking and bill pay were unavailable for days at some of them, and services were returning in stages when the report was published on 23 December. MEMBERS1st said it would reimburse members for resulting fees, including third-party charges.",
+  "who_affected": "Members of the four credit unions who rely on mobile banking and online bill pay.",
+  "buyer": "Credit unions (heads of operations, digital banking and vendor risk)",
+  "product_idea": "A fee-refund and bill-rescue service for members when a credit union's tech provider goes down",
+  "product_idea_detail": "A tool that finds members with bills due during an outage, offers another way to pay, and collects claims for late fees. Credit unions would pay to keep members and cut manual refund work. Build the due-bill alert and simple fee claim form first.",
+  "source_url": "https://dysruptionhub.com/cu-answers-credit-union-cyberattack/",
+  "source_name": "DysruptionHub",
+  "published_date": "2026-12-23",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "One specialist news site. CU*Answers has not confirmed that the four outages share a cause, or said whether member data was taken. Services may be back by now."
+  }
+ },
+ {
+  "title": "Chase refunds a UK scam victim only half her money, as her payments fell outside refund rules",
+  "category": "customer_pain",
+  "severity": 4,
+  "market": "UK",
+  "confidence": "reported",
+  "companies": [
+   "Chase",
+   "Santander",
+   "Remitly"
+  ],
+  "summary": "Which? reports on a UK customer who says she lost £140,000 to an investment scam and was later targeted by a recovery scam. With legal support, she got 50% of her money back from Chase. It refused more because the payments were not covered by the reimbursement rules introduced in 2024. Santander, which had stopped one payment and twice told her she was being scammed, did not reimburse her.",
+  "impact": "Her payments went to an account in her own name in Singapore, set up by the scammers, and to Chase and Remitly accounts used for overseas payments. Which? cites regulator data showing 166,100 of about 528,400 scam claims made between October 2024 and June 2026 were outside the rules' scope.",
+  "who_affected": "UK scam victims whose payments fall outside the reimbursement rules, including vulnerable customers.",
+  "buyer": "Banks and money transfer firms (heads of fraud and vulnerable customers)",
+  "product_idea": "A check before overseas transfers that tells customers when refund rules won't protect the payment",
+  "product_idea_detail": "A step before a high-risk overseas transfer that says in plain words that the money may not be refunded, adds a cooling-off period, and brings in a trained person for repeat payments. Banks would pay to cut losses and complaints. Build the protection notice and repeat-payment trigger first.",
+  "source_url": "https://www.which.co.uk/news/article/fraudsters-built-my-trust-directed-and-coached-me.-i-lost-140000-aCsNf3y1iiRp",
+  "source_name": "Which?",
+  "published_date": "2026-12-21",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "One person's account, reported by Which?. The article does not say what the 50% from Chase is a share of, or how many of the out-of-scope claims were overseas payments."
+  }
+ }
+]
