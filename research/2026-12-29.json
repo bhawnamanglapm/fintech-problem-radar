@@ -1,0 +1,191 @@
+[
+ {
+  "title": "HDFC Bank merchants face soundbox and app disruption after a fault at an outside software provider",
+  "category": "outage",
+  "severity": 3,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "HDFC Bank"
+  ],
+  "summary": "HDFC Bank said on 28 December 2026 that some services for merchants were disrupted by a problem at an external software provider. Soundboxes, which announce payments aloud, and merchant app access, used to verify transactions, were affected. The bank said there was no cyber incident involving its systems.",
+  "impact": "Payments through static UPI QR codes still went through, and net banking and mobile banking worked normally. But the affected services are the ones merchants use to confirm a payment. The report does not say how many merchants were affected. The bank said it was working with the provider to restore the services.",
+  "who_affected": "Some HDFC Bank merchant services were affected, so merchants who rely on a soundbox or the merchant app to confirm payments may have been hit.",
+  "buyer": "Banks and merchant acquirers (heads of merchant payments and vendor risk)",
+  "product_idea": "A back-up payment confirmation for shops that works when the soundbox or merchant app provider fails",
+  "product_idea_detail": "A second, independent route that sends each payment confirmation by SMS or a simple web page when the main provider stops responding. Acquirers would pay to keep shops accepting QR payments during a vendor fault. Build the failure detector and SMS fallback for one acquirer first.",
+  "source_url": "https://www.businesstoday.in/industry/banks/story/hdfc-bank-says-no-cyber-attack-after-merchant-services-face-disruption-from-third-party-provider-575925-2026-12-28",
+  "source_name": "Business Today",
+  "published_date": "2026-12-28",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The bank's own account; the provider is not named and the report does not say how many merchants were affected. Services may have been restored since."
+  }
+ },
+ {
+  "title": "Texas-based Frost Bank starts restoring its app and online banking after an outage that began on Sunday",
+  "category": "outage",
+  "severity": 3,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "Frost Bank"
+  ],
+  "summary": "Frost Bank's app, online banking and website went down on the evening of Sunday 27 December 2026. On Monday a bank spokesperson said some services were starting to come back. The bank did not say which ones, name a cause or give a time for full recovery.",
+  "impact": "Customers trying to use the digital channels saw a service unavailable message. In-person service stayed available. Some customers asked publicly whether it was a cyberattack; the report says nothing so far shows that it was.",
+  "who_affected": "Frost Bank customers who use its app or online banking.",
+  "buyer": "Regional banks (heads of digital banking and customer communication)",
+  "product_idea": "An outage page for regional banks that says what is down, what still works and how to make urgent payments",
+  "product_idea_detail": "A status page hosted away from the bank's own site, with a live list of working channels and SMS updates. Regional banks would pay to cut call volumes and rumours during an outage. Build the page and the SMS sign-up first.",
+  "source_url": "https://startupfortune.com/frost-bank-starts-restoring-app-and-online-banking-after-texas-outage/",
+  "source_name": "Startup Fortune",
+  "published_date": "2026-12-29",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [
+   "Atlassian Statuspage"
+  ],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The report draws on other local news outlets. No cause is known, it is unclear whether cards or ATMs were affected, and services may be back since. Page date is 29 December, India time."
+  }
+ },
+ {
+  "title": "Standard Chartered online and mobile banking disrupted in several Asian and African markets",
+  "category": "outage",
+  "severity": 4,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "Standard Chartered"
+  ],
+  "summary": "Standard Chartered customers in markets including Singapore, Hong Kong, Malaysia and Kenya had trouble using online and mobile banking on 28 December 2026. The bank said its investigations so far found the problem was not related to cybersecurity.",
+  "impact": "Recovery varied by market. The bank said digital banking was back in Singapore, Malaysia and Kenya, and several services were restored in Hong Kong. It also warned customers in the UAE that criminals may use the disruption to run scams.",
+  "who_affected": "Standard Chartered customers in the affected markets who use online or mobile banking.",
+  "buyer": "Banks operating in several countries (heads of digital banking and technology resilience)",
+  "product_idea": "A tool that shows which countries share the same banking systems, so one fault doesn't take down several",
+  "product_idea_detail": "A map of shared platforms by market, with drills that test whether one country can keep running when a shared part fails. Multi-country banks would pay to limit the spread of an outage. Build the dependency map for login and payments first.",
+  "source_url": "https://gulfnews.com/business/banking/standard-chartered-hit-by-second-banking-outage-in-december-1.500798853",
+  "source_name": "Gulf News",
+  "published_date": "2026-12-28",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The bank's early finding, reported via Reuters. The report calls this the bank's second outage in December; it reported no similar disruption in the UAE this time."
+  }
+ },
+ {
+  "title": "Coinbase says a deposit bug was used to take company funds; trackers flag $86 million in withdrawals",
+  "category": "outage",
+  "severity": 3,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "Coinbase"
+  ],
+  "summary": "Coinbase confirmed that a bug in how it processes deposits was exploited on 25 December 2026 to take corporate funds. It called the amount small and gave no figure. Blockchain tracker Lookonchain reported that 40 wallets withdrew more than $86 million, but Coinbase has not said whether those withdrawals are linked to the bug.",
+  "impact": "Coinbase said the bug is fixed, customer funds were not affected and nobody gained access to its systems or accounts. It said it is trying to recover the money.",
+  "who_affected": "Coinbase itself, as the funds were its own; the company says customers were not affected.",
+  "buyer": "Crypto exchanges and wallets (heads of risk, treasury and engineering)",
+  "product_idea": "A safety check that holds large withdrawals when credited deposits don't match the money that really arrived",
+  "product_idea_detail": "A separate service that compares each credited deposit with the blockchain and pauses linked withdrawals when they disagree. Exchanges would pay because a deposit bug can drain funds quickly. Build the matching check for one stablecoin first.",
+  "source_url": "https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/",
+  "source_name": "BleepingComputer",
+  "published_date": "2026-12-26",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The $86 million comes from blockchain trackers, not Coinbase, which has not confirmed any link. 'No customer impact' is the company's own claim. Separate from the AU10TIX vendor breach already on the site."
+  }
+ },
+ {
+  "title": "Hackers reportedly reach settlement accounts tied to over 50 Chinese payment firms through business software",
+  "category": "outage",
+  "severity": 4,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "Kingdee",
+   "Yonyou",
+   "People's Bank of China"
+  ],
+  "summary": "Chinese outlet Caixin reported that hackers using AI tools breached settlement accounts linked to more than 50 third-party payment institutions in China. They reportedly got in through companies' business management (ERP) and office software, then sent unapproved transfer instructions directly to banks. The latest wave was on the night of 24 December 2026.",
+  "impact": "At least one company lost several million yuan, according to a payment industry source cited by Caixin. Most affected companies reportedly used software from Kingdee or Yonyou. Kingdee advised customers to pause direct bank payment links until extra checks were in place, and China's central bank issued a warning.",
+  "who_affected": "Payment firms and other companies in China whose business software sends payment instructions straight to their banks.",
+  "buyer": "Banks and payment firms (heads of corporate payments, treasury and fraud)",
+  "product_idea": "An approval step outside the business software for payments sent straight from a company's systems to its bank",
+  "product_idea_detail": "A separate app where a second person confirms new payees and unusual amounts before the bank acts, even if the business software is compromised. Banks and treasury teams would pay to close this gap. Build the new-payee check for one bank connection first.",
+  "source_url": "https://dailypioneer.com/business/over-50-chinese-payment-firms-hit-with-ai-powered-cyberattack-caixin-reports",
+  "source_name": "The Pioneer",
+  "published_date": "2026-12-27",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Rests on one outlet, Caixin, citing industry sources, and read here through The Pioneer, not Caixin itself. The loss figure comes from one unnamed source. Market is Global because China is not a site option."
+  }
+ },
+ {
+  "title": "Bank of Cyprus restores web banking and insurance services after a suspected cyberattack",
+  "category": "outage",
+  "severity": 2,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "Bank of Cyprus"
+  ],
+  "summary": "Bank of Cyprus reported suspicious activity, possibly linked to a cyberattack, on 27 December 2026. It affected its web banking, its Joey app and some insurance services. On 28 December it said all services were working normally again. The bank said the incident seemed to be part of a wider, automated cyberattack attempt around the world.",
+  "impact": "Some insurance apps were also switched off as a precaution. The bank said it had contained the incident and had so far found no sign of a personal data leak or unauthorised transactions. A communications official urged people not to click links or messages claiming to come from the bank, as fraudsters may exploit such periods.",
+  "who_affected": "Bank of Cyprus customers who use web banking, the Joey app or its insurance apps.",
+  "buyer": "Banks (heads of fraud, security and customer communication)",
+  "product_idea": "A way for customers to check whether a message about an outage really came from their bank",
+  "product_idea_detail": "A checker inside the banking app and on a back-up web page, where customers paste a message and see if the bank sent it. Banks would pay to cut scams that follow an incident. Build the message checker for SMS and email first.",
+  "source_url": "https://cyprus-mail.com/2026/12/28/bank-of-cyprus-restores-services-after-suspected-cyberattack",
+  "source_name": "Cyprus Mail",
+  "published_date": "2026-12-28",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The bank also told Cyprus Mail it had a temporary technical problem, so the cyberattack is suspected, not confirmed. 'No data leak' is its finding so far."
+  }
+ },
+ {
+  "title": "Indian Bank takes internet banking offline after bot attacks, then restores it on 23 December",
+  "category": "outage",
+  "severity": 3,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Indian Bank"
+  ],
+  "summary": "Indian Bank said it temporarily shut its internet banking after bot-based cyberattacks sent a huge volume of malicious requests from addresses in India and abroad. It called this a precaution to prevent fraud. The service was fully back in the early hours of 23 December 2026.",
+  "impact": "Customers could not use internet banking during the shutdown, but the bank said its IndSMART mobile app kept working. The bank did not say whether any customer information was compromised, and has reported no financial loss.",
+  "who_affected": "Indian Bank customers who rely on internet banking.",
+  "buyer": "Banks (heads of digital banking and security)",
+  "product_idea": "A bot filter for bank logins that lets known customers in during an attack instead of closing the whole service",
+  "product_idea_detail": "A layer in front of internet banking that recognises trusted devices and slows or blocks the rest when bot traffic jumps. Banks would pay to avoid shutting a whole channel. Build the trusted-device lane for existing customers first.",
+  "source_url": "https://www.nationpress.com/business/indian-bank-net-banking-back-after-bot-attacks",
+  "source_name": "NationPress",
+  "published_date": "2026-12-23",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [
+   "Cloudflare Bot Management",
+   "Akamai Bot Manager"
+  ],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The bank's own statement. The report does not say when the shutdown began, and 'no loss' means none has been reported."
+  }
+ }
+]
