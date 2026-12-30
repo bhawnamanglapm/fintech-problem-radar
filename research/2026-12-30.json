@@ -1,0 +1,215 @@
+[
+ {
+  "title": "SBI's October data breach affected 4,280 customers, India's government tells parliament",
+  "category": "outage",
+  "severity": 3,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "State Bank of India"
+  ],
+  "summary": "India's finance ministry told the Lok Sabha that a State Bank of India cybersecurity breach in October 2026 affected 4,280 customers. The national cyber agency CERT-In had found some SBI records exposed on the dark web and alerted the bank. Earlier reports put the number of exposed records at about 3.75 lakh (375,000).",
+  "impact": "The written reply did not say what personal or financial data was exposed, or explain the gap between the two figures. The minister said the incident had no material impact on SBI's operations or finances. SBI commissioned an independent forensic investigation.",
+  "who_affected": "The 4,280 SBI customers counted as affected, who the ministry says were told by SMS, email and WhatsApp.",
+  "buyer": "Banks (heads of data protection, security and customer communication)",
+  "product_idea": "A breach notice service that tells each bank customer exactly which of their details leaked and what to do next",
+  "product_idea_detail": "A secure page, opened from the bank's app, that lists the exposed data types for that customer and the steps to take. Banks would pay to cut calls and show clear notification records. Build the notice template and the delivery log first.",
+  "source_url": "https://dailypioneer.com/business/sbi-data-breach-4280-customers-affected-govt-leaves-key-questions-unanswered",
+  "source_name": "The Pioneer",
+  "published_date": "2026-12-29",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The 4,280 figure is the government's; the 3.75 lakh figure comes from earlier reports and is not reconciled with it."
+  }
+ },
+ {
+  "title": "Singapore wealth manager Endowus says client data was taken through a security vendor's access",
+  "category": "outage",
+  "severity": 3,
+  "market": "Singapore",
+  "confidence": "reported",
+  "companies": [
+   "Endowus",
+   "Nightfall"
+  ],
+  "summary": "Endowus said on 29 December 2026 that an unauthorised party misused access held by its data security vendor, Nightfall, to download internal files. Some files held clients' personal information. The vendor told Endowus on 24 December, the day of the download, and Endowus confirmed on 28 December that client information was included.",
+  "impact": "Endowus said it found no sign of unauthorised transactions or of access to its app, website, client accounts, passwords or money. The report does not say how many clients are affected or which details were taken. Endowus has told Singapore's financial and data protection regulators.",
+  "who_affected": "Endowus clients whose personal information was in the files; the company says it has emailed them.",
+  "buyer": "Wealth platforms and fintechs (heads of security and vendor risk)",
+  "product_idea": "A monitor that limits what outside security tools can download and cuts their access when behaviour changes",
+  "product_idea_detail": "Many vendors hold broad, standing access to company files. The tool would list that access, set download limits and cut off a vendor that suddenly pulls many files. Fintechs would pay to contain vendor breaches. Start with one file storage service and simple volume alerts.",
+  "source_url": "https://kelo.com/2026/12/29/endowus-says-vendor-breach-exposed-client-data-no-sign-of-account-access/",
+  "source_name": "Reuters via KELO",
+  "published_date": "2026-12-29",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Endowus's own account. Nightfall had not replied to Reuters when the report was published."
+  }
+ },
+ {
+  "title": "Police complaint says ₹3.63 crore left Jio Payments Bank in 17 minutes through a vendor's system",
+  "category": "outage",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Jio Payments Bank"
+  ],
+  "summary": "A police complaint alleges that criminals broke into an outside vendor's system on 19 December 2026 and sent about ₹3.63 crore from Jio Payments Bank to accounts at other banks. It describes 111 unauthorised instant (IMPS) transfers in about 17 minutes. Navi Mumbai cyber police registered a case on 24 December.",
+  "impact": "The transfers allegedly used virtual accounts given to the bank's business correspondent agents. They were flagged the same afternoon, but the vendor's system was shut down only after all 111 had gone through. About ₹68 lakh has reportedly been frozen.",
+  "who_affected": "Jio Payments Bank and the business correspondent agents whose virtual accounts were allegedly used.",
+  "buyer": "Payments banks and banks with agent networks (heads of fraud risk)",
+  "product_idea": "An automatic brake that pauses instant transfers from agent accounts when their speed or total value jumps",
+  "product_idea_detail": "The bank sets limits on transfers per minute and total value for each vendor connection. A breach of the limit pauses that connection until a person approves it. Banks would pay to cap losses from a vendor break-in. Build the rule engine for one vendor connection first.",
+  "source_url": "https://bfsi.eletsonline.com/jio-payments-bank-cyber-fraud/",
+  "source_name": "Elets BFSI",
+  "published_date": "2026-12-27",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Allegations from a police complaint; the article carries no on-record statement from the bank. Another report gives the count as roughly 110 transfers."
+  }
+ },
+ {
+  "title": "SBI's digital banking services resume at 3 am after an overnight disruption",
+  "category": "outage",
+  "severity": 3,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "State Bank of India"
+  ],
+  "summary": "State Bank of India's digital banking services were disrupted on the night of 28 December 2026. The bank said its YONO app was back at 11:22 pm, but other digital services stayed affected. It moved its expected restoration time several times before confirming at 3:01 am on 29 December that services had resumed.",
+  "impact": "Customers were pointed to ATMs and UPI Lite during the disruption. The problem was described only as technical, and the report does not say how many customers were affected. It says no link has been established with recent cyber incidents at other banks.",
+  "who_affected": "SBI customers trying to use its digital banking services that night.",
+  "buyer": "Large banks (heads of digital operations and customer communication)",
+  "product_idea": "An outage update tool that gives customers an honest recovery window and the payment routes that still work",
+  "product_idea_detail": "The tool would draw on past incidents to suggest a realistic recovery range instead of a deadline that keeps moving, then publish it with working alternatives. Banks would pay to reduce calls and complaints. Start with a manual dashboard and message templates.",
+  "source_url": "https://www.freepressjournal.in/business/sbi-digital-banking-services-restored-after-overnight-technical-glitch",
+  "source_name": "The Free Press Journal",
+  "published_date": "2026-12-29",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [
+   "Atlassian Statuspage"
+  ],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The cause and the number of customers affected are not known. The page shows an updated time only, 29 December."
+  }
+ },
+ {
+  "title": "RBI proposes cutting the notice NBFCs must give before closing a branch from three months to two",
+  "category": "regulation",
+  "severity": 2,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Reserve Bank of India"
+  ],
+  "summary": "The Reserve Bank of India has published draft rules that would shorten the advance notice non-banking finance companies (NBFCs) give before closing a branch from three months to two. Lenders that do not take deposits could choose between direct customer messages and newspaper advertisements. Comments are open until 19 January 2027.",
+  "impact": "Deposit-taking NBFCs would have to do both: message customers by SMS or email, or by letter where contact details are missing, and publish newspaper notices. NBFCs would also have to keep state-wise branch lists on their websites and display closure notices at the affected branch throughout the notice period.",
+  "who_affected": "NBFCs that plan to close branches, and the customers who use those branches.",
+  "buyer": "NBFCs (heads of compliance and branch operations)",
+  "product_idea": "A branch closure manager for NBFCs that sends the notices, updates the branch list and keeps the proof",
+  "product_idea_detail": "The user enters a closure date; the tool works out the notice deadline, sends SMS and email, creates letters for customers without contact details and stores evidence. NBFCs would pay to avoid missed steps. Build the timeline and message log first, and treat the rules as a draft.",
+  "source_url": "https://business-standard.com/finance/news/rbi-proposes-easing-nbfc-branch-closure-norms-cuts-notice-to-two-months-126122901065_1.html",
+  "source_name": "Business Standard",
+  "published_date": "2026-12-29",
+  "key_date": "2027-01-19",
+  "key_date_label": "comments_close",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "A draft, not a final rule. Linked to a news report because RBI pages can't be linked yet."
+  }
+ },
+ {
+  "title": "EU regulators name 19 technology providers as critical to the financial sector",
+  "category": "regulation",
+  "severity": 3,
+  "market": "EU",
+  "confidence": "official",
+  "companies": [
+   "European Banking Authority",
+   "European Securities and Markets Authority",
+   "EIOPA"
+  ],
+  "summary": "The three European supervisory authorities (EBA, EIOPA and ESMA) published their second yearly list of critical technology providers under the EU's digital resilience law, DORA, on 16 December 2026. The 19 names include Amazon Web Services, Google Cloud, Microsoft, Bloomberg and FIS.",
+  "impact": "Listed providers come under joint EU oversight, which looks at whether their risk management and governance support the financial sector's resilience. Two entries change from the 2025 list with effect from 2027, each replaced by another company in the same group: one at Oracle and one at Digital Realty.",
+  "who_affected": "The 19 designated providers, and EU financial firms that depend on them.",
+  "buyer": "Banks, payment firms and insurers in the EU (heads of technology risk)",
+  "product_idea": "A supplier map that shows which of a fintech's services depend on EU-designated critical providers",
+  "product_idea_detail": "The tool would match a firm's supplier register against the official list, including group company names, and flag services that rest on one provider. EU fintechs would pay to save work on their DORA registers. Start with a spreadsheet upload and name matching.",
+  "source_url": "https://eba.europa.eu/publications-and-media/press-releases/eba-eiopa-and-esma-designate-19-ict-third-party-providers-critical-based-their-2026-dora-designation",
+  "source_name": "European Banking Authority",
+  "published_date": "2026-12-16",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Published 14 days ago, so the site may skip it as too old."
+  }
+ },
+ {
+  "title": "US consumers sent about 387,400 debt collection complaints in 2025, often over debts they say aren't theirs",
+  "category": "customer_pain",
+  "severity": 3,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "Consumer Financial Protection Bureau"
+  ],
+  "summary": "The US Consumer Financial Protection Bureau received about 387,400 debt collection complaints in 2025, or 6% of all its complaints, according to its latest yearly report. The most common problem was attempts to collect a debt the consumer said they did not owe.",
+  "impact": "Within that most common problem, over half of the complaints said the debt was not theirs and over a third said it came from identity theft. About 14% of debt collection complaints involved credit card debt. The source says the bureau announced no new public enforcement actions that year.",
+  "who_affected": "US consumers contacted about debts, especially those who say the debt is not theirs or results from identity theft.",
+  "buyer": "Debt collectors, lenders and buy now pay later firms (heads of collections and compliance)",
+  "product_idea": "A check that confirms a debt belongs to the right person before a collector makes first contact",
+  "product_idea_detail": "The tool would compare the debt file with identity and fraud signals, and hold accounts that look mismatched or linked to identity theft. Collectors would pay to cut disputes and complaints. Test it on one lender's past disputes to see how many it would have caught.",
+  "source_url": "https://www.consumerfinancemonitor.com/2026/12/23/cfpb-releases-2026-fdcpa-annual-report-complaints-remain-high-but-bureaus-debt-collection-enforcement-and-regulatory-activities-have-changed-significantly/",
+  "source_name": "Consumer Finance Monitor",
+  "published_date": "2026-12-23",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Figures are for 2025. Complaints are what consumers reported, not proven cases. The source is a law firm blog summarising the bureau's report."
+  }
+ },
+ {
+  "title": "Binance users in France, Spain, Italy and Poland face account closure on 31 December",
+  "category": "industry",
+  "severity": 4,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "Binance"
+  ],
+  "summary": "Binance accounts in France, Spain, Italy and Poland are due to close on 31 December 2026, according to a report published on 18 December. The exchange has no licence under the EU's crypto rules, MiCA, and the grace period for unlicensed firms ended on 1 July. It withdrew its application in Greece in June.",
+  "impact": "Users in the four countries can withdraw but cannot deposit or trade. Emails to French users say crypto left after the deadline will be treated as inactive under the terms of use; Binance has not said publicly what that means. The report says users still holding crypto there also pay a balance fee.",
+  "who_affected": "Binance users in France, Spain, Italy and Poland who still hold crypto on the exchange.",
+  "buyer": "Licensed crypto exchanges and wallet providers in the EU (heads of growth and onboarding)",
+  "product_idea": "A guided move for users of a closing crypto exchange, from the old account to a licensed one or their own wallet",
+  "product_idea_detail": "The tool would list each holding, check that the new provider is licensed and supports the coin, and walk the user through a small test transfer first. Licensed exchanges would pay for each completed move. Build it for one exchange and the most widely held coins.",
+  "source_url": "https://finance.yahoo.com/markets/crypto/articles/binance-users-4-eu-countries-202841091.html",
+  "source_name": "BeInCrypto via Yahoo Finance",
+  "published_date": "2026-12-18",
+  "key_date": "2026-12-31",
+  "key_date_label": "other",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Single report from 18 December; plans may have changed since. The deadline is tomorrow, so review this one first."
+  }
+ }
+]
