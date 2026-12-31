@@ -1,0 +1,217 @@
+[
+ {
+  "title": "TSB's app and online banking go down for several hours in the UK",
+  "category": "outage",
+  "severity": 3,
+  "market": "UK",
+  "confidence": "reported",
+  "companies": [
+   "TSB"
+  ],
+  "summary": "TSB's internet and mobile banking stopped working on the morning of 30 December 2026. The bank blamed an operational issue and said digital services were restored at around midday.",
+  "impact": "Customers reported being unable to reach their money or see statements. DownDetector logged more than 700 problem reports at one stage. TSB gave no further detail on the cause.",
+  "who_affected": "TSB customers who rely on the app or website; the report says more than five million were unable to use them.",
+  "buyer": "Retail banks (heads of digital operations and resilience)",
+  "product_idea": "A read-only backup view of balances and recent payments that stays up when a bank's main app fails",
+  "product_idea_detail": "A small separate service that keeps a recent copy of balances and transactions and opens when the main app is down. Banks would pay to cut call volumes and worry during outages. Start with balances only, clearly marked with the time of the last update.",
+  "source_url": "https://www.newshub.co.uk/economy/2026/12/30/tsb-online-and-app-banking-restored-after-outage/",
+  "source_name": "NewsHub",
+  "published_date": "2026-12-30",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The five million figure is the report's, with no source given, and TSB has not confirmed it. The cause may become clearer later."
+  }
+ },
+ {
+  "title": "Vestwell breach exposes personal data of about 675,000 people in the US",
+  "category": "outage",
+  "severity": 4,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "Vestwell"
+  ],
+  "summary": "Vestwell, which runs workplace retirement and savings programmes, disclosed a breach affecting about 675,416 people in the US. It found on 30 November 2026 that an outsider had got into its platform and obtained personal information. Written notices began on 11 December.",
+  "impact": "The exposed data is reported to include names, addresses, email addresses, Social Security numbers, dates of hire and dates of birth. Vestwell is offering 24 months of free credit monitoring, and people must enrol within 90 days of the date on their letter.",
+  "who_affected": "People whose personal information was held by Vestwell for workplace retirement or savings plans.",
+  "buyer": "Retirement and payroll platforms (heads of security and data protection)",
+  "product_idea": "A tool that finds and removes personal data of inactive savers that a retirement platform no longer needs",
+  "product_idea_detail": "The tool would match stored records against account status and legal retention periods, then mask or delete what is not needed. Platforms would pay to shrink the damage of any breach. Start with a report of how many inactive accounts still hold full Social Security numbers.",
+  "source_url": "https://www.claimdepot.com/data-breach/vestwell-2026-12",
+  "source_name": "Claim Depot",
+  "published_date": "2026-12-21",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Claim Depot is a class action information site, not a news outlet; it cites notices filed with state attorneys general and says some exposed data types are not yet disclosed."
+  }
+ },
+ {
+  "title": "Instarem will close its consumer transfers and Amaze card on 31 January 2027",
+  "category": "industry",
+  "severity": 4,
+  "market": "Singapore",
+  "confidence": "reported",
+  "companies": [
+   "Instarem",
+   "Nium",
+   "Monetary Authority of Singapore"
+  ],
+  "summary": "Nium said on 18 December 2026 that Instarem's consumer business, including remittances and the Amaze card, will end on 31 January 2027. Services had been suspended since 2 December after irregular activity was detected. Nium said it began evaluating the closure earlier in 2026.",
+  "impact": "New transfers and Amaze card payments are no longer possible, and the app is view-only. Nearly 30,000 customers had been refunded their wallet balances at the time of the note, and Nium says it is working to refund the remaining balances in full. It says no customer funds or personal information were compromised.",
+  "who_affected": "Instarem and Amaze consumer customers; small business customers are being moved to another Nium platform.",
+  "buyer": "Wallet and remittance providers (heads of operations and customer support)",
+  "product_idea": "A wind-down kit that helps a wallet provider refund every customer and show each one their refund status",
+  "product_idea_detail": "The kit would collect payout details, convert leftover currencies and points, and give each customer a refund tracker. Providers and regulators both want an orderly closure. Build the refund status page and the list of unreachable customers first.",
+  "source_url": "https://sg.news.yahoo.com/instarem-shutter-consumer-business-amaze-091118997.html",
+  "source_name": "The Straits Times via Yahoo News Singapore",
+  "published_date": "2026-12-18",
+  "key_date": "2027-01-31",
+  "key_date_label": "other",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The safety of funds and data is Nium's own statement; its investigation continues and MAS has yet to review the findings."
+  }
+ },
+ {
+  "title": "Singapore customer says a payment to an Aspire account had not arrived after six working days",
+  "category": "customer_pain",
+  "severity": 2,
+  "market": "Singapore",
+  "confidence": "user_complaint",
+  "companies": [
+   "Aspire",
+   "Instarem",
+   "Monetary Authority of Singapore"
+  ],
+  "summary": "A customer wrote to The Straits Times about a payment into a business account at Aspire that had not arrived after six working days, and about Instarem being unavailable. In a reply posted on 29 December 2026, Singapore's financial regulator said it is following up with both providers.",
+  "impact": "The writer learned the payment was on hold only by asking the client who sent it. The regulator expects providers to update customers promptly on delays and on the status of their funds, but gave no deadline. The cause of the Aspire delay was not stated.",
+  "who_affected": "Small businesses that receive client payments through non-bank payment accounts.",
+  "buyer": "Business payment platforms (heads of payments operations and customer support)",
+  "product_idea": "An automatic alert that tells the receiver when an incoming payment is on hold and what happens next",
+  "product_idea_detail": "When a payment is held for checks, the platform would message the receiver with the status, the expected time and any document needed. Platforms would pay for fewer support contacts and complaints. Start with one alert when a payment is held for more than a day.",
+  "source_url": "https://thetechrevolutionist.com/2026/12/singapore-mas-payment-delays-instarem-aspire.html",
+  "source_name": "The Tech Revolutionist",
+  "published_date": "2026-12-30",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Based on one customer's published letter. The report does not include a response from Aspire or say whether the payment has since arrived."
+  }
+ },
+ {
+  "title": "RBI revokes licences of eight NBFCs as digital lending app complaints reach 8,936 in April-November",
+  "category": "industry",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Reserve Bank of India"
+  ],
+  "summary": "India's finance minister told the Lok Sabha on 28 December 2026 that the RBI had revoked the licences of eight NBFCs. The reasons given were breaches of RBI guidelines and fraud involving outsourced entities. The RBI's SACHET portal received 8,936 complaints against digital lending apps between April and November 2026.",
+  "impact": "The report puts earlier totals at 2,298 complaints in the 2025-26 financial year and 3,965 in 2024-25. The names of the eight NBFCs and the penalties they face were not disclosed.",
+  "who_affected": "People who borrow through digital lending apps, and lenders that rely on outsourced partners.",
+  "buyer": "NBFCs and banks that lend through partner apps (heads of compliance and partnerships)",
+  "product_idea": "A partner monitor that tracks complaints, app listings and conduct of each outsourced lending agent",
+  "product_idea_detail": "A dashboard that scores every lending partner on complaints and rule breaches and flags the worst for review. Lenders would pay to catch problems before the regulator does. Start by collecting complaints and app store reviews for each partner.",
+  "source_url": "https://inc42.com/buzz/amid-rising-digital-lending-fraud-rbi-revokes-8-nbfc-licences-fm-sitharaman/",
+  "source_name": "Inc42",
+  "published_date": "2026-12-28",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The report does not say when the eight licences were revoked. Separate from the 36 cancelled registrations and the 66,772 loan app complaints sent earlier. SACHET also takes other kinds of reports, so the count may not be limited to lending apps."
+  }
+ },
+ {
+  "title": "From 1 January, Indian banks need not send SMS alerts for electronic transactions of ₹500 or less",
+  "category": "regulation",
+  "severity": 3,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "Reserve Bank of India"
+  ],
+  "summary": "Under Reserve Bank of India rules taking effect on 1 January 2027, banks need not text customers about electronic transactions of ₹500 or less. Instant SMS alerts stay mandatory above ₹500. Banks may still send alerts for smaller amounts but cannot charge for them.",
+  "impact": "Customers may no longer get a text for small debits, so they may need to check their banking app. Email alerts remain mandatory where a customer has registered an email address.",
+  "who_affected": "Bank customers in India who rely on SMS alerts to spot unauthorised small payments.",
+  "buyer": "Banks and payment apps (heads of fraud and customer communication)",
+  "product_idea": "A daily digest that groups small debits and highlights any payee the customer has not paid before",
+  "product_idea_detail": "Instead of one text per payment, the customer gets a single evening summary with a button to report a problem. Banks would pay to save message costs without losing early fraud reports. Test the digest with customers who make many small UPI payments.",
+  "source_url": "https://business-standard.com/amp/finance/personal-finance/financial-changes-from-january-2027-fraud-cover-sms-alerts-and-new-rules-126123000531_1.html",
+  "source_name": "Business Standard",
+  "published_date": "2026-12-30",
+  "key_date": "2027-01-01",
+  "key_date_label": "takes_effect",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The news report does not name the RBI circular."
+  }
+ },
+ {
+  "title": "Bitcoin.Tax treats its full customer database as stolen after backups are accessed",
+  "category": "outage",
+  "severity": 4,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "Bitcoin.Tax",
+   "Coinbase"
+  ],
+  "summary": "Crypto tax service Bitcoin.Tax disclosed on 29 December 2026 that attackers used stolen credentials to reach its cloud database backups between 14 and 25 December. The company cannot confirm which files were copied, so it is treating the full database as stolen.",
+  "impact": "The data may include names, email addresses, hashed passwords, transaction histories, exchange API keys and Coinbase access tokens. The company says exchange connections are read-only and cannot move funds, and that it has invalidated the Coinbase tokens. It has not said how many customers are affected.",
+  "who_affected": "Bitcoin.Tax customers, especially those who linked exchange accounts; they are advised to delete the related API keys.",
+  "buyer": "Crypto tax and portfolio apps (heads of security and product)",
+  "product_idea": "A one-click service that finds and revokes every exchange key a customer has shared with outside apps",
+  "product_idea_detail": "The service would list a customer's active exchange connections, flag those tied to a breached app and guide the customer through removal. Exchanges and wallets could offer it as a safety feature. Start with a guided checklist for the largest exchanges.",
+  "source_url": "https://crypto.news/bitcoin-tax-data-breach-customer-records/",
+  "source_name": "crypto.news",
+  "published_date": "2026-12-30",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The read-only claim is the company's own. The number of customers affected has not been disclosed."
+  }
+ },
+ {
+  "title": "Bank of Lithuania temporarily bars NomuPay Europe from taking on new clients",
+  "category": "industry",
+  "severity": 3,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "NomuPay Europe",
+   "Nomu Pay Limited",
+   "Bank of Lithuania"
+  ],
+  "summary": "The Bank of Lithuania announced on 18 December 2026 that payment institution NomuPay Europe must not take on new clients or provide payment services to them for now. After an inspection, it suspected possible breaches of anti-money laundering and terrorist financing requirements. This is an interim measure, not a sanction, and no finding of a breach has been announced.",
+  "impact": "The restriction lasts until the central bank decides otherwise, and no later than 31 May 2027. The announcement does not say how existing clients are affected.",
+  "who_affected": "Merchants planning to join NomuPay Europe; the order covers only new clients.",
+  "buyer": "Merchants and payment platforms that depend on licensed payment institutions (heads of payments and risk)",
+  "product_idea": "A watch service that alerts merchants when a regulator restricts one of their payment providers",
+  "product_idea_detail": "The service would check regulator notices across the EU each day, match them to a merchant's providers and suggest a backup. Merchants and platforms would pay to avoid a sudden loss of payment acceptance. Start with public notices from three EU regulators.",
+  "source_url": "https://efri.io/nomupay-europe-bank-of-lithuania-new-clients/",
+  "source_name": "EFRI",
+  "published_date": "2026-12-22",
+  "key_date": "2027-05-31",
+  "key_date_label": "other",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "EFRI campaigns for fraud victims, so it is not a neutral news outlet. It invited NomuPay to comment and shows no reply to the measure yet."
+  }
+ }
+]
