@@ -1,0 +1,185 @@
+[
+ {
+  "title": "ICICI Bank's app and net banking go down on the last day of the year; bank blames a technical issue",
+  "category": "outage",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "ICICI Bank"
+  ],
+  "summary": "ICICI Bank customers had trouble using its internet and mobile banking on 31 December 2026. The bank said the cause was an internal technical issue, not a cyber breach. It later said its corporate and retail net banking platforms were fully working again; that statement did not mention the mobile app.",
+  "impact": "The disruption fell on the last day of the month, when many companies pay salaries, and people familiar with the matter said it affected salary payouts at some firms. Complaints on Downdetector covered the mobile app, login and online banking.",
+  "who_affected": "ICICI Bank customers using its app or net banking, and some companies paying salaries that day.",
+  "buyer": "Payroll platforms and corporate banking teams (heads of payments)",
+  "product_idea": "A payroll backup that moves a salary run to a second bank when the main bank's net banking is down",
+  "product_idea_detail": "The tool would hold a pre-approved salary file with two banks and switch when the first one fails on pay day. Employers and payroll platforms would pay to avoid late salaries. Start with an alert and a one-click resend through the second bank.",
+  "source_url": "https://www.business-standard.com/industry/banking/icici-bank-internet-mobile-banking-outage-imobile-app-service-disruptions-cybersecurity-126123100480_1.html",
+  "source_name": "Business Standard",
+  "published_date": "2026-12-31",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The cause is the bank's own statement; the report says a link to a cyber incident could not be established either way. The salary impact comes from unnamed people."
+  }
+ },
+ {
+  "title": "Italian financial firms tell customers of data theft months after an attack on a shared IT provider",
+  "category": "outage",
+  "severity": 4,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "Xchanging Italy",
+   "DXC Technology",
+   "Eurizon",
+   "Saxo SIM"
+  ],
+  "summary": "Reuters reports that dozens of Italian financial firms were hit by a cyberattack on Xchanging Italy, an IT provider owned by DXC Technology. People familiar with the matter put the attack in late September and early October 2026. Customers were only recently told that their data was stolen.",
+  "impact": "Eurizon told clients that some personal data on their mutual fund holdings was taken through a sub-contractor it did not name. Saxo SIM said addresses and social security numbers were among the stolen data, but that accounts and login details were not directly affected. Italy's data protection authority is investigating.",
+  "who_affected": "Customers of the affected firms; one source put the number of firms at about 30.",
+  "buyer": "Banks and asset managers (heads of supplier risk and data protection)",
+  "product_idea": "A shared incident desk that tells every client firm of a hacked supplier whose data was taken, and when to notify",
+  "product_idea_detail": "When a supplier is breached, the desk would match the stolen records to each client firm, track notification deadlines and prepare customer letters. Firms would pay to cut the delay between theft and warning. Start with a deadline tracker and a letter template for one regulator.",
+  "source_url": "https://www.insurancejournal.com/news/international/2026/12/31/897567.htm",
+  "source_name": "Reuters via Insurance Journal",
+  "published_date": "2026-12-31",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The timing and the figure of about 30 firms come from unnamed sources. DXC did not respond to requests for comment, and the authority gave no number of firms."
+  }
+ },
+ {
+  "title": "Nine registered crypto platforms in India have closed; panel not told what happened to customer assets",
+  "category": "industry",
+  "severity": 4,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "FIU-IND"
+  ],
+  "summary": "A parliamentary finance committee report presented on 29 December 2026 says nine of 54 registered crypto service providers have stopped operating or wound up. The committee said it has not been told what happened to their customers' assets.",
+  "impact": "The committee said it had not been told of any law that makes platforms keep customer assets in trust or apart from their own money. It is also unclear how customers' claims would rank if a platform became insolvent. The committee asks the government to examine asset segregation, certified proof of reserves and an industry-funded protection fund; its recommendations are not binding.",
+  "who_affected": "Customers of the closed platforms, and users of India's other registered crypto platforms.",
+  "buyer": "Crypto exchanges (heads of compliance and finance)",
+  "product_idea": "A regular proof-of-reserves check that lets each customer confirm their own balance was counted",
+  "product_idea_detail": "The service would compare an exchange's wallets with what it owes customers, have an auditor sign the result, and give each user a private check. Exchanges would pay to win trust before any rule arrives. Build the reconciliation report for one exchange first.",
+  "source_url": "https://www.cryptotimes.io/2026/12/29/crypto-user-funds-unprotected-in-india-as-9-exchanges-shut-parliament-panel-finds/",
+  "source_name": "The Crypto Times",
+  "published_date": "2026-12-29",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The 54 figure dates from March 2026; the same report mentions 55 registered providers in October. It is a news report on the committee's findings, and the committee's own document was not opened."
+  }
+ },
+ {
+  "title": "Singapore banks may add login checks, lower transfer limits or pause some online services",
+  "category": "industry",
+  "severity": 3,
+  "market": "Singapore",
+  "confidence": "reported",
+  "companies": [
+   "Association of Banks in Singapore"
+  ],
+  "summary": "The Association of Banks in Singapore said on 30 December 2026 that banks have strengthened their cyber defences after recent attacks. As a precaution they may add authentication checks, lower transaction limits or temporarily suspend certain online services.",
+  "impact": "The association accepts that these steps may inconvenience customers. It said banks will compensate account losses caused by a breach of their own defences or those of their outsourced providers. Other losses will be assessed case by case, with goodwill payouts considered.",
+  "who_affected": "People and businesses in Singapore who rely on online banking.",
+  "buyer": "Banks (heads of digital channels and customer communication)",
+  "product_idea": "A notice service that warns customers early when a limit or service change will affect a payment they have planned",
+  "product_idea_detail": "The service would check scheduled payments and usual habits against a new limit or pause, then suggest another route before the payment fails. Banks would pay to reduce complaints and calls. Start with scheduled transfers that exceed a newly lowered limit.",
+  "source_url": "https://www.malaymail.com/news/singapore/2026/12/30/singapore-banks-may-introduce-additional-security-checks-temporarily-suspend-some-online-services-amid-cyber-threats/248974",
+  "source_name": "Malay Mail",
+  "published_date": "2026-12-30",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "These are possible precautions, not confirmed changes. Malay Mail is citing AsiaOne."
+  }
+ },
+ {
+  "title": "Alleged fraud ring used AI face-swapping on video calls to pose as a Polish bank's staff",
+  "category": "customer_pain",
+  "severity": 4,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [],
+  "summary": "Ukrainian prosecutors allege that a group used face-swapping software on video calls to pose as bank employees and target customers of a Polish bank. Authorities announced the case on 29 December 2026. Four people have been notified of suspicion, and the investigation is open.",
+  "impact": "The group allegedly had access to the bank's customer database and warned people that their money was at risk. Customers were then persuaded to approve transfers of their savings to accounts the group controlled. Total losses and the number of victims have not been disclosed.",
+  "who_affected": "Customers of the Polish bank, which has not been named.",
+  "buyer": "Banks (heads of fraud prevention and customer contact)",
+  "product_idea": "An in-app check that shows a customer whether the bank is really calling them at that moment",
+  "product_idea_detail": "The banking app would show a live banner saying whether a staff member is on a call with the customer, so a face on a video call proves nothing by itself. Banks would pay to cut impersonation losses. Start with a simple yes or no call status screen.",
+  "source_url": "https://www.techtimes.co.uk/ukraine-ai-face-swapping-polish-bank-fraud-1811554",
+  "source_name": "Tech Times UK",
+  "published_date": "2026-12-30",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "All of this is an allegation by Ukrainian authorities; nothing has been proven, and losses are not disclosed."
+  }
+ },
+ {
+  "title": "Police in Northern Ireland warn after two bank impersonation scams cost more than £800,000",
+  "category": "customer_pain",
+  "severity": 4,
+  "market": "UK",
+  "confidence": "reported",
+  "companies": [],
+  "summary": "Police in Northern Ireland issued a warning after two recently reported banking scams led to combined losses of more than £800,000. Targets believed they were talking to real customer service advisers from their bank.",
+  "impact": "Fraudsters pose as bank staff by phone, text or email and claim there is suspicious activity. They ask for approval codes, send people to fake bank websites, or tell them to approve payments to move money to safety. Detectives are trying to help the victims recover their money.",
+  "who_affected": "The police warning is for individuals and organisations across Northern Ireland; the victims of the two scams are not described.",
+  "buyer": "Business banking providers (heads of fraud prevention)",
+  "product_idea": "A hold on large payments to new payees until a second person at the business confirms by another channel",
+  "product_idea_detail": "When a new payee and an unusually large amount appear together, the bank would pause the payment and ask a second named contact to confirm in the app. Banks would pay to avoid refunds and disputes. Start with small business accounts and one payment threshold.",
+  "source_url": "https://www.loveballymena.online/post/police-issue-urgent-banking-scam-warning-after-two-incidents-result-in-losses-of-more-than-800-000",
+  "source_name": "Love Ballymena",
+  "published_date": "2026-12-23",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Local news report of a police statement. It gives no split between the two cases and names no bank."
+  }
+ },
+ {
+  "title": "VyStar Credit Union's call centre and mobile app disrupted by a fault at an outside provider",
+  "category": "outage",
+  "severity": 2,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "VyStar Credit Union"
+  ],
+  "summary": "VyStar Credit Union said an issue at a third-party service provider temporarily disrupted calls to its contact centre on the morning of 31 December 2026. It also affected the mobile app for some members. The credit union was still working on remaining app problems when the report was published.",
+  "impact": "Some members had trouble with the app on the day before a holiday closure. Online banking on the web, the chat service and branches kept working. The provider was not named.",
+  "who_affected": "VyStar members who use the mobile app or needed to phone the credit union.",
+  "buyer": "Credit unions (heads of member services and supplier management)",
+  "product_idea": "A status page that tells members which channels still work when a supplier fails",
+  "product_idea_detail": "The page would watch each channel and point members to the ones still open, such as web banking, chat or a nearby branch. Credit unions would pay for fewer repeat calls. Start with a hosted page and a text alert that staff can trigger.",
+  "source_url": "https://www.news4jax.com/news/local/2026/12/31/vystar-credit-union-third-party-service-outage-disrupts-contact-center-mobile-app-for-some-users/",
+  "source_name": "News4JAX",
+  "published_date": "2026-12-31",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [
+   "Atlassian Statuspage"
+  ],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Based on VyStar's own statement; no number of affected members is given, and the app may have been fully restored since."
+  }
+ }
+]
