@@ -1,0 +1,215 @@
+[
+ {
+  "title": "Italian IT provider CSE takes online banking offline until 4 January; about 5 million customers affected",
+  "category": "outage",
+  "severity": 5,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "CSE Consorzio Servizi Bancari"
+  ],
+  "summary": "CSE, which runs IT systems for more than 200 banks and financial intermediaries, took internet-facing banking services offline at 6 pm Italian time on 31 December 2026. It plans to restore them at 7 am on 4 January 2027. CSE calls this a precaution to allow extra maintenance after hacking attempts around Christmas.",
+  "impact": "Customers cannot make transfers or other online transactions through their banks' websites or apps, though cards are expected to keep working. CSE's chief executive said the Christmas attack was blocked and that no customer data or money was stolen.",
+  "who_affected": "Reportedly about 5 million customers of banks that use CSE's systems.",
+  "buyer": "Banks that rely on a shared IT provider (heads of resilience and digital channels)",
+  "product_idea": "A basic standby channel that lets bank customers see balances and send urgent payments when the shared provider is offline",
+  "product_idea_detail": "The standby would run apart from the main provider, hold a recent copy of balances and allow small transfers to saved payees. Banks would pay to avoid a multi-day blackout. Start with a read-only balance page and a status message, then test urgent payments.",
+  "source_url": "https://breachnews.com/cyber-attacks/italy-cse-online-banking-suspension-cyberattacks/",
+  "source_name": "BreachNews",
+  "published_date": "2027-01-01",
+  "key_date": "2027-01-04",
+  "key_date_label": "other",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The no-data, no-money-stolen statement is the company's own. The 5 million figure comes from Italian press reports. The 4 January return is a plan and may change."
+  }
+ },
+ {
+  "title": "J&T Banka and Fio banka refund customers after attackers take about 44 million crowns",
+  "category": "outage",
+  "severity": 5,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "J&T Banka",
+   "Fio banka"
+  ],
+  "summary": "Attackers took about 32 million Czech crowns from 51 J&T Banka customers in attacks that began on 25 December 2026. At Fio banka, about 12.2 million crowns was taken on 21 December from around 30 customers, most of them in Slovakia. Both banks are covering the losses.",
+  "impact": "J&T Banka restricted online and mobile banking and outgoing payments for all of its roughly 120,000 customers, and some personal data was also obtained. The bank first said no customers had lost money, then confirmed the thefts. Fio has not explained how payments went through without customers' consent.",
+  "who_affected": "The customers whose money was taken, and all J&T Banka customers while services were restricted.",
+  "buyer": "Retail banks (heads of fraud and payments)",
+  "product_idea": "A safety check that holds unusual outgoing payments until the customer confirms them on a separate channel",
+  "product_idea_detail": "The check would compare each payment with the account's normal pattern and ask for confirmation outside the main banking system. Banks would pay to avoid refunds and full shutdowns. Start with first-time payees and large transfers, and measure how many genuine payments are delayed.",
+  "source_url": "https://www.aktu.news/en/z-uctu-v-j-t-bance-a-fio-zmizelo-44-milionu-mapa-ukazuje-kde-vsude-v-evrope-hackeri-uderili",
+  "source_name": "Aktu.news",
+  "published_date": "2026-12-29",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The source does not say whether the two banks' cases are linked. Its timeline also gives the Fio loss as half a million euros, which is roughly the same amount. J&T's service limits may have changed since 29 December."
+  }
+ },
+ {
+  "title": "Bank of Valletta restores some payments after a cyberattack, but online banking stays suspended",
+  "category": "outage",
+  "severity": 4,
+  "market": "EU",
+  "confidence": "reported",
+  "companies": [
+   "Bank of Valletta"
+  ],
+  "summary": "Bank of Valletta, Malta's largest bank, suspended internet and mobile banking after a cyberattack that compromised some customer information. It has since restored some essential payment services, but online and mobile banking were still unavailable on 30 December 2026. The bank says no customer deposits were lost.",
+  "impact": "Transfers to other banks and international payments into the bank's accounts were still restricted. The disruption came as month-end salaries and supplier payments fell due, though the bank said it had processed salaries and student stipends. It has not said how many customers' information was affected.",
+  "who_affected": "Bank of Valletta customers, and businesses in Malta that pay or are paid through the bank.",
+  "buyer": "Small-business accounting and payment platforms (product heads)",
+  "product_idea": "A cash-flow alert that shows a small business which payments are stuck when its bank goes offline",
+  "product_idea_detail": "The tool would match expected incoming and outgoing payments with a bank's service status, list what is at risk and draft messages to suppliers and staff. Small firms or their accounting platforms would pay for it. Start with a manual bank-status feed and one accounting package.",
+  "source_url": "https://theshiftnews.com/2026/12/31/bov-restores-payment-systems-but-online-banking-remains-suspended/",
+  "source_name": "The Shift News",
+  "published_date": "2026-12-31",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Service status is as of 30-31 December and may have changed. The statement that no deposits were lost is the bank's own."
+  }
+ },
+ {
+  "title": "NPCI gives UPI apps until 31 December 2027 to meet the 30% market share cap",
+  "category": "industry",
+  "severity": 3,
+  "market": "India",
+  "confidence": "reported",
+  "companies": [
+   "National Payments Corporation of India",
+   "PhonePe",
+   "Google Pay"
+  ],
+  "summary": "NPCI has extended by one year, to 31 December 2027, the deadline for third-party UPI apps to keep within 30% of UPI transaction volume. It is the third extension since the cap was announced in November 2020. In November 2026, PhonePe handled 44.93% of UPI volume and Google Pay 31.41%.",
+  "impact": "The two largest apps stay above the cap for now, and smaller apps wait longer for any shift in users. NPCI said the two apps' combined share has fallen to 76.81% from 86.45% over about two and a half years. It plans periodic reviews and says a phased approach will follow.",
+  "who_affected": "PhonePe and Google Pay, smaller UPI apps competing for users, and people who rely on the two largest apps.",
+  "buyer": "Smaller UPI apps (growth and product heads)",
+  "product_idea": "A switching assistant that moves a user's autopay mandates and saved payees to a second UPI app",
+  "product_idea_detail": "The assistant would list a user's autopay mandates and frequent payees, then guide the move step by step. Smaller apps would pay for each user who becomes active. Test first whether mandates are what keeps people from using a second app.",
+  "source_url": "https://www.business-standard.com/finance/news/npci-extends-upi-market-share-cap-deadline-for-third-time-to-december-2027-126123101218_1.html",
+  "source_name": "Business Standard",
+  "published_date": "2026-12-31",
+  "key_date": "2027-12-31",
+  "key_date_label": "other",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The share figures come from NPCI, as reported by Business Standard; NPCI's own page is not linked because permission is pending."
+  }
+ },
+ {
+  "title": "Flipster International is closing and will charge 1% a month on balances left from 1 March",
+  "category": "industry",
+  "severity": 4,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "Flipster"
+  ],
+  "summary": "Crypto exchange Flipster International is closing in phases after permanently halting trading on 29 December 2026. Its mobile app closes on 1 February 2027, and the website stays up for account history and withdrawals. From 1 March, withdrawals move to weekly processing and remaining balances become subject to a monthly fee.",
+  "impact": "The fee is 1% of the remaining balance a month, with a minimum of 1 USDT, and an account holding less than the minimum loses its full balance. The notice gives no final withdrawal deadline. Flipster says customer assets are safe and can be withdrawn throughout the process.",
+  "who_affected": "Flipster International users who still hold balances; the number has not been disclosed.",
+  "buyer": "Crypto wallets and portfolio trackers (product heads)",
+  "product_idea": "A shutdown alert that tells people which closing platforms still hold their money, and the fee and deadline dates",
+  "product_idea_detail": "The service would track closure notices, match them to the platforms a user has linked and send reminders before each date. Wallets and portfolio trackers would pay to offer it. Start with a hand-checked list of closing platforms and email reminders.",
+  "source_url": "https://cryptotimes.io/2027/01/01/flipster-international-winds-down-sets-1-monthly-fee-from-march-1",
+  "source_name": "The Crypto Times",
+  "published_date": "2027-01-01",
+  "key_date": "2027-03-01",
+  "key_date_label": "takes_effect",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Dates and fees come from the exchange's own notice, as reported. The notice does not say when the first monthly fee will be taken."
+  }
+ },
+ {
+  "title": "Malaysia caps DuitNow and instant transfers at RM10,000 each amid rising cyber threats",
+  "category": "customer_pain",
+  "severity": 3,
+  "market": "Global",
+  "confidence": "reported",
+  "companies": [
+   "Payments Network Malaysia (PayNet)",
+   "Association of Banks in Malaysia"
+  ],
+  "summary": "Banks in Malaysia and payments operator PayNet put a temporary limit of RM10,000 per transaction on DuitNow Transfer, DuitNow QR and instant transfers through the shared ATM network. It took effect on 19 December 2026 and lasts until further notice. The industry bodies called it a precaution after a rise in cyber threats against the financial sector.",
+  "impact": "Larger payments have to go through other routes, such as IBG or Rentas. Customers with standing instructions above RM10,000 are encouraged to speak to their bank.",
+  "who_affected": "Retail and corporate customers of all banks and financial institutions in Malaysia who send more than RM10,000 at a time.",
+  "buyer": "Banks and business payment platforms (heads of payments)",
+  "product_idea": "A payment router that picks the right channel when an instant-transfer limit changes",
+  "product_idea_detail": "The router would read current limits, warn the payer before a transfer fails and offer the best allowed route with its expected arrival time. Business payment platforms would pay to cut failed payments and support calls. Start with a limit warning for scheduled payments.",
+  "source_url": "https://www.thestar.com.my/news/nation/2026/12/19/banks-to-impose-temporary-transaction-limit-amid-rising-cyber-threats",
+  "source_name": "The Star",
+  "published_date": "2026-12-19",
+  "key_date": "2026-12-19",
+  "key_date_label": "takes_effect",
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "The limit may have changed since 19 December; the source says it lasts until further notice."
+  }
+ },
+ {
+  "title": "Equifax fined £781,000 in the UK after an overseas firm searched consumers' credit files",
+  "category": "customer_pain",
+  "severity": 4,
+  "market": "UK",
+  "confidence": "reported",
+  "companies": [
+   "Equifax",
+   "Financial Conduct Authority"
+  ],
+  "summary": "The UK's Financial Conduct Authority fined Equifax £781,000 for letting an unregulated technology firm incorporated in the Middle East reach UK consumers' credit data. Equifax dealt only with that firm and never contacted the authorised claims management company it was meant to be working with. The case goes back to April 2025, and the fine includes a 30% discount for settling early.",
+  "impact": "The overseas firm ran more than 61,000 searches of credit files, looking for past motor finance loans. The regulator said this put consumers at risk of data misuse, fraud, identity theft or financial loss. Equifax cut off access quickly once the claims company said it knew nothing of the deal.",
+  "who_affected": "UK consumers whose credit files were searched; the report does not say how many people that is.",
+  "buyer": "Credit bureaus and data-sharing platforms (compliance and partner teams)",
+  "product_idea": "A partner check that confirms directly with the regulated firm before its data access is switched on",
+  "product_idea_detail": "The tool would contact the regulated firm through its officially registered details, record its approval and compare the access agreed with the access given. Credit bureaus would pay to avoid fines and misuse. Start with new partners that come through a middleman.",
+  "source_url": "https://fintech.global/2026/12/21/equifax-fined-781000-after-overseas-firm-accessed-uk-data/",
+  "source_name": "FinTech Global",
+  "published_date": "2026-12-21",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Based on a news report; the regulator's own page was not opened because it does not allow bots. The report does not say which Equifax company was fined."
+  }
+ },
+ {
+  "title": "ADP's small-business payroll platform reportedly disrupted for about five hours on 30 December",
+  "category": "outage",
+  "severity": 3,
+  "market": "US",
+  "confidence": "reported",
+  "companies": [
+   "ADP"
+  ],
+  "summary": "RUN Powered by ADP, a payroll platform for small businesses, had an outage of about five hours on 30 December 2026, according to the monitoring site StatusGator. Reported problems included failed logins, payroll calculation errors and blocked submissions. StatusGator recorded no official acknowledgement from ADP.",
+  "impact": "The outage came during year-end payroll work, just before the 1 January bank holiday. The cause, the number of employers affected and whether any wages arrived late are not confirmed.",
+  "who_affected": "Small US businesses that use RUN Powered by ADP to pay staff.",
+  "buyer": "Payroll platforms and small-business banks (product heads)",
+  "product_idea": "A payroll deadline guard that shows the last safe time to submit and a backup way to pay staff",
+  "product_idea_detail": "The guard would combine bank holidays, payment cut-off times and the payroll provider's status, then warn the owner early. If the provider is down, it would help repeat the last payroll through the business's bank. Start with the cut-off countdown and outage alerts.",
+  "source_url": "https://insight.tmcnet.com/insight/five-hour-adp-outage-disrupts-year-end-payroll-submissions-f3f76d",
+  "source_name": "TMC Insight",
+  "published_date": "2026-12-31",
+  "key_date": null,
+  "key_date_label": null,
+  "existing_solutions": [],
+  "source_review": {
+   "verdict": "safe",
+   "note": "Rests on one outage monitor and user reports. ADP had not publicly acknowledged the outage, and the cause is unknown."
+  }
+ }
+]
